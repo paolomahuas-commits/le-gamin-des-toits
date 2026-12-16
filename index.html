@@ -5112,7 +5112,7 @@ async function coConnect(code,host){
   try{room=await Promise.race([cl.use('room'),new Promise(r=>setTimeout(()=>r('timeout'),25000))])}catch(e){room=null;why='erreur : '+String(e&&(e.message||e.code)||e).slice(0,80)}
   if(room==='timeout'){room=null;why='aucune réponse en 25 s'}
   if(!room){const ua=(navigator.userAgent.match(/iPhone|iPad|Android|Windows|Macintosh|Linux/)||['appareil inconnu'])[0];
-    return 'La liaison entre joueurs est refusée sur cet appareil. Cause probable : il faut être connecté à un compte Claude (connectez-vous sur claude.ai dans ce navigateur, ou ouvrez le jeu depuis l’application Claude), puis recharger la page. Détail : '+(why||'la plateforme répond « non disponible »')+' ('+Math.round(performance.now()-t0)+' ms, '+ua+').'}
+    return 'La liaison entre joueurs est refusée sur cet appareil. Cause probable : il faut être connecté à un compte Claude (connectez-vous sur claude.ai dans ce navigateur, ou ouvrez le jeu depuis l’application Claude), puis recharger la page. Sans compte, jouez à deux sur : https://paolomahuas-commits.github.io/le-gamin-des-toits/ . Détail : '+(why||'la plateforme répond « non disponible »')+' ('+Math.round(performance.now()-t0)+' ms, '+ua+').'}
   coStartRoom(room,code,host);
   return '';
 }
