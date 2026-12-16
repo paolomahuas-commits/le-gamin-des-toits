@@ -472,7 +472,7 @@ function pressBtn(b){if(L.fx)return;flags.btn=(flags.btn||0)+1;sfx('click');P.vx
 function pickStatue(){let best=null,bd=12*T,alt=null,ad=12*T;for(const s of L.statues){const dx=s.x+s.w/2-(P.x+P.w/2),d=Math.hypot(dx,s.y+s.h/2-(P.y+P.h/2));if(d<ad){ad=d;alt=s}if(dx*P.face>=-8&&d<bd){bd=d;best=s}}return best||alt}
 function swapStatue(){const best=pickStatue();
   if(!best){sfx('click');return}const px=P.x,py=P.y;P.x=best.x+best.w/2-P.w/2;P.y=best.y+best.h-P.h;best.x=px+P.w/2-best.w/2;best.y=py+P.h-best.h;best.px=best.x;best.py=best.y;best.svy=0;best.ride=null;
-  P.vy=0;P.vx*=.3;P.coy=0;P.on=null;L.swapCd=.25;sfx('swap');L.flash=.12;
+  P.vy=0;P.vx*=.3;P.coy=0;P.on=null;L.swapCd=.25;if(CO.on)CO.rel=0;sfx('swap');L.flash=.12;
   for(const [qx,qy] of [[P.x+9,P.y+15],[best.x+9,best.y+15]])for(let i=0;i<8;i++)parts.push({x:qx,y:qy,vx:(Math.random()-.5)*200,vy:(Math.random()-.5)*200,s:2+Math.random()*2,life:.4,c:'#cfd6e6'});
   if(!flags.swapSaid){flags.swapSaid=1;say('Échangés. La statue n’a rien demandé.',2)}}
 function inR(k){const r=L.def.R&&L.def.R[k];if(!r)return true;const x=(P.x+P.w/2)/T;return r.some(([a,b])=>x>=a&&x<b)}
@@ -5100,14 +5100,14 @@ function drawSpook(k,x,y,sc,a){if(a<=0)return;cx.save();cx.globalAlpha=a;cx.tran
 /* Deux joueurs, deux navigateurs, une corde. Aucune autre liaison que la « salle » de la page (présence). */
 const CO_RELAY='mqtt';
 const COOP_URL='https://claude.ai/artifact/UqB5REo7a4RWpezuFC3wFX';
-const CO_LEN=6*T,CO_K=3.2,CO_MAXP=380,CO_LAST=35,CO_VER='2026-12-16b';
+const CO_LEN=6*T,CO_K=3.2,CO_MAXP=240,CO_LAST=35,CO_VER='2026-12-16c';
 const coLen=()=>CO_LEN*(bonOn('corde')?1.35:bonOn('cordec')?.65:1)*(lvl==35?1.5:1);
 const CO_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const CO={on:false,room:null,named:false,code:'',id:Math.random().toString(36).slice(2,10),nm:'',host:false,
   partner:null,pd:'',pds:0,ph:0,lv:-1,ds:0,cp:-1,go:0,gl:0,seenGo:0,seq:0,last:'',timer:0,unsub:null,
   hold:false,holdT:0,lost:false,lostAt:0,falls:0,deaths0:0,fromPartner:false,px:0,py:0,d:0,tens:0,
   G:{x:0,y:0,vx:0,vy:0,f:1,gd:1,al:1,hd:0,ph:0,ok:false,init:false},menu:false,note:null,busy:false,err:'',full:false,left:false,
-  nOut:0,pNt:0,pNtT:-1e9,wk:0,evq:[],evn:Math.floor(Math.random()*1e5),bs:0,bi:'',pBs:0,pEv:0,pId:''};
+  rel:1,nOut:0,pNt:0,pNtT:-1e9,wk:0,evq:[],evn:Math.floor(Math.random()*1e5),bs:0,bi:'',pBs:0,pEv:0,pId:''};
 const coClean=s=>String(s==null?'':s).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g,'').trim().slice(0,14);
 const coNum=(v,a,b)=>{v=+v;return Number.isFinite(v)?Math.min(b,Math.max(a,v)):0};
 function coNewCode(){let s='';for(let i=0;i<4;i++)s+=CO_ABC[Math.floor(Math.random()*CO_ABC.length)];return s}
@@ -5387,8 +5387,12 @@ function coPull(dt){
   if(!G.ok||!G.al||!P.alive||P.hid){CO.d=0;CO.tens=0;return}
   const dx=G.x+9-(P.x+P.w/2),dy=G.y+15-(P.y+P.h/2),d=Math.hypot(dx,dy);CO.d=d;
   if(d<=coLen()){CO.tens=Math.max(0,CO.tens-dt*3);return}
-  const e=d-coLen(),sp=Math.min(CO_MAXP,e*CO_K),ux=dx/d,uy=dy/d;
-  CO.px=ux*sp;CO.py=uy*sp*(uy<0?.85:1);CO.tens=Math.min(1,e/90)}
+  CO.rel=Math.min(1,CO.rel+dt/2);
+  if(L.smoke||L.flood){CO.tens=0;return}
+  const e=d-coLen(),sp=Math.min(CO_MAXP,e*CO_K)*CO.rel,ux=dx/d,uy=dy/d;
+  CO.px=ux*sp;CO.py=uy*sp*(uy<0?.85:1);CO.tens=Math.min(1,e/90);
+  /* la corde ne traîne jamais au bord du vide : au sol, elle s'arrête au bord de la plateforme */
+  if(P.ground&&CO.px!==0&&L.grav>0){const fx=P.x+P.w/2+Math.sign(CO.px)*(P.w/2+8),fy=P.y+P.h;if(!L.solids.some(q=>act(q)&&fx>=q.x&&fx<=q.x+q.w&&Math.abs(q.y-fy)<=12))CO.px=0}}
 function coCpSet(i){CO.cp=i}
 function coAdoptCp(i){
   const c=L&&L.cps&&L.cps[i];if(!c||c.fake)return;
