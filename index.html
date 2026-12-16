@@ -537,6 +537,7 @@ const LEVELS=[
    jet(14,5,1.5,5,{period:2.05,on:.85,phase:0,kind:'fire',dir:'up'});jet(20,5,1.5,5,{period:2.05,on:.85,phase:1.02,kind:'fire',dir:'up'});
    cp(24,12);door(10,12);S(8,8.5,1,3.5,{kind:'wall'});
    trig(12.5,8,1,4,()=>{const d=L.door;d.closed=true;sfx('troll');say('Fermé. Réouverture dans 3 secondes.',1.1);after(1,()=>say('2',1.05));after(2,()=>say('1',1.05));after(3,()=>{d.closed=false;sfx('door');say('Ouvert.',1.2)})});
+   if(levelDeaths>0){for(const x of [14,20]){const sp=spk(x,36,2,'up',{hidden:true});trig(x-3,33,.8,4,()=>popSpikes(sp,.06))}}
    arrow(5,35.4,'right');arrow(28.5,32.4,'up');
    return[3,37]}},
  {name:'Sous la ville',d:'cheminees',ww:100,wh:34,surf:14,build(){
@@ -877,12 +878,12 @@ const LEVELS=[
  {name:'Le gamin dit',d:'immeuble',ww:104,wh:17,surf:14,build(){
    room(0,0,52,17,'stairs');room(52,0,52,17,'laundry');S(0,0,104,2,{kind:'wall'});
    G(0,14,14);sign(5.0,10.8,'Ici, on n’obéit qu’au gamin.');trig(7.5,10,1,4,()=>say('Le gamin dit : avancez.',2.2));
-   S(14,14,3,3,{kind:'ground',hid:true});G(17,14,6);S(12,2,9,8,{kind:'wall'});
-   const cs=spk(12,10,9,'down',{hidden:true});
+   S(14,14,3,3,{kind:'ground',hid:true});G(17,14,6);S(12,2,9,10,{kind:'wall'});
+   const cs=spk(12,12,9,'down',{hidden:true});
    trig(10.5,10,1,4,()=>say('Sautez par-dessus le trou !',2.4));
    G(23,14,10);const fl=spk(23,13,10,'up',{hidden:true});
    trig(25,10,1,4,()=>{say('Le gamin dit : ne bougez plus.',2.2);L.ord={t:2.1,g:.45}});
-   const ff=S(36,14,5,3,{kind:'ground'});G(33,14,3);G(41,14,1);
+   const ff=S(34,14,7,3,{kind:'ground'});G(33,14,1);G(41,14,1);
    trig(34.5,10,1,4,()=>{say('Ne bougez plus !',2);sfx('wake');L.ord2=1});
    const jf=S(44,14,4,3,{kind:'ground'});G(42,14,2);Pl(46.5,11.5,2);
    trig(44,10,.6,4,()=>{say('Le gamin dit : sautez !',1.6);jf.shake=.5;after(.55,()=>{jf.fall=true;jf.fake=true;jf.vy=60;sfx('crack')})});
@@ -897,7 +898,7 @@ const LEVELS=[
    L.tick=dt=>{
      if(!cs.out&&P.x+P.w/2>12*T&&P.x+P.w/2<21*T&&!P.ground&&P.vy<-60){popSpikes(cs,.04)}
      if(L.ord){const o=L.ord;o.t-=dt;o.g-=dt;if(o.g<0&&o.t>0&&!fl.out&&(Math.abs(P.vx)>40||!P.ground)){popSpikes(fl,.04);say('Le gamin avait dit : ne bougez plus.',2)}if(o.t<=0){L.ord=null;if(!fl.out)say('Le gamin dit : allez-y.',1.6)}}
-     if(L.ord2&&!ff.fall){const cx0=P.x+P.w/2;if(cx0>36*T&&cx0<41*T&&P.ground&&Math.abs(P.vx)<15){L.st2=(L.st2||0)+dt;if(L.st2>.5){ff.fall=true;ff.fake=true;ff.vy=80;sfx('crack');say('Le gamin n’avait rien dit.',2)}}else L.st2=0}};
+     if(L.ord2&&!ff.fall){const cx0=P.x+P.w/2;if(cx0>34*T&&cx0<41*T&&P.ground&&Math.abs(P.vx)<15){L.st2=(L.st2||0)+dt;if(L.st2>.5){ff.fall=true;ff.fake=true;ff.vy=80;sfx('crack');say('Le gamin n’avait rien dit.',2)}}else L.st2=0}};
    return[2,14]}},
  {name:'Le palier',d:'immeuble',ww:104,wh:17,surf:14,beat:.55,ghost:true,ghostD:2.2,shadow:2,build(){
    room(0,0,52,17,'landing');room(52,0,52,17,'attic');S(0,0,104,2,{kind:'wall'});L.shadowX=0;
