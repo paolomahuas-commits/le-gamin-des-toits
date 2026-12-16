@@ -53,7 +53,7 @@ body.touch[data-mode=play] #helpB,body.touch[data-mode=pause] #helpB{display:non
 body[data-mode=splash] #duoCta,body[data-mode=title] #duoCta{display:flex}
 body.touch #duoCta{bottom:70px}
 @keyframes duoPulse{0%{box-shadow:0 8px 28px rgba(0,0,0,.5),0 0 0 0 rgba(95,224,200,.42)}70%,100%{box-shadow:0 8px 28px rgba(0,0,0,.5),0 0 0 16px rgba(95,224,200,0)}}
-body[data-mode=duo] #ui,body[data-mode=duo] #touch,body[data-mode=coend] #ui,body[data-mode=coend] #touch,body.co #pauseB,body.co #helpB,body.co #collB,body.co #menuB{display:none !important}
+body[data-mode=duo] #ui,body[data-mode=duo] #touch,body[data-mode=coend] #ui,body[data-mode=coend] #touch,body.co #pauseB,body.co #helpB,body.co #collB,body.co #duoCta{display:none !important}
 #coMenuB{position:fixed;bottom:12px;left:12px;z-index:3;display:none;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:18px;border:1px solid rgba(95,224,200,.4);background:rgba(10,16,28,.82);color:#cfeee6;font:500 13px Inter,system-ui,sans-serif;cursor:pointer}
 #coMenuB:hover{background:rgba(20,38,48,.92)}
 body.co #coMenuB{display:flex}
@@ -162,8 +162,8 @@ body.co[data-mode=coend] #coMenuB,body.co[data-mode=duo] #coMenuB{display:none}
 </div>
 <p id="dMsg" role="status" aria-live="polite"></p>
 </div></div>
-<div id="coMenu" hidden role="dialog" aria-modal="true" aria-labelledby="cmT"><div class="dBg"></div><div class="dCard"><h3 id="cmT">Cordée</h3><p id="cmB"></p><button id="cmR" class="dBtn pri" type="button">Reprendre</button><button id="cmQ" class="dBtn ghost" type="button">Quitter la cordée</button></div></div>
-<div id="coEnd" hidden role="dialog" aria-modal="true" aria-labelledby="ceT"><div class="dBg"></div><div class="dCard"><h3 id="ceT">Cordée accomplie</h3><p>Vous avez battu le Forain, ensemble. La corde tient encore.</p><div id="ceN">0</div><p>chutes partagées</p><p id="ceS"></p><button id="ceQ" class="dBtn pri" type="button">Retour à l’accueil</button></div></div>
+<div id="coMenu" hidden role="dialog" aria-modal="true" aria-labelledby="cmT"><div class="dBg"></div><div class="dCard"><h3 id="cmT">Cordée</h3><p id="cmB"></p><button id="cmR" class="dBtn pri" type="button">Reprendre</button><button id="cmL" class="dBtn" type="button">Choisir un niveau</button><button id="cmQ" class="dBtn ghost" type="button">Quitter la cordée</button></div></div>
+<div id="coEnd" hidden role="dialog" aria-modal="true" aria-labelledby="ceT"><div class="dBg"></div><div class="dCard"><h3 id="ceT">Cordée accomplie</h3><p id="ceM">Vous avez battu le Forain, ensemble. La corde tient encore.</p><div id="ceN">0</div><p>chutes partagées</p><p id="ceS"></p><button id="ceV" class="dBtn pri" type="button">Continuer : Volume 2</button><button id="ceQ" class="dBtn" type="button">Retour à l’accueil</button></div></div>
 <div id="touch">
 <button class="tb" id="tL" data-k="left" aria-label="Gauche"><svg viewBox="0 0 24 24"><path d="M16 4 6 12l10 8z"/></svg></button>
 <button class="tb" id="tR" data-k="right" aria-label="Droite"><svg viewBox="0 0 24 24"><path d="M8 4l10 8-10 8z"/></svg></button>
@@ -369,9 +369,9 @@ addEventListener('keydown',e=>{if(mode=='play'&&L&&L.fx&&(L.fx.type=='wipe'||L.f
   if(mode=='title'&&k=='t'){hatCycle(e.shiftKey?-1:1);sfx('blip');return}
   if(mode=='title'&&k=='e'){scCycle(e.shiftKey?-1:1);sfx('blip');return}
   if(mode=='title'){const lo=PAGE?V2A:0,mx=PAGE?Math.min(unlocked,LEVELS.length-1):Math.min(unlocked,V2A-1);sel=Math.min(mx,Math.max(lo,sel));if(e.code=='ArrowRight')sel=Math.min(mx,sel+1);if(e.code=='ArrowLeft')sel=Math.max(lo,sel-1);if(e.code=='ArrowDown')sel=Math.min(mx,sel+6);if(e.code=='ArrowUp')sel=Math.max(lo,sel-6);if(e.code=='KeyV'||e.code=='Tab'){e.preventDefault();togglePage()}}
-  if(mode=='title'&&(e.code=='Space'||e.key=='Enter')){e.preventDefault();startLevel(Math.min(sel,unlocked));return}
+  if(mode=='title'&&(e.code=='Space'||e.key=='Enter')){e.preventDefault();pickLevel(Math.min(sel,unlocked));return}
   const n=digit(e);
-  if((mode=='title'||mode=='pause'||mode=='end')&&n>=0&&n<LEVELS.length&&n<=unlocked)startLevel(n);
+  if((mode=='title'||mode=='pause'||mode=='end')&&n>=0&&n<LEVELS.length&&n<=unlocked)pickLevel(n);
   if(mode=='end'&&e.key=='Enter')endNext();
   if(mode=='pause'&&e.key=='Enter')mode='play';
 });
@@ -380,7 +380,9 @@ addEventListener('blur',()=>{keys.left=keys.right=keys.jump=keys.down=false});
 function closeHelp(){mode='title'}
 let SPL={t:0,go:0};function splashGo(){if(SPL.go)return;SPL.go=1;jumpPressed=false;keys.left=keys.right=keys.jump=keys.down=false;startLevel(0)}
 const helpB=document.getElementById('helpB');helpB.onclick=e=>{if(mode=='play')mode='pause';else if(mode=='pause')mode='play';else if(mode=='title'||mode=='splash')mode='help';e.target.blur()};
-document.getElementById('menuB').onclick=e=>{mode='title';sel=firstOpen();e.target.blur()};
+function pickLevel(n){if(CO.on){coPick(n);return}startLevel(n)}
+document.getElementById('menuB').onclick=e=>{mode='title';sel=firstOpen();if(CO.on){PAGE=LEVELS[lvl]&&LEVELS[lvl].v2?1:0;sel=Math.min(Math.max(lvl,0),LEVELS.length-1)}e.target.blur()};
+addEventListener('keydown',e=>{if(CO.on&&mode=='title'&&e.key=='Escape'){e.preventDefault();e.stopImmediatePropagation();mode='play';jumpPressed=false}},true);
 const COLL={back:'title',t:0,hov:null,pg:0};function openColl(){if(mode=='coll')return;COLL.cur=null;COLL.back=mode;COLL.t=0;COLL.pg=0;mode='coll'}function closeColl(){mode=COLL.back||'title'}
 cv.addEventListener('mousemove',e=>{if(mode!='coll'){COLL.hov=null;return}const r=cv.getBoundingClientRect();COLL.hov=collHit((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H)});
 document.getElementById('collB').onclick=e=>{openColl();e.target.blur()};
@@ -407,7 +409,7 @@ pauseB.onclick=()=>{if(mode=='play')mode='pause';else if(mode=='pause')mode='pla
 restartB.onclick=()=>{if(mode=='pause')mode='play';if(mode=='play'&&!L.fx&&P.alive)die(true);restartB.blur()};
 addEventListener('pointerdown',e=>{if(mode=='play'&&L&&L.fx&&(L.fx.type=='wipe'||L.fx.type=='ticket')){const f=L.fx;if(f.pick==null){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;[[W/2-190,0],[W/2+10,1]].forEach(([bx,i])=>{if(x>bx&&x<bx+180&&y>H/2+14&&y<H/2+62)wipePick(i)})}return}if(mode=='outro'&&OUT.wait&&OUT.ch==null){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;OUT_B.forEach((b,i)=>{if(x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h)outPick(i)});return}if(mode=='bloop')return;if(mode=='story'){stPoint(e);return}if(mode=='recap'){if(e.target&&e.target.closest&&e.target.closest('button'))return;if(RC.t>RC_MIN)recapEnd();return}if(mode=='splash'){if(e.target&&e.target.closest&&e.target.closest('button'))return;splashGo();return}if(mode=='outro'){if(OUT.t>2)outEnd();return}if(mode=='trailer')return;if(mode=='clear'||mode=='tip'||mode=='arrive')return;if(mode=='tuto'){if(TU.ph=='book')tutoKey({key:' '});return}if(mode=='world'&&worldT>.5){mode='play';introT=2}});
 cv.addEventListener('click',e=>{if(OUT.endAt&&performance.now()-OUT.endAt<500)return;if(mode=='bview'){closeBview();return}if(mode=='play'&&BON){const r0=cv.getBoundingClientRect();if(bvHit((e.clientX-r0.left)/r0.width*W,(e.clientY-r0.top)/r0.height*H)){openBview();return}}if(mode=='help'){closeHelp();return}if(mode=='coll'){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;const h=collHit(x,y);if(h){if(h.k=='hat'){if(HATGOT[h.id]){HAT=h.id;hatSave();sfx('blip')}}else if(h.k=='sc'){if(SCGOT[h.id]){SCF=h.id;scSave();sfx('blip')}}else if(h.k=='tab'){COLL.pg=h.pg;sfx('blip')}else if(h.k=='bon'){}else closeColl()}return}if(mode=='pause'){mode='play';return}if(mode=='end'){endNext();return}if(mode!='title')return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
-  if(Math.abs(x-96)<76&&Math.abs(y-40)<18){togglePage();return}LEVELS.forEach((l,i)=>{if(!!l.v2!=!!PAGE)return;const [cx0,cy0]=tilePos(i);if(i<=unlocked&&Math.abs(x-cx0)<73&&Math.abs(y-cy0)<18)startLevel(i)})});
+  if(Math.abs(x-96)<76&&Math.abs(y-40)<18){togglePage();return}LEVELS.forEach((l,i)=>{if(!!l.v2!=!!PAGE)return;const [cx0,cy0]=tilePos(i);if(i<=unlocked&&Math.abs(x-cx0)<73&&Math.abs(y-cy0)<18)pickLevel(i)})});
 
 /* ---------- tweens and timers ---------- */
 const E={out:t=>1-(1-t)**3,in:t=>t*t*t,io:t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2,back:t=>{const c=1.7;return 1+(c+1)*(t-1)**3+c*(t-1)**2}};
@@ -452,6 +454,7 @@ function dropCounter(){const c=L.ctr;if(!c||flags.cf)return;flags.cf=true;flags.
 const WAKE=['Silence, là-haut !','On dort, ici.','Encore vous ?','Il est trois heures du matin.'];
 const noiseCap=()=>CO.on&&CO.G.ok?150:100;
 function addNoise(x){L.noise+=x;if(CO.on)CO.nOut+=x}
+function vexInc(){L.vexed++;if(CO.on)CO.vq++}
 function wake(remote){if(CO.on&&!remote)CO.wk++;L.noise=45*noiseCap()/100;L.awake=2.6;L.awakeX=P.x;sfx('wake');if(flags.woke){say(WAKE[flags.woke%WAKE.length],1.8);flags.woke++}else{flags.woke=1;say('Un voisin se réveille.',1.8)}
   const ch=L.def.name=='Chut',dd=ch?.3:.6;L.pots.push({x:P.x+P.w/2,y:cam.y+64,vy:0,d:dd,gy:P.y+P.h});if(ch&&Math.abs(P.vx)>40)for(const k of [.45,.8])L.pots.push({x:P.x+P.w/2+P.vx*k,y:cam.y+64,vy:0,d:dd,gy:P.y+P.h})}
 function shake(a){L.shake=Math.max(L.shake,a)}
@@ -1008,10 +1011,10 @@ const LEVELS=[
    trig(8,10,1,4,()=>say('Passez par le bas, c’est plus joli.',2.4));
    Pl(10,11,2);Pl(14,8.5,2);Pl(18,8.5,2);const s22=Pl(22,8.5,2);Pl(26,11,2);
    spk(16,13,1,'up');const lp=spk(23,13,2,'up',{hidden:true});
-   trig(14,6.5,2,2,()=>{L.vexed++;sfx('troll');say('Vous êtes passé par le haut. Je retire une étagère.',2.6);tw(s22,'alpha',0,.5);after(.5,()=>{s22.on=false});after(.9,()=>popSpikes(lp,.05))},{needGround:true});
+   trig(14,6.5,2,2,()=>{vexInc();sfx('troll');say('Vous êtes passé par le haut. Je retire une étagère.',2.6);tw(s22,'alpha',0,.5);after(.5,()=>{s22.on=false});after(.9,()=>popSpikes(lp,.05))},{needGround:true});
    trig(30,10,1,4,()=>say('Ne touchez pas au vase.',2.2));
    G(36,14,8);const ped=S(33.2,12,.6,5,{kind:'wall'}),vase=S(33.1,11.3,.8,.7,{kind:'vase'});
-   const brk=()=>{if(ped.fall)return;L.vexed++;sfx('pot');say('Vous avez touché le vase.',2.2);for(const q of [ped,vase]){q.fall=true;q.fake=true;q.vy=40}};
+   const brk=()=>{if(ped.fall)return;vexInc();sfx('pot');say('Vous avez touché le vase.',2.2);for(const q of [ped,vase]){q.fall=true;q.fake=true;q.vy=40}};
    trig(32.9,11.1,1.2,1,brk);
    const tf=S(44,14,6,3,{kind:'ground'});
    trig(40,10,1,4,()=>{L.typ={t:0,txt:'Attendez que je finisse… Je disais donc que cette maison est à moi.'}});
@@ -1030,12 +1033,12 @@ const LEVELS=[
    const DP=[114,122,130,138,145];L.di=0;door(DP[0],14);
    spk(118,13,1,'up');spk(125.5,13,1,'up');spk(134,13,1,'up');
    L.tick=dt=>{const cx0=P.x+P.w/2;
-     if(L.noJump&&P.alive){if(P.vy<-500&&!L.jw&&cx0>71*T&&cx0<92*T){L.jw=1;L.jumpsSeen=(L.jumpsSeen||0)+1;L.vexed++;sfx('troll');
+     if(L.noJump&&P.alive){if(P.vy<-500&&!L.jw&&cx0>71*T&&cx0<92*T){L.jw=1;L.jumpsSeen=(L.jumpsSeen||0)+1;vexInc();sfx('troll');
          say(['Je vous ai vu sauter.','Encore ? Je lance un pot.','Vous le faites exprès.','Bon. Les pots, c’est pour vous.'][Math.min(3,L.jumpsSeen-1)],1.8);
          const lx=clamp(cx0+P.vx*.75,72.5*T,91.5*T);L.pots.push({x:lx,y:cam.y+64,vy:0,d:.65,gy:14*T})}
        if(P.ground)L.jw=0}
      if(L.typ){const y=L.typ;y.t+=dt;const n=Math.min(y.txt.length,Math.floor(y.t*15));L.msg={text:y.txt.slice(0,n),t:1,d:1};
-       if(n<y.txt.length&&cx0>44*T&&!tf.fall){tf.fall=true;tf.fake=true;tf.vy=60;L.vexed++;sfx('troll');say('Vous m’avez coupé la parole.',2.2);L.typ=null}
+       if(n<y.txt.length&&cx0>44*T&&!tf.fall){tf.fall=true;tf.fake=true;tf.vy=60;vexInc();sfx('troll');say('Vous m’avez coupé la parole.',2.2);L.typ=null}
        else if(n>=y.txt.length&&y.t>y.txt.length/15+1){L.typ=null;say('Voilà. Vous pouvez passer.',1.8)}}
      const d=L.door;if(L.di<DP.length-1&&P.ground&&!P.tip&&Math.abs(P.vx)>130&&d.x>P.x&&d.x-P.x<9*T&&!tweens.some(w=>w.o===d)){L.di++;sfx('troll');tw(d,'x',DP[L.di]*T+2,.45,'io');say(['La porte s’éloigne en boudant.','Elle vous a entendu courir.','Pointe des pieds. Je l’avais dit.','Elle n’ira pas plus loin. Probablement.'][L.di-1],2.2)}};
    return[2,14]}},
@@ -1139,7 +1142,7 @@ const LEVELS=[
    Pl(11.5,12,1.6,{kind:'stand',move:{dx:0,dy:-3.5,period:3}});Pl(16,9,1.6,{kind:'stand',move:{dx:0,dy:3.5,period:3}});Pl(20.5,11,1.6,{kind:'stand',move:{dx:0,dy:-3,period:2.6}});Pl(25,10.5,1.6,ST);
    G(30,14,8,B);trig(33,8,1,6,()=>say('Ne marchez pas sur la peluche géante. J’y tiens.',2.4));
    const ped=S(40.2,12,.8,5,{kind:'wall'}),pl=S(40,11,1.2,1,{kind:'crate'});
-   const brk=()=>{if(ped.fall)return;L.vexed++;sfx('troll');say('Vous avez marché sur la peluche. Je m’en souviendrai.',2.4);for(const q of [ped,pl]){q.fall=true;q.fake=true;q.vy=40}};
+   const brk=()=>{if(ped.fall)return;vexInc();sfx('troll');say('Vous avez marché sur la peluche. Je m’en souviendrai.',2.4);for(const q of [ped,pl]){q.fall=true;q.fake=true;q.vy=40}};
    trig(39.8,10.4,1.6,1,brk);
    G(43,14,7,B);
    L.zones=[{x0:44,x1:55,map:{left:'right',right:'left',jump:'jump'},msg:'La roue tourne : gauche et droite échangées.'},
@@ -1155,7 +1158,7 @@ const LEVELS=[
    trig(97,8,1,6,()=>say('Ma porte est jalouse. Sur la pointe des pieds, cette fois.',2.6));
    const DP=[108,116,124,129];L.di=0;door(DP[0],14);
    spk(112,13,1,'up');spk(120,13,1,'up');spk(126.5,13,1,'up');
-   L.tick=dt=>{const d=L.door;if(L.di<DP.length-1&&P.ground&&!P.tip&&Math.abs(P.vx)>130&&d.x>P.x&&d.x-P.x<9*T&&!tweens.some(w=>w.o===d)){L.di++;L.vexed++;sfx('troll');tw(d,'x',DP[L.di]*T+2,.45,'io');say(['La porte s’éloigne en boudant.','Elle vous a encore entendu.','Je vous avais prévenu.'][L.di-1],2.2)}};
+   L.tick=dt=>{const d=L.door;if(L.di<DP.length-1&&P.ground&&!P.tip&&Math.abs(P.vx)>130&&d.x>P.x&&d.x-P.x<9*T&&!tweens.some(w=>w.o===d)){L.di++;vexInc();sfx('troll');tw(d,'x',DP[L.di]*T+2,.45,'io');say(['La porte s’éloigne en boudant.','Elle vous a encore entendu.','Je vous avais prévenu.'][L.di-1],2.2)}};
    return[2,14]}},
  {name:'Le Forain',d:'foire',ww:34,wh:17,surf:14,world:true,card:'boss',build(){
    const B={kind:'boards'},ST={kind:'stand'},AW=34;
@@ -2063,7 +2066,7 @@ function finishWin(){if(L.onDoor){L.onDoor();return}P.hid=true;bonTick();if(DRM)
   sfx('win');unlocked=Math.max(unlocked,lvl+1);try{localStorage.setItem('gamin.unlocked',unlocked)}catch(e){}
   TRIP.sc=scEarnLv(lvl);TRIP.scS=0;RC.sc=TRIP.sc;
   try{STATS[lvl]={d:levelDeaths,t:levelTime};localStorage.setItem('gamin.stats',JSON.stringify(STATS))}catch(e){}
-  if(L.def.v2){if(lvl==41||lvl==46){RC.got=hatEarn(lvl==41?'neon':'marais');objBegin(lvl==41?15:16)}else{RC.got=null;mode='end'}}else if(L.def.bonus){RC.got=hatEarn('helm');mode='end'}else if(CO.on){coFinish()}else if(WORLDS.some(w=>w.b==lvl)){recapBegin()}else if(lvl==34){blBegin(3)}else if(lvl<35){winContinue()}else{outBegin()}}
+  if(CO.on){coFinish()}else if(L.def.v2){if(lvl==41||lvl==46){RC.got=hatEarn(lvl==41?'neon':'marais');objBegin(lvl==41?15:16)}else{RC.got=null;mode='end'}}else if(L.def.bonus){RC.got=hatEarn('helm');mode='end'}else if(CO.on){coFinish()}else if(WORLDS.some(w=>w.b==lvl)){recapBegin()}else if(lvl==34){blBegin(3)}else if(lvl<35){winContinue()}else{outBegin()}}
 /* ---------- fin de monde : félicitations ---------- */
 const WORLDS=[{n:'La vieille ville',a:0,b:9,hat:'ramon'},{n:'La ville qui triche',a:10,b:19,hat:'fedora'},{n:'L’immeuble',a:20,b:29,hat:'nuit'},{n:'La foire',a:30,b:35,hat:'canot'}];
 let STATS={};try{STATS=JSON.parse(localStorage.getItem('gamin.stats')||'{}')||{}}catch(e){}
@@ -2337,7 +2340,7 @@ function update(dt){
   if(jumpPressed){P.buf=bonOn('gants')?.2:.12;jumpPressed=false}
   P.buf-=dt;P.coy-=dt;
   if(P.buf>0&&(P.coy>0||(Q&&Q.coy>0))){P.buf=0;if(L.def.scarf&&L.jumps<=0){sfx('click');if(!flags.noJ){flags.noJ=1;say('Plus d’écharpe, plus de saut.',2)}}else{if(L.def.scarf)L.jumps--;
-    if(P.coy>0){if(L.def.quiet&&P.on&&P.on.kind=='tin')addNoise(8);P.vy=-720*g*(bonOn('ressort')?1.10:1)*(bonOn('boue')?.85:1)*TN.saut;P.coy=0;P.ground=false;P.on=null;P.sx=.8;P.sy=1.25;dust(5,.7);if(L.onJumpX)L.onJumpX(Math.floor((P.x+P.w/2)/T));if(L.def.echo&&!L.echoQ.length)L.echoQ.push(1)}
+    if(P.coy>0){if(L.def.quiet&&P.on&&P.on.kind=='tin')addNoise(8);P.vy=-720*g*(bonOn('ressort')?1.10:1)*(bonOn('boue')?.85:1)*TN.saut;P.coy=0;P.ground=false;P.on=null;P.sx=.8;P.sy=1.25;dust(5,.7);if(L.onJumpX)L.onJumpX(Math.floor((P.x+P.w/2)/T));if(L.def.echo){if(CO.on&&CO.G.ok)coEv('ec',0);else if(!L.echoQ.length)L.echoQ.push(1)}}
     if(Q&&Q.coy>0){Q.vy=720;Q.coy=0;Q.ground=false;Q.sx=.8;Q.sy=1.25}sfx('jump')}}
   if(L.def.echo){for(let i=0;i<L.echoQ.length;i++)L.echoQ[i]-=dt;while(L.echoQ.length&&L.echoQ[0]<=0){L.echoQ.shift();
     if(P.coy>0){P.vy=-720*g*(bonOn('ressort')?1.10:1)*(bonOn('boue')?.85:1)*TN.saut;P.coy=0;P.ground=false;P.on=null;P.full=true;P.sx=.8;P.sy=1.25;sfx('echo');dust(5,.7);L.efx.push({x:P.x+P.w/2,y:P.y+P.h,t:.45})}else L.efx.push({x:P.x+P.w/2,y:P.y+P.h/2,t:.25})}}
@@ -2395,7 +2398,7 @@ function update(dt){
   for(const s of L.spikes){if(s.out<.5||s.tw||s.fake)continue;if(spikeHit(hb,s)){if(inSafe){if(!L.saidSafe){L.saidSafe=true;say('Vous voyez ? Aucun danger.')}continue}die(0,{t:'spike',s});return}}
   if(L.flood&&P.y+P.h-8>L.flood.y){die(0,{t:'flood'});return}
   if(L.smoke&&P.x+P.w*.4<L.smoke.x){die(0,{t:L.smoke.style=='spikes'?'spikes':'smoke'});return}
-  if(L.def.hot&&!inR('hot'))L.heat=Math.min(L.heat,0);else if(L.def.hot){const mv=Math.abs(P.vx)>60;L.heat=mv?Math.max(Math.min(L.heat,0),L.heat-dt*3):L.heat+dt;if(L.heat>1.1){L.fuseT=(L.fuseT||0)-dt;if(L.fuseT<=0){L.fuseT=.22;sfx('fuse')}}if(L.heat>=L.def.hot){die(0,{t:'hot'});return}}
+  if(L.def.hot&&!inR('hot'))L.heat=Math.min(L.heat,0);else if(L.def.hot){const mv=Math.abs(P.vx)>60&&coMoving();L.heat=mv?Math.max(Math.min(L.heat,0),L.heat-dt*3):L.heat+dt;if(L.heat>1.1){L.fuseT=(L.fuseT||0)-dt;if(L.fuseT<=0){L.fuseT=.22;sfx('fuse')}}if(L.heat>=L.def.hot){die(0,{t:'hot'});return}}
   if(L.ghosts.length){const i=Math.floor((L.t-(L.def.ghostD||2.2))*30);for(const gh of L.ghosts){if(i<8||i>=gh.p.length)continue;const q=gh.p[i];if(ov(hb,{x:q[0]+4,y:q[1]+5,w:P.w-8,h:P.h-10})){die(0,{t:'ghost'});return}}}
   if(L.def.shadow){if(L.shT==null){if(P.x>=(L.shadowX||0)){L.shT=L.t-L.def.shadow;say('Votre ombre vous suit. Ne la laissez pas vous rattraper.',2.4)}}
     else{const lag=L.t-L.shT,f=Math.max(0,Math.min(1,(P.x/T-(L.shA||53))/((L.shB||91)-(L.shA||53)))),tgt=L.def.shadow-(L.def.shadow-(L.shMin||.8))*f;L.shT+=dt*Math.max(1,Math.min(1.5,1+(lag-tgt)*1.5));L.shLag=L.t-L.shT}
@@ -5107,14 +5110,14 @@ function drawSpook(k,x,y,sc,a){if(a<=0)return;cx.save();cx.globalAlpha=a;cx.tran
 /* Deux joueurs, deux navigateurs, une corde. Aucune autre liaison que la « salle » de la page (présence). */
 const CO_RELAY='mqtt';
 const COOP_URL='https://claude.ai/artifact/UqB5REo7a4RWpezuFC3wFX';
-const CO_LEN=6*T,CO_K=3.2,CO_MAXP=240,CO_LAST=35,CO_VER='2026-12-16d';
-const coLen=()=>CO_LEN*(bonOn('corde')?1.35:bonOn('cordec')?.65:1)*(lvl==35?1.5:1);
+const CO_LEN=6*T,CO_K=3.2,CO_MAXP=240,CO_LAST=46,CO_VER='2026-12-16e';
+const coLen=()=>CO_LEN*(bonOn('corde')?1.35:bonOn('cordec')?.65:1)*(lvl==35?2:1);
 const CO_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const CO={on:false,room:null,named:false,code:'',id:Math.random().toString(36).slice(2,10),nm:'',host:false,
   partner:null,pd:'',pds:0,ph:0,lv:-1,ds:0,cp:-1,go:0,gl:0,seenGo:0,seq:0,last:'',timer:0,unsub:null,
   hold:false,holdT:0,lost:false,lostAt:0,falls:0,deaths0:0,fromPartner:false,px:0,py:0,d:0,tens:0,
   G:{x:0,y:0,vx:0,vy:0,f:1,gd:1,al:1,hd:0,ph:0,ok:false,init:false},menu:false,note:null,busy:false,err:'',full:false,left:false,
-  rel:1,nOut:0,pNt:0,pNtT:-1e9,wk:0,evq:[],evn:Math.floor(Math.random()*1e5),bs:0,bi:'',pBs:0,pEv:0,pId:''};
+  rel:1,pGo:0,pickT:0,vq:0,pVq:0,nOut:0,pNt:0,pNtT:-1e9,wk:0,evq:[],evn:Math.floor(Math.random()*1e5),bs:0,bi:'',pBs:0,pEv:0,pId:''};
 const coClean=s=>String(s==null?'':s).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g,'').trim().slice(0,14);
 const coNum=(v,a,b)=>{v=+v;return Number.isFinite(v)?Math.min(b,Math.max(a,v)):0};
 function coNewCode(){let s='';for(let i=0;i<4;i++)s+=CO_ABC[Math.floor(Math.random()*CO_ABC.length)];return s}
@@ -5282,7 +5285,7 @@ async function coRtcFinish(R,answerText){
 function coState(){
   const inL=CO.on&&P&&CO.ph>=1&&CO.ph<=3;
   return{g:1,c:CO.code,id:CO.id,nm:CO.nm,h:CO.host?1:0,ph:CO.ph,lv:CO.lv,ds:CO.ds,cp:CO.cp,go:CO.go,gl:CO.gl,pd:CO.pd,ht:HAT,sf:SCF,tk:Math.floor(performance.now()/1000)%1000,
-    x:inL?Math.round(P.x):0,y:inL?Math.round(P.y):0,vx:inL?Math.round(P.vx):0,vy:inL?Math.round(P.vy):0,f:inL&&P.face<0?-1:1,gd:inL&&P.ground?1:0,al:inL&&!P.alive?0:1,hd:inL&&P.hid?1:0,qy:inL&&Q?Math.round(Q.y):-999,v:CO_VER,nt:Math.round(CO.nOut*10)/10,wk:CO.wk,bs:CO.bs,bi:CO.bi,ev:CO.evq.filter(q=>performance.now()-q.t<3000).map(q=>q.e)}}
+    x:inL?Math.round(P.x):0,y:inL?Math.round(P.y):0,vx:inL?Math.round(P.vx):0,vy:inL?Math.round(P.vy):0,f:inL&&P.face<0?-1:1,gd:inL&&P.ground?1:0,al:inL&&!P.alive?0:1,hd:inL&&P.hid?1:0,qy:inL&&Q?Math.round(Q.y):-999,v:CO_VER,vq:CO.vq,nt:Math.round(CO.nOut*10)/10,wk:CO.wk,bs:CO.bs,bi:CO.bi,ev:CO.evq.filter(q=>performance.now()-q.t<3000).map(q=>q.e)}}
 function coEv(k,x,i,sx){CO.evq.push({t:performance.now(),e:[++CO.evn,k,Math.round(x||0),i||0,sx==null?'':String(sx)]});if(CO.evq.length>8)CO.evq.shift()}
 const coInView=(x,y)=>{const mx=VW*.75,my=VH*.75;return Math.abs(x-(cam.x+VW/2))<mx&&(y==null||Math.abs(y-(cam.y+VH/2))<my)};
 function coSend(){
@@ -5304,7 +5307,7 @@ function coPeers(ev){
   if(CO.host)CO.pd=cand.id;
   const np={id:String(cand.id).slice(0,16),nm:coClean(cand.nm),ph:coNum(cand.ph,0,9)|0,lv:coNum(cand.lv,-1,60)|0,ds:coNum(cand.ds,0,1e6)|0,cp:coNum(cand.cp,-1,200)|0,go:coNum(cand.go,0,1e6)|0,gl:coNum(cand.gl,0,60)|0,
     x:coNum(cand.x,-1e5,1e5),y:coNum(cand.y,-1e5,1e5),vx:coNum(cand.vx,-3000,3000),vy:coNum(cand.vy,-3000,3000),f:cand.f<0?-1:1,gd:cand.gd?1:0,al:cand.al===0?0:1,hd:cand.hd?1:0,
-    qy:cand.qy>-900?coNum(cand.qy,-1e5,1e5):-999,v:String(cand.v||'').slice(0,14),nt:coNum(cand.nt,0,1e8),wk:coNum(cand.wk,0,1e6)|0,bs:coNum(cand.bs,0,1e6)|0,bi:BONUSES[cand.bi]?cand.bi:'',
+    vq:coNum(cand.vq,0,1e6)|0,qy:cand.qy>-900?coNum(cand.qy,-1e5,1e5):-999,v:String(cand.v||'').slice(0,14),nt:coNum(cand.nt,0,1e8),wk:coNum(cand.wk,0,1e6)|0,bs:coNum(cand.bs,0,1e6)|0,bi:BONUSES[cand.bi]?cand.bi:'',
     ev:Array.isArray(cand.ev)?cand.ev.slice(0,8).filter(Array.isArray).map(e=>[coNum(e[0],0,1e9)|0,String(e[1]||'').slice(0,4),coNum(e[2],-1e6,1e6),coNum(e[3],-1e6,1e6),String(e[4]==null?'':e[4]).slice(0,32)]):[],
     ht:HATS.some(h=>h.id==cand.ht)?cand.ht:'bonnet',sf:SCARVES.some(q=>q.id==cand.sf)?cand.sf:'orange',tk:cand.tk,t:performance.now()};
   CO.lostAt=0;if(CO.lost&&np.ph!=9){CO.lost=false;if(CO.on)coMenuHide()}
@@ -5314,16 +5317,17 @@ function coPeers(ev){
   try{coSync(np)}catch(e){CO.err=String(e&&e.message||e).slice(0,60)}
   if(CO.on&&np.ds>prevDs)coPartnerDied();
   if(CO.on&&np.lv==lvl&&np.cp>CO.cp&&np.cp>=0)coAdoptCp(np.cp);
-  if(!CO.host&&np.go>0&&np.go!==CO.seenGo){CO.seenGo=np.go;CO.gl=np.gl;coBegin(!CO.on&&np.ph>=1&&np.lv>=0?np.lv:np.gl)}
+  if(np.go>0&&np.go!==CO.pGo){CO.pGo=np.go;if(!(CO.host&&performance.now()-CO.pickT<1500)){CO.gl=np.gl;coBegin(!CO.on&&!CO.host&&np.ph>=1&&np.lv>=0?np.lv:np.gl)}}
   if(CO.ph==2)coCheckDone();
   coUi()}
 function coSync(np){
   const maxEv=np.ev.reduce((m,e)=>Math.max(m,e[0]),0);
-  if(CO.pId!==np.id){CO.pId=np.id;CO.pEv=maxEv;CO.pBs=np.bs;CO.pNt=np.nt;CO.wk=Math.max(CO.wk,np.wk);return}
+  if(CO.pId!==np.id){CO.pId=np.id;CO.pEv=maxEv;CO.pBs=np.bs;CO.pNt=np.nt;CO.pVq=np.vq;CO.wk=Math.max(CO.wk,np.wk);return}
   const act=CO.on&&L&&np.lv==lvl&&CO.ph==1&&CO.partner===np;
   /* bonus et malus pris par le partenaire : pour les deux */
   if(np.bs<CO.pBs)CO.pBs=np.bs;
   else if(np.bs>CO.pBs){CO.pBs=np.bs;if(CO.on&&np.bi){bonGive(np.bi,1,false);CO.note={text:coLabel()+' a pris : '+BONUSES[np.bi].n+'. Pour vous deux.',until:time+4}}}
+  if(np.vq<CO.pVq)CO.pVq=np.vq;else if(np.vq>CO.pVq){const d=np.vq-CO.pVq;CO.pVq=np.vq;if(act&&L.def.narr)L.vexed+=d}
   /* bruit commun */
   if(np.nt<CO.pNt)CO.pNt=np.nt;
   else if(np.nt>CO.pNt){const dl=np.nt-CO.pNt;CO.pNt=np.nt;if(act&&L.def.quiet){L.noise+=dl;CO.pNtT=performance.now()}}
@@ -5332,14 +5336,16 @@ function coSync(np){
   for(const e of np.ev){if(e[0]<=CO.pEv)continue;CO.pEv=Math.max(CO.pEv,e[0]);
     if(e[1]=='sec'){if(e[4]){SECGOT[e[4]]=1;bonSave()}}
     else if(!act)continue;
+    else if(e[1]=='ec'){if(L.def.echo&&!L.echoQ.length)L.echoQ.push(1)}
     else if(e[1]=='tg'){const t=L.trigs[e[3]];if(t&&t.sh&&!t.done){t.done=true;trigRun(t,false)}}
     else if(e[1]=='cat'){const o=L.deco.find(q=>q.t=='cat'&&!q.gone&&Math.abs(q.x-e[2])<40);if(o){o.gone=true;if(coInView(o.x,o.y))sfx('meow')}}
     else if(e[1]=='ap'&&L.apps){const a=L.apps.find(q=>String(q.k)==e[4]);if(a&&a.st==0&&P.alive&&coInView(a.x*T,a.y*T)){a.st=1;a.t=0;a.fx=0;APPSEEN[lvl+'_'+a.k]=1;sfx('ghost');sfx('ap_'+a.k);a.ph=APPSAY[(a.sy!==undefined?a.sy:lvl)%APPSAY.length]}}}
   /* porte franchie par le partenaire : niveau validé pour les deux */
-  if(act&&np.ph>=2&&lvl!=35&&mode=='play'&&P.alive&&!L.fx&&!L.enter&&!CO.hold&&!CO.lost)coPartnerDone()}
+  if(act&&np.ph>=2&&lvl!=35&&lvl!=46&&mode=='play'&&P.alive&&!L.fx&&!L.enter&&!CO.hold&&!CO.lost)coPartnerDone()}
 function coPartnerDone(){
   CO.note={text:coLabel()+' a franchi la porte : niveau validé pour vous deux.',until:time+5};
   sfx('door');L.flash=.25;L.onDoor=null;P.hid=true;P.vx=0;keys.left=keys.right=keys.jump=keys.down=false;finishWin()}
+function coMoving(){if(!(CO.on&&CO.G.ok&&CO.partner&&CO.partner.lv==lvl&&CO.G.al&&!CO.G.hd))return true;const r=L.def.R&&L.def.R.hot;if(r){const x=(CO.G.x+9)/T;if(!r.some(([a,b])=>x>=a&&x<b))return true}return Math.abs(CO.G.vx)>60}
 function coWatch(){
   if(!CO.on&&CO.room&&performance.now()-(CO.uiT||0)>1000){CO.uiT=performance.now();CO.con=!!(CO.room.connected&&CO.room.connected());coUi()}
   if(!CO.on||!CO.partner||CO.lost)return;const now=performance.now();
@@ -5349,25 +5355,28 @@ function coWatch(){
 function coBegin(n){
   if(!CO.on){CO.on=true;CO.deaths0=deaths;CO.falls=0}
   document.body.classList.add('co');
-  DRM=null;PAGE=0;bones=[];flags={};jumpPressed=false;keys.left=keys.right=keys.jump=keys.down=false;
+  DRM=null;PAGE=LEVELS[n].v2?1:0;BEX=null;if(n!==lvl)APPSEEN={};coEndHide();bones=[];flags={};jumpPressed=false;keys.left=keys.right=keys.jump=keys.down=false;
   lvl=n;levelDeaths=0;levelTime=0;cpSave=null;CO.cp=-1;
   build(n);initGhosts();snapCam();
   mode='play';introT=2;CO.lv=n;CO.ph=1;CO.hold=true;CO.holdT=0;CO.G.ok=false;CO.G.init=false;CO.px=CO.py=0;CO.note=null;
   coMenuHide();duoHide();coSend()}
-function coHost(){const sel=document.getElementById('dLvl');const n=sel?+sel.value:0;CO.gl=Math.max(0,Math.min(CO_LAST,n|0));CO.go++;CO.seenGo=CO.go;coBegin(CO.gl)}
+function coHost(){const sel=document.getElementById('dLvl');const n=sel?+sel.value:0;CO.gl=Math.max(0,Math.min(CO_LAST,n|0));CO.go++;CO.seenGo=CO.go;CO.pickT=performance.now();coBegin(CO.gl)}
+function coPick(n){if(!CO.on||n==36)return;n=Math.max(0,Math.min(CO_LAST,n|0));CO.gl=n;CO.go++;CO.pickT=performance.now();coBegin(n)}
+const coLastLv=()=>lvl==35||lvl>=46;
 function coNext(){
-  if(lvl>=CO_LAST){coWin();return}
+  if(coLastLv()){coWin();return}
   coBegin(lvl+1)}
 function coWin(){mode='coend';CO.ph=3;coSend();coEndShow()}
 function coFinish(){
   CO.ph=2;mode='coWait';coSend();
+  const hv=lvl==41?'neon':lvl==46?'marais':null;if(hv){try{if(hatEarn(hv))CO.note={text:'Nouveau chapeau : voir Collection.',until:time+5}}catch(e){}}
   const w=WORLDS.findIndex(q=>q.b==lvl);if(w>=0&&w<3){try{if(hatEarn(WORLDS[w].hat))CO.note={text:'Nouveau chapeau : voir Collection.',until:time+5}}catch(e){}}
   coCheckDone()}
 function coCheckDone(){
   if(CO.ph!=2||!CO.partner)return;const p=CO.partner;
   if((p.lv==lvl&&(p.ph==2||p.ph==3))||p.lv>lvl){
     CO.ph=3;coSend();
-    if(lvl>=CO_LAST){coWin();return}
+    if(coLastLv()){coWin();return}
     mode='clear';clearT=TRIP_D;TRIP.st={d:levelDeaths,t:levelTime}}}
 function coWaitStep(dt){
   coGhost(dt);const G=CO.G;
@@ -5518,7 +5527,7 @@ function duoWait(){
   $('dMeN').textContent=coMe();
   $('dCodeBig').textContent=CO.code;$('dLink').value=CO.host?coJoinUrl():'';
   $('dShare').hidden=!CO.host;$('dPick').hidden=!CO.host;
-  const sel=$('dLvl');if(CO.host){sel.textContent='';for(let i=0;i<=Math.min(unlocked,CO_LAST);i++){const o=document.createElement('option');o.value=i;o.textContent=ROM[i]+' · '+LEVELS[i].name;sel.appendChild(o)}}
+  const sel=$('dLvl');if(CO.host){sel.textContent='';for(let i=0;i<=Math.min(unlocked,CO_LAST);i++){if(i==36)continue;const o=document.createElement('option');o.value=i;o.textContent=ROM[i]+' · '+LEVELS[i].name;sel.appendChild(o)}}
   try{if(CO.host)history.replaceState(null,'',location.pathname+location.search+'#cordee-'+CO.code)}catch(e){}
   coUi()}
 function coUi(){
@@ -5578,14 +5587,14 @@ function coCopy(txt,btn){
   try{navigator.clipboard.writeText(txt).then(()=>done(true),()=>{$('dLink').select();done(false)})}catch(e){$('dLink').select();done(false)}}
 function coMenuShow(kind){
   CO.menu=true;const m=$('coMenu');m.hidden=false;
-  const t=$('cmT'),b=$('cmB'),r=$('cmR');
+  const t=$('cmT'),b=$('cmB'),r=$('cmR');$('cmL').hidden=(kind=='lost'||kind=='left');
   if(kind=='lost'){t.textContent='La corde est coupée';b.textContent='Votre partenaire ne répond plus. Il peut revenir : la partie reprendra seule.';r.hidden=true}
   else if(kind=='left'){t.textContent=coLabel()+' a quitté la cordée';b.textContent='La corde pend dans le vide.';r.hidden=true}
   else{t.textContent='Cordée '+CO.code;b.textContent='Vous êtes relié à '+coLabel()+'. La partie continue pendant que ce menu est ouvert.';r.hidden=false}}
 function coMenuHide(){CO.menu=false;const m=$('coMenu');if(m)m.hidden=true}
 function coMenuToggle(){if(CO.menu&&!CO.lost)coMenuHide();else if(!CO.menu)coMenuShow('menu')}
 function coEndShow(){
-  $('ceN').textContent=String(CO.falls);$('ceS').textContent=CO.falls==0?'Zéro chute. Personne n’y croit.':CO.falls<30?'À peine quelques chutes. La corde est solide.':'Beaucoup de chutes. La corde aussi a vécu.';$('coEnd').hidden=false}
+  $('ceN').textContent=String(CO.falls);$('ceS').textContent=CO.falls==0?'Zéro chute. Personne n’y croit.':CO.falls<30?'À peine quelques chutes. La corde est solide.':'Beaucoup de chutes. La corde aussi a vécu.';$('ceM').textContent=lvl>=46?'Vous avez vaincu le Jardinier, ensemble. La corde tient encore.':'Vous avez battu le Forain, ensemble. La corde tient encore.';$('ceV').hidden=lvl>=46;$('coEnd').hidden=false}
 function coEndHide(){const e=$('coEnd');if(e)e.hidden=true}
 function coInit(){
   $('duoCta').onclick=()=>{if(mode=='splash'||mode=='title')duoShow()};
@@ -5601,8 +5610,8 @@ function coInit(){
   $('mGo').onclick=manGo;$('mBack').onclick=manBack;$('mCopy').onclick=e=>{$('mOut').select();coCopy($('mOut').value,e.currentTarget)};
   coManBridge();
   $('coMenuB').onclick=e=>{coMenuToggle();e.currentTarget.blur()};
-  $('cmR').onclick=coMenuHide;$('cmQ').onclick=coLeave;
-  $('ceQ').onclick=coLeave;
+  $('cmR').onclick=coMenuHide;$('cmQ').onclick=coLeave;$('cmL').onclick=()=>{coMenuHide();PAGE=LEVELS[lvl]&&LEVELS[lvl].v2?1:0;sel=Math.min(Math.max(lvl,0),LEVELS.length-1);keys.left=keys.right=keys.jump=keys.down=false;mode='title'};
+  $('ceQ').onclick=coLeave;$('ceV').onclick=()=>{coEndHide();coPick(37)};
   addEventListener('keydown',e=>{
     if(!CO.on)return;const k=(e.key||'').toLowerCase();
     if(e.key=='Escape'||k=='h'){e.preventDefault();e.stopImmediatePropagation();if(mode=='coend')return;coMenuToggle()}},true);
