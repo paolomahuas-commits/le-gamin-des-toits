@@ -885,8 +885,8 @@ const LEVELS=[
    trig(25,10,1,4,()=>{say('Le gamin dit : ne bougez plus.',2.2);L.ord={t:2.1,g:.45}});
    const ff=S(34,14,7,3,{kind:'ground'});G(33,14,1);G(41,14,1);
    trig(34.5,10,1,4,()=>{say('Ne bougez plus !',2);sfx('wake');L.ord2=1});
-   const jf=S(44,14,4,3,{kind:'ground'});G(42,14,2);Pl(46.5,11.5,2);
-   trig(44,10,.6,4,()=>{say('Le gamin dit : sautez !',1.6);jf.shake=.5;after(.55,()=>{jf.fall=true;jf.fake=true;jf.vy=60;sfx('crack')})});
+   const jf=S(43,14,5,3,{kind:'ground'});G(42,14,1);Pl(46.5,11.5,2);
+   trig(43.1,10,.6,4,()=>{say('Le gamin dit : sautez !',1.6);jf.shake=.5;after(.55,()=>{jf.fall=true;jf.fake=true;jf.vy=60;sfx('crack')})});
    G(50,14,3);cp(51.5,14);sign(51.5,10.8,'La buanderie. Les étagères sont timides.');
    water(53,14.6,32,2.4);
    const sh=(x,y,w,o={})=>Pl(x,y,w,{shy:true,soft:true,...o});
@@ -1843,7 +1843,7 @@ const DG={
    addTick(dt=>{if(!rat)return;rat.x+=rat.vx*dt;if(P.alive&&ov(PR(),{x:rat.x+4,y:rat.y+2,w:30,h:12})){die(false,{t:'rat'});return}if(d.closed&&rat.x<d.x-4*T){d.eyes=0;d.closed=false;sfx('door')}if(rat.x<d.x-16*T)rat=null});
    addDraw(()=>{if(!rat)return;const x=rat.x,y=rat.y,l=Math.sin(time*30)*2;cx.fillStyle='#2b2630';cx.beginPath();cx.ellipse(x+18,y+7,17,7,0,0,7);cx.fill();cx.beginPath();cx.arc(x+4,y+5,6,0,7);cx.fill();cx.strokeStyle='#2b2630';cx.lineWidth=2;cx.beginPath();cx.moveTo(x+34,y+8);cx.quadraticCurveTo(x+46,y+2,x+52,y+9);cx.stroke();cx.fillRect(x+8,y+12,3,3+l);cx.fillRect(x+26,y+12,3,3-l);cx.fillStyle='#ff3b3b';cx.fillRect(x+1,y+3,2.5,2.5);glow(x+2,y+4,10,'rgba(255,60,60,.5)')})},
  22(){const d=L.door;let ok=false;trig(95.5,10,1,4,()=>{say('Entrez.',2);after(2.6,()=>{ok=true;sfx('blip');say('Le gamin dit : entrez.',2.4)})});
-   d.pre=()=>{if(ok)return false;pushBack(d.x-3*T,'Le gamin n’a pas dit « entrez ».');return true}},
+   d.pre=()=>{if(ok)return false;pushBack(d.x-15*T,'Le gamin n’a pas dit « entrez ».');return true}},
  23(){const d=L.door;d.closed=true;let k=0,called=false;const bx=98.4*T;trig(98,12,.8,2,()=>{if(called)return;called=true;sfx('click');say('L’ascenseur arrive… vite !',1.2);after(.55,()=>{d.closed=false;sfx('blip');say('Ding.',1)})},{needGround:true});
    d.draw=o=>{if(!o.closed)k=Math.min(1,k+.04);cx.fillStyle='#1b2133';cx.fillRect(o.x-6,o.y-6,o.w+12,o.h+6);if(k>0){const g2=cx.createLinearGradient(0,o.y,0,o.y+o.h);g2.addColorStop(0,'#fff1d6');g2.addColorStop(1,'#ffb766');cx.fillStyle=g2;cx.fillRect(o.x,o.y,o.w,o.h)}cx.fillStyle='#8a93a8';const pw=o.w/2*(1-k);cx.fillRect(o.x,o.y,pw,o.h);cx.fillRect(o.x+o.w-pw,o.y,pw,o.h);cx.fillStyle='#ffc978';text(called&&o.closed?'▼':'',o.x+o.w/2,o.y-12,`600 11px ${FONT}`,'#ffc978');
      cx.fillStyle=K;cx.fillRect(bx-4,13*T-30,8,14);cx.fillStyle=called?'#ffc978':'#ff6b5a';cx.beginPath();cx.arc(bx,13*T-23,3,0,7);cx.fill()};
@@ -2408,7 +2408,7 @@ function update(dt){
   if(L.def.hot&&!inR('hot'))L.heat=Math.min(L.heat,0);else if(L.def.hot){const mv=Math.abs(P.vx)>60&&coMoving();L.heat=mv?Math.max(Math.min(L.heat,0),L.heat-dt*3):L.heat+dt;if(L.heat>1.1){L.fuseT=(L.fuseT||0)-dt;if(L.fuseT<=0){L.fuseT=.22;sfx('fuse')}}if(L.heat>=L.def.hot){die(0,{t:'hot'});return}}
   if(L.ghosts.length){const i=Math.floor((L.t-(L.def.ghostD||2.2))*30);for(const gh of L.ghosts){if(i<8||i>=gh.p.length)continue;const q=gh.p[i];if(ov(hb,{x:q[0]+4,y:q[1]+5,w:P.w-8,h:P.h-10})){die(0,{t:'ghost'});return}}}
   if(L.def.shadow){if(L.shT==null){if(P.x>=(L.shadowX||0)){L.shT=L.t-L.def.shadow;say('Votre ombre vous suit. Ne la laissez pas vous rattraper.',2.4)}}
-    else{const lag=L.t-L.shT,f=Math.max(0,Math.min(1,(P.x/T-(L.shA||53))/((L.shB||91)-(L.shA||53)))),tgt=L.def.shadow-(L.def.shadow-(L.shMin||.8))*f;L.shT+=dt*Math.max(1,Math.min(1.5,1+(lag-tgt)*1.5));L.shLag=L.t-L.shT}
+    else{const lag=L.t-L.shT,f=Math.max(0,Math.min(1,(P.x/T-(L.shA||53))/((L.shB||91)-(L.shA||53)))),tgt=(L.def.shadow-(L.def.shadow-(L.shMin||.8))*f)/1.25;L.shT+=dt*Math.max(1,Math.min(1.875,1.25*(1+(lag-tgt)*1.5)));L.shLag=L.t-L.shT}
     const i=L.shT==null?-1:Math.min(L.rec.length-1,Math.floor(L.shT*30)),q=i>=0?L.rec[i]:null;L.sh=q&&q[0]>=(L.shadowX||0)?q:null;
     if(L.sh&&P.alive&&ov(hb,{x:q[0]+5,y:q[1]+6,w:P.w-10,h:P.h-12})){die(0,{t:'shadow'});return}
     if(L.sh&&q[3])for(const s of L.solids)if(s.brk&&!s.brkd&&q[0]+P.w>s.x&&q[0]<s.x+s.w&&Math.abs(q[1]+P.h-s.y)<7){s.brkd=1;s.shake=.22;sfx('crack');after(.22,()=>{s.fall=true;s.fake=true;s.vy=60})}}
