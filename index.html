@@ -5100,8 +5100,8 @@ function drawSpook(k,x,y,sc,a){if(a<=0)return;cx.save();cx.globalAlpha=a;cx.tran
 /* Deux joueurs, deux navigateurs, une corde. Aucune autre liaison que la « salle » de la page (présence). */
 const CO_RELAY='mqtt';
 const COOP_URL='https://claude.ai/artifact/UqB5REo7a4RWpezuFC3wFX';
-const CO_LEN=6*T,CO_K=3.2,CO_MAXP=380,CO_LAST=35,CO_VER='2026-12-16a';
-const coLen=()=>CO_LEN*(bonOn('corde')?1.35:bonOn('cordec')?.65:1);
+const CO_LEN=6*T,CO_K=3.2,CO_MAXP=380,CO_LAST=35,CO_VER='2026-12-16b';
+const coLen=()=>CO_LEN*(bonOn('corde')?1.35:bonOn('cordec')?.65:1)*(lvl==35?1.5:1);
 const CO_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const CO={on:false,room:null,named:false,code:'',id:Math.random().toString(36).slice(2,10),nm:'',host:false,
   partner:null,pd:'',pds:0,ph:0,lv:-1,ds:0,cp:-1,go:0,gl:0,seenGo:0,seq:0,last:'',timer:0,unsub:null,
