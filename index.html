@@ -138,8 +138,8 @@ body.co[data-mode=coend] #coMenuB,body.co[data-mode=duo] #coMenuB{display:none}
 <p class="dTag">Deux gamins. Une corde. Aucune pitié.</p>
 <div id="dHome">
 <ul class="dRules"><li><b>1</b><span>Une corde vous relie : si l’un avance, l’autre est tiré avec lui.</span></li><li><b>2</b><span>Si l’un tombe ou se pique, l’autre recommence aussi.</span></li><li><b>3</b><span>Franchissez la porte ensemble : le dernier arrivé garde la honte.</span></li></ul>
-<label class="dL" for="dName">Votre prénom</label><input id="dName" maxlength="14" autocomplete="off" placeholder="Gamin" spellcheck="false">
-<button id="dCreate" class="dBtn pri" type="button">Créer une cordée</button>
+<label class="dL" for="dName">Étape 1 · Votre prénom (pour créer ou rejoindre)</label><input id="dName" maxlength="14" autocomplete="off" placeholder="Gamin" spellcheck="false">
+<label class="dL" style="margin-top:14px">Étape 2 · Créer une cordée, ou rejoindre un ami</label><button id="dCreate" class="dBtn pri" type="button">Créer une cordée</button>
 <div class="dOr"><span>ou rejoindre un ami</span></div>
 <div class="dRow"><input id="dCode" maxlength="8" placeholder="Code, ex. EK7QM" autocomplete="off" spellcheck="false" aria-label="Code de la cordée"><button id="dJoin" class="dBtn" type="button">Rejoindre</button></div>
 </div>
@@ -530,10 +530,14 @@ const LEVELS=[
    S(9,22,17,1,{kind:'wall'});Pl(27.5,24.5,2);
    jet(17,23,1.2,4,{period:1.7,on:.77,phase:0});jet(21.5,23,1.2,4,{period:1.7,on:.77,phase:.85});
    S(14,17,17,1,{kind:'wall'});Pl(10.5,19.5,2);
-   for(const x of [17.5,21,24.5]){const s=spk(x,13,1,'down',{stopY:17*T});
-     if(x==24.5){const HP=window.__HOMEP||[60,260,110,2.2];trig(x-2.4,13,1,4,()=>{if(!s.home&&!s.fall&&s.out>0){s.home={t:0};sfx('troll');say('Celui-là vous a repéré.',1.6)}});
-       addTick(dt=>{const h=s.home;if(!h||s.fall&&!h.on)return;h.on=1;h.t+=dt;if(h.done)return;const k=Math.min(1,h.t/HP[3]),v=HP[0]+(HP[1]-HP[0])*k,dx=P.x+P.w/2-(s.x+T/2);s.x+=clamp(dx,-HP[2]*dt,HP[2]*dt)*(h.t>.35?1:.2);s.y+=v*dt;if(s.y+T*.62>=17*T){h.done=1;s.out=0;sfx('land')}})}
-     else trig(x-1.7,13,1,4,()=>{if(!s.fall&&s.out>0){s.fall=true;s.vy=70;sfx('crack')}})}
+   for(const x of [17.5,21]){const s=spk(x,13,1,'down',{stopY:17*T});trig(x-1.7,13,1,4,()=>{if(!s.fall&&s.out>0){s.fall=true;s.vy=70;sfx('crack')}})}
+   {const HP=window.__HOMEP||[60,260,110,2.2],hs={x:24.5*T+T/2,y:13*T,ang:Math.PI/2,st:0,t:0};
+    trig(22.1,13,1,4,()=>{if(hs.st==0){hs.st=1;sfx('troll');say('Celui-là vous a repéré.',1.6)}});
+    addTick(dt=>{if(hs.st!=1||!P.alive)return;hs.t+=dt;const tx=P.x+P.w/2,ty=P.y+P.h/2,want=Math.atan2(ty-hs.y,tx-hs.x);let da=want-hs.ang;da=Math.atan2(Math.sin(da),Math.cos(da));hs.ang+=clamp(da,-6*dt,6*dt);
+      const v=HP[0]+(HP[1]-HP[0])*Math.min(1,hs.t/HP[3])*(hs.t>.35?1:.2);hs.x+=Math.cos(hs.ang)*v*dt;hs.y+=Math.sin(hs.ang)*v*dt;
+      const L2=T*.8;for(let k=0;k<=4;k++){const px=hs.x+Math.cos(hs.ang)*L2*k/4,py=hs.y+Math.sin(hs.ang)*L2*k/4;if(px>P.x+2&&px<P.x+P.w-2&&py>P.y+2&&py<P.y+P.h-2){hs.st=2;die(false,{t:'spike',s:{x:hs.x,y:hs.y,n:1,dir:'down',out:1}});return}}
+      if(hs.y+Math.sin(hs.ang)*L2>=17*T-2){hs.st=2;sfx('land');for(let i=0;i<10;i++)parts.push({x:hs.x+Math.random()*T-T/2,y:17*T-4,vx:(Math.random()-.5)*240,vy:-Math.random()*240,s:2+Math.random()*4,life:.6,c:K})}});
+    addDraw(()=>{if(hs.st==2||!vis(hs.x-60,hs.y-60,120,120))return;cx.save();cx.translate(hs.x,hs.y);cx.rotate(hs.ang-Math.PI/2);const w=T*.42,h=T*.8;cx.fillStyle=K;cx.strokeStyle=RIM;cx.lineWidth=1.2;cx.beginPath();cx.moveTo(-w,0);cx.lineTo(w,0);cx.lineTo(0,h);cx.closePath();cx.fill();cx.stroke();cx.restore()})}
    const sp=spk(17,21,2,'up',{hidden:true});trig(20.5,18,1,4,()=>popSpikes(sp));
    S(8,12,18,1,{kind:'wall'});Pl(27.5,14.5,2);
    S(14,10,1.5,2,{kind:'wall'});S(20,10,1.5,2,{kind:'wall'});
@@ -2058,7 +2062,7 @@ addEventListener('keydown',e=>{if((e.code=='F2'||e.code=='Backquote'||e.code=='I
   if(used){e.preventDefault();e.stopImmediatePropagation()}},true);
 /* ---------- le raccourci du rêve : le vrai Forain, phase finale, dans son vrai décor ---------- */
 let DRH=0,DRM=null;
-function dreamInit(){DRH=0;let said=false;addTick(dt=>{if(P.alive&&P.x<=3&&keys.left)DRH+=dt;else DRH=Math.max(0,DRH-dt*1.2);if(DRH>.25&&!said){said=true;say('Le mur… cède ?',1.6)}if(DRH>.75&&!L.fx&&!DRM){DRH=0;said=false;dreamBegin()}});
+function dreamInit(){DRH=0;let said=false;addTick(dt=>{if(P.alive&&P.x<=3&&P.y>22*T&&keys.left)DRH+=dt;else DRH=Math.max(0,DRH-dt*1.2);if(DRH>.25&&!said){said=true;say('Le mur… cède ?',1.6)}if(DRH>.75&&!L.fx&&!DRM){DRH=0;said=false;dreamBegin()}});
   addDraw(()=>{if(DRH>.1){const a=Math.min(.85,DRH*1.1);const g=cx.createLinearGradient(0,0,T*1.4,0);g.addColorStop(0,`rgba(200,170,255,${a.toFixed(2)})`);g.addColorStop(1,'rgba(200,170,255,0)');cx.fillStyle=g;cx.fillRect(0,0,T*1.4,L.wh*T)}})}
 function dreamBegin(){const sv={lvl,px:P.x,py:P.y,flags:JSON.parse(JSON.stringify(flags)),cp:cpSave?JSON.parse(JSON.stringify(cpSave)):null,ld:levelDeaths,lt:levelTime,dc:deaths};
   keys.left=false;sfx('troll');startLevel(35);flags.seg=13;flags.fresh=1;flags.started=1;build(35);snapCam();mode='play';introT=0;DRM={sv,t:0,res:null,in:2};say('Un rêve… Le Forain. Dernier tour.',2.6)}
