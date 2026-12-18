@@ -2358,11 +2358,12 @@ function update(dt){
   const slp=P.ground&&P.on&&P.on.slip,acc=P.ground?(slp?(bonOn('waders')?900:260):2600*TN.acc):1700*TN.air,max=(P.fly?Math.max(260,Math.abs(P.vx)):(P.tip?110:260))*(bonOn('bottes')?1.15:bonOn('lent')?.8:bonOn('boue')?.85:1)*TN.vit;
   if(dir){P.vx+=dir*acc*dt;P.face=dir}else{const f=(P.ground?(slp?(bonOn('waders')?400:23):3000):(P.fly?120:900))*dt;P.vx=Math.abs(P.vx)<=f?0:P.vx-Math.sign(P.vx)*f}
   P.vx=clamp(P.vx,-max,max);
-  if(jumpPressed){P.buf=bonOn('gants')?.2:.12;jumpPressed=false}
+  if(jumpPressed){P.buf=bonOn('gants')?.2:.12;jumpPressed=false;P.jt=time}
   P.buf-=dt;P.coy-=dt;
   if(P.buf>0&&(P.coy>0||(Q&&Q.coy>0))){P.buf=0;if(L.def.scarf&&L.jumps<=0){sfx('click');if(!flags.noJ){flags.noJ=1;say('Plus d’écharpe, plus de saut.',2)}}else{if(L.def.scarf)L.jumps--;
     if(P.coy>0){if(L.def.quiet&&P.on&&P.on.kind=='tin')addNoise(8);P.vy=-720*g*(bonOn('ressort')?1.10:1)*(bonOn('boue')?.85:1)*TN.saut;P.coy=0;P.ground=false;P.on=null;P.sx=.8;P.sy=1.25;dust(5,.7);if(L.onJumpX)L.onJumpX(Math.floor((P.x+P.w/2)/T));if(L.def.echo){if(CO.on&&CO.G.ok)coEv('ec',0);else echoPush()}}
     if(Q&&Q.coy>0){Q.vy=720;Q.coy=0;Q.ground=false;Q.sx=.8;Q.sy=1.25}sfx('jump')}}
+  if(P.lb>0){P.lb-=dt;if(keys.jump&&P.alive&&P.vy<-300&&g>0){P.vy-=200;P.tb=true;P.full=true;P.lb=0}}
   if(L.def.echo){for(let i=0;i<L.echoQ.length;i++)L.echoQ[i]-=dt;while(L.echoQ.length&&L.echoQ[0]<=0&&(P.coy>0||L.echoQ[0]<-.5||!P.alive)){L.echoQ.shift();
     if(P.coy>0){P.vy=-720*g*(bonOn('ressort')?1.10:1)*(bonOn('boue')?.85:1)*TN.saut;P.coy=0;P.ground=false;P.on=null;P.full=true;P.sx=.8;P.sy=1.25;sfx('echo');dust(5,.7);L.efx.push({x:P.x+P.w/2,y:P.y+P.h,t:.45})}else L.efx.push({x:P.x+P.w/2,y:P.y+P.h/2,t:.25})}}
   if(Q&&!keys.jump&&Q.vy>260)Q.vy*=.5;
@@ -2380,7 +2381,7 @@ function update(dt){
     if(oy+P.h<=s.y+7){P.y=s.y-P.h;if(s.lp&&g>0&&vyb>120){lpLaunch(s);continue}if(s.tr&&g>0&&vyb>120&&!keys.down){P.vy=-Math.max(560,Math.min(720*Math.sqrt(s.tr),Math.sqrt(4400*(s.y-T))));P.tb=true;P.full=true;P.fly=false;P.sx=.78;P.sy=1.3;sfx('boing');s.bn=.25;for(let i=0;i<6;i++)parts.push({x:P.x+P.w/2,y:s.y,vx:(Math.random()-.5)*160,vy:-Math.random()*90,s:2,life:.35,c:'#7ef0ff'});continue}if(P.vy>0)P.vy=0;if(g>0){P.ground=true;P.on=s}}
     else if(oy>=s.y+s.h-7){P.y=s.y+s.h;if(P.vy<0)P.vy=0;if(g<0){P.ground=true;P.on=s}}}
   if(!P.ground&&P.vy>0&&g>0)for(const l of L.lines){if(!l.bounce)continue;const cxp=P.x+P.w/2;if(cxp>l.x0+3&&cxp<l.x1-3&&oy+P.h<=l.y+1&&P.y+P.h>=l.y){
-    P.y=l.y-P.h;P.vy=-(keys.jump?1150:950);P.full=true;P.fly=false;l.sag=Math.min(18,6+vyb*.012);l.sv=0;l.bx=clamp(cxp,l.x0+20,l.x1-20);sfx('boing');P.sx=.78;P.sy=1.3;break}}
+    const hi=keys.jump||time-(P.jt||-9)<.3;P.y=l.y-P.h;P.vy=-(hi?1150:950);P.tb=hi;P.lb=hi?0:.22;P.full=true;P.fly=false;l.sag=Math.min(18,6+vyb*.012);l.sv=0;l.bx=clamp(cxp,l.x0+20,l.x1-20);sfx('boing');P.sx=.78;P.sy=1.3;break}}
   if(P.ground&&P.on&&g>0){const s0=P.on,ls=L.safe||(L.safe=[]),lt=ls[ls.length-1];if(!lt||levelTime-lt.t>.1)ls.push({s:s0,sx:s0.x,sy:s0.y,dx:clamp(P.x-s0.x,0,Math.max(0,s0.w-P.w)),t:levelTime});if(ls.length>40)ls.shift()}if(P.ground){P.coy=(bonOn('gants')?.18:.1)*TN.bord;P.fly=false;if(!wasG){P.sx=1.25;P.sy=.78;sfx('land');stepSnd(1);if(Math.abs(vyb)>520)dust(7,1);else if(Math.abs(vyb)>150)dust(3,.5);
     if(L.def.quiet){if(P.on&&P.on.kind=='tin')addNoise(20+Math.abs(vyb)/40);else if(Math.abs(vyb)>640)addNoise(10)}}}
   feetFx(dt);
