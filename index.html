@@ -534,10 +534,16 @@ const LEVELS=[
    {const HP=window.__HOMEP||[60,260,110,2.2],HX=window.__HOMEX||24.5,hs={x:HX*T+T/2,y:13*T,ang:Math.PI/2,st:0,t:0};
     window.__HS=hs;
     trig(HX-2.4,13,1,4,()=>{if(hs.st==0){hs.st=1;sfx('troll');say('Celui-là vous a repéré.',1.6)}});
-    addTick(dt=>{if(hs.st!=1||!P.alive)return;hs.t+=dt;const tx=P.x+P.w/2,ty=P.y+P.h/2,want=Math.atan2(ty-hs.y,tx-hs.x);let da=want-hs.ang;da=Math.atan2(Math.sin(da),Math.cos(da));hs.ang+=clamp(da,-6*dt,6*dt);
-      const D=HP[5]||6,mul=hs.t<3?.75:(hs.t>=D-3?1.35:1),v=(HP[0]+(HP[1]-HP[0])*Math.min(1,hs.t/HP[3]))*(hs.t>.35?1:.2)*mul;hs.x+=Math.cos(hs.ang)*v*dt;hs.y+=Math.sin(hs.ang)*v*dt;const Lh=T*.8;if(HP[4]=='long'){if(hs.y+Math.sin(hs.ang)*Lh>17*T-12)hs.y=17*T-12-Math.sin(hs.ang)*Lh;if(hs.t>=D){hs.st=2;sfx('land');return}}
-      const L2=T*.8;for(let k=0;k<=4;k++){const px=hs.x+Math.cos(hs.ang)*L2*k/4,py=hs.y+Math.sin(hs.ang)*L2*k/4;if(px>P.x+2&&px<P.x+P.w-2&&py>P.y+2&&py<P.y+P.h-2){hs.st=2;die(false,{t:'spike',s:{x:hs.x,y:hs.y,n:1,dir:'down',out:1}});return}}
-      if(hs.y+Math.sin(hs.ang)*L2>=17*T-2){hs.st=2;sfx('land');for(let i=0;i<10;i++)parts.push({x:hs.x+Math.random()*T-T/2,y:17*T-4,vx:(Math.random()-.5)*240,vy:-Math.random()*240,s:2+Math.random()*4,life:.6,c:K})}});
+    addTick(dt=>{if(hs.st!=1||!P.alive)return;hs.t+=dt;const tx=P.x+P.w/2,ty=P.y+P.h/2,Lh=T*.8;
+      if(hs.t>22||(P.on&&P.y+P.h>=22*T-6&&P.y+P.h<=22*T+6&&hs.t>1)){hs.st=2;sfx('land');for(let i=0;i<10;i++)parts.push({x:hs.x,y:hs.y,vx:(Math.random()-.5)*240,vy:-Math.random()*240,s:2+Math.random()*4,life:.6,c:K});return}
+      const sol=(x,y)=>{for(const q of L.solids){if(!act(q)||q.fake||!(q.kind=='wall'||q.kind=='ground'||q.kind=='crate'))continue;if(x>q.x&&x<q.x+q.w&&y>q.y&&y<q.y+q.h)return q}return null};
+      let want=Math.atan2(ty-hs.y,tx-hs.x);if(hs.gx!=null){if(Math.abs(hs.x-hs.gx)<10||ty<hs.y)hs.gx=null;else want=hs.gx>hs.x?.35:Math.PI-.35}
+      let da=want-hs.ang;da=Math.atan2(Math.sin(da),Math.cos(da));hs.ang+=clamp(da,-6*dt,6*dt);
+      const v=(HP[0]+(HP[1]-HP[0])*Math.min(1,hs.t/HP[3]))*(hs.t>.35?1:.2)*1.25,dx=Math.cos(hs.ang)*v*dt,dy=Math.sin(hs.ang)*v*dt,ca=Math.cos(hs.ang),sa=Math.sin(hs.ang);
+      const free=(x,y)=>!sol(x,y)&&!sol(x+ca*Lh,y+sa*Lh)&&!sol(x+ca*Lh*.5,y+sa*Lh*.5);
+      let blY=null;if(free(hs.x+dx,hs.y))hs.x+=dx;if(free(hs.x,hs.y+dy))hs.y+=dy;else if(dy>0)blY=sol(hs.x+ca*Lh,hs.y+dy+sa*Lh)||sol(hs.x,hs.y+dy);
+      if(blY&&hs.gx==null&&ty>hs.y+T){const a1=blY.x-T*.7,a2=blY.x+blY.w+T*.7,ok1=a1>10*T,ok2=a2<30*T;hs.gx=ok1&&(!ok2||Math.abs(a1-hs.x)<=Math.abs(a2-hs.x))?a1:(ok2?a2:null)}
+      for(let k=0;k<=4;k++){const px=hs.x+ca*Lh*k/4,py=hs.y+sa*Lh*k/4;if(px>P.x+2&&px<P.x+P.w-2&&py>P.y+2&&py<P.y+P.h-2){hs.st=2;die(false,{t:'spike',s:{x:hs.x,y:hs.y,n:1,dir:'down',out:1}});return}}});
     addDraw(()=>{if(hs.st==2||!vis(hs.x-60,hs.y-60,120,120))return;cx.save();cx.translate(hs.x,hs.y);cx.rotate(hs.ang-Math.PI/2);const w=T*.42,h=T*.8;cx.fillStyle=K;cx.strokeStyle=RIM;cx.lineWidth=1.2;cx.beginPath();cx.moveTo(-w,0);cx.lineTo(w,0);cx.lineTo(0,h);cx.closePath();cx.fill();cx.stroke();cx.restore()})}
    const sp=spk(17,21,2,'up',{hidden:true});trig(20.5,18,1,4,()=>popSpikes(sp));
    S(8,12,18,1,{kind:'wall'});Pl(27.5,14.5,2);
