@@ -2349,7 +2349,7 @@ function update(dt){
   const KK=lk();
   if(L.statues.length){const dn=keys.down,ed=TOUCH?dn!==L.prevDn:dn&&!L.prevDn;L.prevDn=dn;if(L.swapCd>0)L.swapCd-=dt;if(ed&&!(L.swapCd>0))swapStatue()}
   if(bonOn('brouillage')&&P.alive){flags.broT=(flags.broT||0)+dt;if(flags.broT>9){flags.broT=0;L.inv=Math.max(L.inv||0,2);sfx('troll');say('Brouillage ! Les commandes se croisent.',1.8)}}
-  let dir=(KK.right?1:0)-(KK.left?1:0);if(L.inv>0){L.inv-=dt;dir=-dir}if(L.def.upinv&&L.grav<0)dir=-dir;if(L.crp)dir=0
+  let dir=(KK.right?1:0)-(KK.left?1:0);if(L.starHold){if(dir!==0||!P.alive||L.inv<=0)L.starHold=0;else if(L.inv>0)L.inv+=dt*2}if(L.inv>0){L.inv-=dt;dir=-dir}if(L.def.upinv&&L.grav<0)dir=-dir;if(L.crp)dir=0
   if(L.camO&&L.camO.mode=='pan'){dir=0;jumpPressed=false;P.buf=0}
   if(L.lock>0&&(P.ground||L.lockAir)){L.lock-=dt;dir=0;jumpPressed=false;P.buf=0;if(P.ground&&!L.lockAir)P.vx=0}if(!(L.lock>0))L.lockAir=false;
   if(P.att){const c=P.att;c.ch=Math.min(1,c.ch+dt);if(dir)P.face=dir;c.dn=P.face;const h=slingHead(c);P.vx=0;P.vy=0;P.x=h.x-P.w/2;P.y=h.y+10;P.ground=false;
@@ -2408,7 +2408,7 @@ function update(dt){
   if(L.camO&&L.camO.mode=='lock'&&P.ground&&Math.abs(P.vx)>100){L.stepT-=dt;if(L.stepT<=0){L.stepT=.2;sfx('step')}}
   // triggers
   for(const t of L.trigs){if(t.done)continue;if(ov(P,t)&&(!t.needGround||P.ground)){t.done=true;trigRun(t,true)}}
-  if(L.bonus&&L.bonus.on&&Math.hypot(P.x+9-L.bonus.x,P.y+15-L.bonus.y)<22){L.bonus.on=false;L.inv=L.bonus.dur;sfx('troll');say('Bonus : commandes inversées pendant '+L.bonus.dur+' secondes.',2.6)}
+  if(L.bonus&&L.bonus.on&&Math.hypot(P.x+9-L.bonus.x,P.y+15-L.bonus.y)<22){L.bonus.on=false;L.inv=L.bonus.dur;L.starHold=1;sfx('troll');say('Bonus : commandes inversées pendant '+L.bonus.dur+' secondes.',2.6)}
   for(const c of L.slings){if(c.cool>0||P.ground)continue;const h=slingHead(c);if(Math.hypot(P.x+P.w/2-h.x,P.y+4-(h.y+6))<26){P.att=c;c.ch=0;c.dn=P.face;P.fly=false;sfx('click');
     if(!flags.slingSaid){flags.slingSaid=1;say('Restez accroché pour charger, puis sautez.',2.6)}break}}
   for(const m of L.mdoors){if(m.used)continue;if(ov(P,{x:m.x+8,y:0,w:m.w-16,h:L.wh*T})){m.used=true;L.mirror=!L.mirror;L.flash=.4;sfx('flip');shake(3);say(L.mirror?'Tout est à l’envers. Vous aussi.':'Vous revoilà à l’endroit.')}}
