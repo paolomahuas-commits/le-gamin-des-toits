@@ -531,10 +531,11 @@ const LEVELS=[
    jet(17,23,1.2,4,{period:1.7,on:.77,phase:0});jet(21.5,23,1.2,4,{period:1.7,on:.77,phase:.85});
    S(14,17,17,1,{kind:'wall'});Pl(10.5,19.5,2);
    for(const x of [17.5,21]){const s=spk(x,13,1,'down',{stopY:17*T});trig(x-1.7,13,1,4,()=>{if(!s.fall&&s.out>0){s.fall=true;s.vy=70;sfx('crack')}})}
-   {const HP=window.__HOMEP||[60,260,110,2.2],hs={x:24.5*T+T/2,y:13*T,ang:Math.PI/2,st:0,t:0};
-    trig(22.1,13,1,4,()=>{if(hs.st==0){hs.st=1;sfx('troll');say('Celui-là vous a repéré.',1.6)}});
+   {const HP=window.__HOMEP||[60,260,110,2.2],HX=window.__HOMEX||24.5,hs={x:HX*T+T/2,y:13*T,ang:Math.PI/2,st:0,t:0};
+    window.__HS=hs;
+    trig(HX-2.4,13,1,4,()=>{if(hs.st==0){hs.st=1;sfx('troll');say('Celui-là vous a repéré.',1.6)}});
     addTick(dt=>{if(hs.st!=1||!P.alive)return;hs.t+=dt;const tx=P.x+P.w/2,ty=P.y+P.h/2,want=Math.atan2(ty-hs.y,tx-hs.x);let da=want-hs.ang;da=Math.atan2(Math.sin(da),Math.cos(da));hs.ang+=clamp(da,-6*dt,6*dt);
-      const v=HP[0]+(HP[1]-HP[0])*Math.min(1,hs.t/HP[3])*(hs.t>.35?1:.2);hs.x+=Math.cos(hs.ang)*v*dt;hs.y+=Math.sin(hs.ang)*v*dt;
+      const D=HP[5]||6,mul=hs.t<3?.75:(hs.t>=D-3?1.35:1),v=(HP[0]+(HP[1]-HP[0])*Math.min(1,hs.t/HP[3]))*(hs.t>.35?1:.2)*mul;hs.x+=Math.cos(hs.ang)*v*dt;hs.y+=Math.sin(hs.ang)*v*dt;const Lh=T*.8;if(HP[4]=='long'){if(hs.y+Math.sin(hs.ang)*Lh>17*T-12)hs.y=17*T-12-Math.sin(hs.ang)*Lh;if(hs.t>=D){hs.st=2;sfx('land');return}}
       const L2=T*.8;for(let k=0;k<=4;k++){const px=hs.x+Math.cos(hs.ang)*L2*k/4,py=hs.y+Math.sin(hs.ang)*L2*k/4;if(px>P.x+2&&px<P.x+P.w-2&&py>P.y+2&&py<P.y+P.h-2){hs.st=2;die(false,{t:'spike',s:{x:hs.x,y:hs.y,n:1,dir:'down',out:1}});return}}
       if(hs.y+Math.sin(hs.ang)*L2>=17*T-2){hs.st=2;sfx('land');for(let i=0;i<10;i++)parts.push({x:hs.x+Math.random()*T-T/2,y:17*T-4,vx:(Math.random()-.5)*240,vy:-Math.random()*240,s:2+Math.random()*4,life:.6,c:K})}});
     addDraw(()=>{if(hs.st==2||!vis(hs.x-60,hs.y-60,120,120))return;cx.save();cx.translate(hs.x,hs.y);cx.rotate(hs.ang-Math.PI/2);const w=T*.42,h=T*.8;cx.fillStyle=K;cx.strokeStyle=RIM;cx.lineWidth=1.2;cx.beginPath();cx.moveTo(-w,0);cx.lineTo(w,0);cx.lineTo(0,h);cx.closePath();cx.fill();cx.stroke();cx.restore()})}
