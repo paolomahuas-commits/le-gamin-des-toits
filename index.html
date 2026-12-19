@@ -439,10 +439,10 @@ const on={};function fire(n,d){if(!!on[n]===d)return;on[n]=d;const a=document.ac
 function poll(){mouseStep();const gp=(navigator.getGamepads?navigator.getGamepads():[]);let g=null;for(const p of gp)if(p&&p.connected){g=p;break}
  GPAD=g;
  if(g){const b=i=>!!(g.buttons[i]&&g.buttons[i].pressed),ax=g.axes[0]||0,ay=g.axes[1]||0,PB=BIND.pad||{};
-  if(HP.bind&&HP.bind.t=='p'){for(const n in on)if(on[n])fire(n,false);for(let i=0;i<g.buttons.length;i++)if(b(i)&&!HP.pd){HP.pd=1;if(PB&&true){BIND.pad=Object.assign({},BIND.pad,{[HP.bind.a]:i});bindSave();sfx('blip');HP.bind=null}}if(!g.buttons.some((x,i)=>b(i)))HP.pd=0;requestAnimationFrame(poll);return}
+  if(HP.bind&&(HP.bind.t=='p'||HP.bind.t=='x')){for(const n in on)if(on[n])fire(n,false);for(let i=0;i<g.buttons.length;i++)if(b(i)&&!HP.pd){HP.pd=1;if(HP.bind.t=='x'){const dr=hpDraft()[HP.bind.a];if(dr)dr.b=i;sfx('blip');HP.bind=null}else if(PB&&true){BIND.pad=Object.assign({},BIND.pad,{[HP.bind.a]:i});bindSave();sfx('blip');HP.bind=null}}if(!g.buttons.some((x,i)=>b(i)))HP.pd=0;requestAnimationFrame(poll);return}
   const any=g.buttons.some((x,i)=>b(i))||Math.abs(ax)>.5||Math.abs(ay)>.5;if(any)LASTPAD=performance.now();
-  fire('left',b(14)||ax<-.5);fire('right',b(15)||ax>.5);fire('up',b(12));fire('down',b(13)||ay>.6);
-  fire('a',(PB.jump!=null?b(PB.jump):(b(0)||b(1)))||b(12));fire('x',b(2)||b(3));fire('start',PB.pause!=null?b(PB.pause):(b(9)||b(8)));fire('r',PB.restart!=null&&b(PB.restart))}
+  const PX=BIND.padx||[],px=a=>PX.some(r=>r&&r.a==a&&r.b!=null&&b(r.b));fire('left',b(14)||ax<-.5||px('left'));fire('right',b(15)||ax>.5||px('right'));fire('up',b(12));fire('down',b(13)||ay>.6||px('down'));
+  fire('a',(PB.jump!=null?b(PB.jump):(b(0)||b(1)))||b(12)||px('jump'));fire('x',b(2)||b(3));fire('start',(PB.pause!=null?b(PB.pause):(b(9)||b(8)))||px('pause'));fire('r',(PB.restart!=null&&b(PB.restart))||px('restart'))}
  else for(const n in on)if(on[n])fire(n,false);
  requestAnimationFrame(poll)}
 requestAnimationFrame(poll)})();
@@ -5428,38 +5428,54 @@ function drawSplash(){const t=SPL.t;if(!TBG){TBG={sky:makeSky('vieille'),far:mak
   const nar=t>16?'La ville, elle, n’attend pas.':t>8?'On attend quoi, exactement ?':'';if(nar){const a=clamp(((t>16?t-16:t-8))*2,0,1);cx.globalAlpha=a;text('— '+nar,W/2,282,`italic 400 16px ${FONT}`,'#a9cdff');cx.globalAlpha=1}
   cx.drawImage(GRAIN,0,0)}
 function drawHelp(){drawTitle();cx.fillStyle='rgba(5,7,12,.97)';cx.fillRect(0,0,W,H);helpBody(TOUCH?'Touchez l’écran pour continuer':'Espace ou Entrée : continuer','H : revoir cette page depuis le menu');cx.drawImage(GRAIN,0,0)}
-const HPROWS=[['k','left','Gauche'],['k','right','Droite'],['k','jump','Sauter'],['k','down','Pointe des pieds'],['k','restart','Recommencer'],['p','jump','Sauter'],['p','restart','Recommencer'],['p','pause','Pause']];
+const HPACTS=[['left','Gauche'],['right','Droite'],['jump','Sauter'],['down','Pointe des pieds'],['restart','Recommencer'],['pause','Pause']];
+function hpDraft(){return HP.draft||(HP.draft=JSON.parse(JSON.stringify(BIND.padx||[])))}
+const hpDirty=()=>JSON.stringify(hpDraft())!=JSON.stringify(BIND.padx||[]);
+function hpRows(){const r=[['k','left','Gauche'],['k','right','Droite'],['k','jump','Sauter'],['k','down','Pointe des pieds'],['k','restart','Recommencer'],['p','move','Bouger']];hpDraft().forEach((d,i)=>r.push(['x',i,d.l||'']));r.push(['p','jump','Sauter'],['p','restart','Recommencer'],['p','pause','Pause']);return r}
 const HPDEF={left:'Q ou ←',right:'D ou →',jump:'Espace, Z ou ↑',down:'S ou ↓',restart:'R'};
-const HPPD={jump:'A / B (Croix / Rond)',restart:'aucun',pause:'Menu / Vue'};
+const HPPD={move:'Stick gauche ou croix',jump:'A / B (Croix / Rond)',restart:'aucun',pause:'Menu / Vue'};
 function hpLabel(r){const [t,a]=r;if(t=='k'){const b=BIND[a];return b?b.l+(FIXK[a]?'  (flèches et Espace aussi)':''):HPDEF[a]}const g=GPAD,v=(BIND.pad||{})[a];return v!=null?btnName(g,v):HPPD[a]}
 function helpCmd(foot){
   text('Commandes',W/2,56,`600 34px ${FONT}`,PALE);
   const g=GPAD;text(g?('Manette détectée : '+CTLN[ctlKind(g)]+(g.mapping=='standard'?'':' (disposition non standard : boutons à vérifier)')):'Aucune manette détectée : branchez-en une, puis appuyez sur un bouton.',W/2,88,`400 14px ${FONT}`,g?'#9be3a8':SOFT);
   HP.rects=[];const colx=[72,508],cw=382,rh=40;
   text('Clavier',colx[0]+cw/2,128,`600 15px ${FONT}`,'#ffc978');text('Manette',colx[1]+cw/2,128,`600 15px ${FONT}`,'#ffc978');
-  let ki=0,pi=0;HPROWS.forEach((r,idx)=>{const col=r[0]=='k'?0:1,i=col?pi++:ki++,x=colx[col],y=146+i*(rh+8),on=HP.bind&&HP.bind.t==r[0]&&HP.bind.a==r[1],cur=HP.sel==idx;
-    cx.fillStyle=on?'rgba(60,50,25,.95)':'rgba(20,27,45,.95)';cx.beginPath();cx.roundRect(x,y,cw,rh,9);cx.fill();cx.strokeStyle=on?'#ffc978':cur?'rgba(255,201,120,.7)':'rgba(160,175,210,.3)';cx.lineWidth=on||cur?1.6:1;cx.stroke();
-    text(r[2],x+16,y+rh/2+.5,`500 15px ${FONT}`,PALE,'left');text(on?(r[0]=='k'?'Appuyez sur une touche…':'Appuyez sur un bouton…'):hpLabel(r),x+cw-16,y+rh/2+.5,`600 14px ${FONT}`,on?'#ffc978':'#cfd7ee','right');HP.rects.push({x,y,w:cw,h:rh,i:idx})});
-  const by=146+Math.max(ki,pi)*(rh+8)+10;
-  const btn=(x,w,lab,k)=>{cx.fillStyle='rgba(20,27,45,.95)';cx.beginPath();cx.roundRect(x,by,w,rh-4,9);cx.fill();cx.strokeStyle='rgba(255,201,120,.5)';cx.lineWidth=1;cx.stroke();text(lab,x+w/2,by+(rh-4)/2+.5,`500 14px ${FONT}`,PALE);HP.rects.push({x,y:by,w,h:rh-4,k})};
-  btn(colx[0],200,'Réinitialiser les commandes','reset');btn(colx[1],200,'Vibration : '+(VIB?'oui':'non'),'vib');
-  text('Cliquez sur une ligne (ou ↑ ↓ puis Entrée), puis appuyez sur la touche ou le bouton voulu. Échap : annuler.',W/2,H-62,`400 13px ${FONT}`,SOFT);
+  let ki=0,pi=0;const ROWS=hpRows();ROWS.forEach((r,idx)=>{const col=r[0]=='k'?0:1,i=col?pi++:ki++,x=colx[col],y=146+i*(rh+6),on=HP.bind&&HP.bind.t==r[0]&&HP.bind.a==r[1],cur=HP.sel==idx,ed=r[0]=='x'&&HP.edit&&HP.edit.i==r[1];
+    cx.fillStyle=on||ed?'rgba(60,50,25,.95)':'rgba(20,27,45,.95)';cx.beginPath();cx.roundRect(x,y,cw,rh,9);cx.fill();cx.strokeStyle=on||ed?'#ffc978':cur?'rgba(255,201,120,.7)':'rgba(160,175,210,.3)';cx.lineWidth=on||ed||cur?1.6:1;cx.stroke();
+    if(r[0]=='x'){const d=hpDraft()[r[1]],nm=ed?(d.l+(Math.sin(time*6)>0?'|':'')):(d.l||'Nom de la case');
+      text(nm||'|',x+14,y+rh/2+.5,`500 14px ${FONT}`,ed||d.l?PALE:SOFT,'left');
+      const an=(HPACTS.find(q=>q[0]==d.a)||HPACTS[2])[1];cx.fillStyle='rgba(255,201,120,.14)';cx.beginPath();cx.roundRect(x+156,y+5,112,rh-10,7);cx.fill();text(an,x+212,y+rh/2+.5,`500 12px ${FONT}`,'#ffc978');
+      text(on?'Bouton…':(d.b!=null?btnName(GPAD,d.b):'—'),x+cw-44,y+rh/2+.5,`600 13px ${FONT}`,on?'#ffc978':'#cfd7ee','right');text('×',x+cw-14,y+rh/2,`600 18px ${FONT}`,SOFT)}
+    else{text(r[2],x+16,y+rh/2+.5,`500 15px ${FONT}`,PALE,'left');text(on?(r[0]=='k'?'Appuyez sur une touche…':'Appuyez sur un bouton…'):hpLabel(r),x+cw-16,y+rh/2+.5,`600 14px ${FONT}`,on?'#ffc978':'#cfd7ee','right')}
+    HP.rects.push({x,y,w:cw,h:rh,i:idx})});
+  const by=146+Math.max(ki,pi)*(rh+6)+8;
+  const btn=(x,y0,w,lab,k,hot)=>{cx.fillStyle=hot?'rgba(70,56,24,.95)':'rgba(20,27,45,.95)';cx.beginPath();cx.roundRect(x,y0,w,rh-8,9);cx.fill();cx.strokeStyle=hot?'#ffc978':'rgba(255,201,120,.5)';cx.lineWidth=1;cx.stroke();text(lab,x+w/2,y0+(rh-8)/2+.5,`500 14px ${FONT}`,PALE);HP.rects.push({x,y:y0,w,h:rh-8,k})};
+  btn(colx[0],by,200,'Réinitialiser les commandes','reset');btn(colx[1],by,200,'Ajouter une case','add');btn(colx[1],by+rh-2,200,'Vibration : '+(VIB?'oui':'non'),'vib');
+  btn(W-176,H-88,146,hpDirty()?'Enregistrer *':'Enregistrer','save',hpDirty());
+  text('Cliquez sur une ligne (ou ↑ ↓ puis Entrée), puis appuyez sur la touche ou le bouton voulu. Échap : annuler.',72,H-72,`400 13px ${FONT}`,SOFT,'left');
   if(Math.sin(time*5)>-.3)text(foot,W/2,H-34,`500 16px ${FONT}`,'#ffc978');
   cx.fillStyle='rgba(20,27,45,.9)';cx.beginPath();cx.arc(32,H/2,20,0,7);cx.fill();cx.strokeStyle='rgba(255,201,120,.6)';cx.stroke();text('‹',32,H/2-2,`600 28px ${FONT}`,'#ffc978');text('Aide',32,H/2+32,`400 11px ${FONT}`,SOFT);HP.rects.push({x:10,y:H/2-50,w:62,h:100,k:'prev'})}
-function hpStart(idx){const r=HPROWS[idx];if(!r)return;HP.sel=idx;HP.bind={t:r[0],a:r[1]};HP.pd=1;sfx('blip')}
+function hpStart(idx){const r=hpRows()[idx];if(!r)return;HP.sel=idx;if(r[1]=='move'){gpToast('Le déplacement utilise le stick gauche ou la croix. Ajoutez une case pour d’autres boutons.');return}if(r[0]=='x'){HP.bind={t:'x',a:r[1]};HP.pd=1;sfx('blip');return}HP.bind={t:r[0],a:r[1]};HP.pd=1;sfx('blip')}
 function hpClick(x,y){if(TOUCH)return false;
   if(HP.pg==0){if(x>W-90&&y>H/2-60&&y<H/2+60){HP.pg=1;sfx('blip');return true}return false}
   for(const r of HP.rects)if(x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h){
-    if(r.k=='prev'){HP.pg=0;HP.bind=null}else if(r.k=='reset'){BIND={};bindSave();HP.bind=null;sfx('blip')}else if(r.k=='vib'){VIB=!VIB;try{localStorage.setItem('gamin.vib',VIB?'1':'0')}catch(e){}sfx('blip');if(VIB)rumble(200,.7)}else hpStart(r.i);return true}
+    if(r.k=='prev'){HP.pg=0;HP.bind=null;HP.edit=null}else if(r.k=='reset'){BIND={};bindSave();HP.draft=null;HP.bind=null;HP.edit=null;sfx('blip')}
+    else if(r.k=='add'){const d=hpDraft();if(d.length>=2){gpToast('Deux cases supplémentaires au maximum.');return true}d.push({l:'',a:'jump',b:null});HP.edit={i:d.length-1};HP.bind=null;sfx('blip')}
+    else if(r.k=='save'){const d=hpDraft().filter(q=>q.l||q.b!=null);HP.draft=null;BIND.padx=d;bindSave();hpDraft();sfx('sparkle');gpToast('Commandes enregistrées.')}
+    else if(r.i!=null&&hpRows()[r.i]&&hpRows()[r.i][0]=='x'){const k=hpRows()[r.i][1],d=hpDraft()[k],dx=x-r.x;HP.sel=r.i;if(dx>r.w-30){hpDraft().splice(k,1);HP.bind=null;HP.edit=null;sfx('blip')}else if(dx<154){HP.edit={i:k};HP.bind=null;sfx('blip')}else if(dx<270){const n=HPACTS.findIndex(q=>q[0]==d.a);d.a=HPACTS[(n+1)%HPACTS.length][0];sfx('blip')}else{HP.edit=null;hpStart(r.i)}}else if(r.k=='vib'){VIB=!VIB;try{localStorage.setItem('gamin.vib',VIB?'1':'0')}catch(e){}sfx('blip');if(VIB)rumble(200,.7)}else hpStart(r.i);return true}
   HP.bind=null;return true}
 function hpSetKey(e){const b=HP.bind;if(!b||b.t!='k')return;const c=e.code;if(/^(Escape|Enter|Tab|F\d+|Meta.*|Control.*|Alt.*|Shift.*)$/.test(c)){gpToast('Cette touche est réservée.');return}
   const l=e.key==' '?'Espace':e.key.startsWith('Arrow')?({ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓'})[e.key]:e.key.length==1?e.key.toUpperCase():e.key;
   BIND[b.a]={c,l};bindSave();HP.bind=null;sfx('blip')}
 addEventListener('keydown',e=>{if(TOUCH||(mode!='help'&&mode!='pause'))return;const eat=()=>{e.preventDefault();e.stopImmediatePropagation()};
+  if(HP.edit){eat();const d=hpDraft()[HP.edit.i];if(!d){HP.edit=null;return}
+    if(e.code=='Escape'){if(!d.l&&d.b==null)hpDraft().splice(HP.edit.i,1);HP.edit=null}
+    else if(e.code=='Enter'||e.code=='NumpadEnter'){const k=HP.edit.i;HP.edit=null;if(d.l){HP.bind={t:'x',a:k};HP.pd=1}else hpDraft().splice(k,1);sfx('blip')}
+    else if(e.key=='Backspace')d.l=d.l.slice(0,-1);else if(e.key.length==1&&d.l.length<14)d.l+=e.key;return}
   if(HP.bind&&HP.bind.t=='k'){eat();if(e.code=='Escape')HP.bind=null;else hpSetKey(e);return}
   if(HP.bind){if(e.code=='Escape'){eat();HP.bind=null}return}
   if(HP.pg==0&&e.key=='ArrowRight'){eat();HP.pg=1;sfx('blip');return}
-  if(HP.pg==1){if(e.key=='ArrowLeft'){eat();HP.pg=0;sfx('blip')}else if(e.key=='ArrowDown'){eat();HP.sel=(HP.sel+1)%HPROWS.length}else if(e.key=='ArrowUp'){eat();HP.sel=(HP.sel+HPROWS.length-1)%HPROWS.length}else if(e.key=='Enter'||e.code=='Space'){eat();hpStart(HP.sel)}}},true);
+  if(HP.pg==1){if(e.key=='ArrowLeft'){eat();HP.pg=0;sfx('blip')}else if(e.key=='ArrowDown'){eat();HP.sel=(HP.sel+1)%hpRows().length}else if(e.key=='ArrowUp'){eat();HP.sel=(HP.sel+hpRows().length-1)%hpRows().length}else if(e.key=='Enter'||e.code=='Space'){eat();hpStart(HP.sel)}}},true);
 addEventListener('gamepadconnected',e=>{gpToast('Manette détectée : '+CTLN[ctlKind(e.gamepad)]+(e.gamepad.mapping=='standard'?'':' (disposition non standard)'))});
 addEventListener('gamepaddisconnected',e=>{gpToast('Manette débranchée');if(mode=='play'&&performance.now()-LASTPAD<8000){mode='pause'}});
 function gpnDraw(dt){if(GPN.t<=0)return;GPN.t-=dt;const a=Math.min(1,GPN.t*2);cx.save();cx.globalAlpha=a;cx.font=`500 15px ${FONT}`;const w=cx.measureText(GPN.text).width+36;cx.fillStyle='rgba(10,14,24,.9)';cx.beginPath();cx.roundRect(W/2-w/2,H-84,w,36,10);cx.fill();cx.strokeStyle='rgba(255,201,120,.55)';cx.stroke();text(GPN.text,W/2,H-66,`500 15px ${FONT}`,PALE);cx.restore()}

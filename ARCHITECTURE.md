@@ -51,6 +51,9 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 
 - Silhouettes qui surgissent (uvScare(x,kind) dans univ.js, appelé en fin de chaque niveau de univlevels.js) : un déclencheur par niveau (52 ombre, 53 masque, 54 oeil, 55 ombre, 56 masque), plein écran 1,3 s via L.hud, sans danger, avec un accord dissonant fort (uvScareSnd). Secrets 3-6 à 3-10 (FIXED dans splice.py) : rouage (niveau 52, bonus ressort), bille (54, malus lent), valise (56, bonus porte) ; dessinés par des reps dans splice.py, listés par OBJU/REWU.
 
+## Commandes de la manette
+- Page « Commandes » (helpCmd, index.pre_aqua.html) : ligne fixe « Bouger » (stick gauche ou croix), bouton « Ajouter une case » (jusqu'à 2 cases : nom saisi au clavier, action choisie en cliquant sur la pastille, bouton de la manette capturé), « Vibration » dessous, « Enregistrer » en bas à droite. Stockage : BIND.padx = [{l,a,b}] (nom, action left/right/jump/down/restart/pause, indice de bouton), brouillon HP.draft ; lu par poll() (fonction px). Clavier inchangé. Non testé avec une vraie manette (manette simulée).
+
 ## Son
 - Volume général : MASTERV=.75 (25 % plus bas que l'origine). Musiques d'ambiance du volume 2 (vNote, vKind, VBPM dans index.pre_aqua.html) : 0 néon (2-1 à 2-5), 1 marais (2-6 à 2-10), 2 aquatique (3-1 à 3-5), 3 univers (3-6 à 3-10) ; compositions originales synthétisées, gain de piste 1,125. Jamais écoutées par Claude (seulement rendues hors ligne : pas d'erreur, pas d'écrêtage).
 
