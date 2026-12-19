@@ -35,3 +35,4 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - Niveaux d:'aqua', swim:true ; nage dans aqSwim, créatures AQK, init aqInit, ajout de test __G.aqAdd, décor aqBack/aqWorldBack, HUD aqHud. CO_LAST=50.
 - Silhouettes : aqSil(type,x,opts) dans levels.js (2 par niveau, dessinées dans aqWorldBack). Bonus et malus : palmes, branchies, lest, trouble, courant (ajoutés à BONUSES par splice.py) ; secrets FIXED[47..50] : coquille, amphore, ancre, bouteille.
 - Poissons de couloir (aqStep, a.lane) : rester 3 s au fond ou en haut déclenche une alerte puis 2 piranhas noirs en travers. Désactivables dans un test par G.L.aq.lane=false.
+- Faux pièges et pièges mobiles (aqXStep/aqXDraw, dans part_b.js) : lure (perle-appât), decoy (faux banc), camo (rocher qui respire), fakesurf (fausse surface), net (filet), drift (mines dérivantes), eel (anguille). Jauge d'air : 5 bulles, 19,2 s.
