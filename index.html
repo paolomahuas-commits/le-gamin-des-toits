@@ -3386,7 +3386,7 @@ function drawWater(w){if(!vis(w.x,w.y,w.w,w.h))return;const x0=Math.max(w.x,cam.
 function drawRoller(r){if(!r.on||r.wait>0)return;const f=SZF();if(f==1){drawRoller0(r);return}const gy=r.y+r.r;cx.save();cx.translate(r.x,gy);cx.scale(f,f);cx.translate(-r.x,-gy);drawRoller0(r);cx.restore()}
 function drawRoller0(r){if(!r.on||r.wait>0)return;cx.save();cx.translate(r.x,r.y);cx.rotate(r.rot);if(rollerSkin(r)){cx.restore();return}cx.fillStyle=K;cx.beginPath();cx.arc(0,0,r.r,0,7);cx.fill();cx.strokeStyle='#1c2436';cx.lineWidth=2;cx.beginPath();cx.moveTo(-r.r+3,0);cx.lineTo(r.r-3,0);cx.moveTo(0,-r.r+3);cx.lineTo(0,r.r-3);cx.stroke();cx.restore();
   cx.strokeStyle=RIM;cx.lineWidth=1.4;cx.beginPath();cx.arc(r.x,r.y,r.r-.5,-Math.PI*.9,-Math.PI*.1);cx.stroke()}
-function drawDoor(d,force){if(!d||d.hide||(d.hidden&&!force))return;if(d.draw){cx.save();d.draw(d);cx.restore();return}if(L.def.d=='aqua'){aqDoor(d);return}cx.save();const cxp=d.x+d.w/2;cx.globalAlpha=d.alpha??1;if(d.rot){cx.translate(cxp,d.y+d.h);cx.rotate(d.rot);cx.translate(-cxp,-(d.y+d.h))}if(d.flip){cx.translate(0,d.y+d.h/2);cx.scale(1,-1);cx.translate(0,-(d.y+d.h/2))}
+function drawDoor(d,force){if(!d||d.hide||(d.hidden&&!force))return;if(d.draw){cx.save();d.draw(d);cx.restore();doorExtra(d);return}if(L.def.d=='aqua'){aqDoor(d);doorExtra(d);return}cx.save();const cxp=d.x+d.w/2;cx.globalAlpha=d.alpha??1;if(d.rot){cx.translate(cxp,d.y+d.h);cx.rotate(d.rot);cx.translate(-cxp,-(d.y+d.h))}if(d.flip){cx.translate(0,d.y+d.h/2);cx.scale(1,-1);cx.translate(0,-(d.y+d.h/2))}
   if(!d.closed&&!d.flip){cx.save();cx.globalCompositeOperation='lighter';cx.fillStyle='rgba(255,210,150,.10)';cx.beginPath();cx.moveTo(d.x,d.y+d.h);cx.lineTo(d.x+d.w,d.y+d.h);cx.lineTo(d.x+d.w+50,d.y+d.h+14);cx.lineTo(d.x-50,d.y+d.h+14);cx.fill();cx.restore()}
   const SK=doorSkin(d);if(SK&&SK.pre)SK.pre(d,cxp);cx.fillStyle=SK?SK.frame:K;cx.beginPath();cx.moveTo(d.x-6,d.y+d.h);cx.lineTo(d.x-6,d.y+14);cx.arc(cxp,d.y+14,d.w/2+6,Math.PI,0);cx.lineTo(d.x+d.w+6,d.y+d.h);cx.fill();
   const gr=cx.createLinearGradient(0,d.y,0,d.y+d.h);if(d.closed){gr.addColorStop(0,SK?SK.c0:'#2a3350');gr.addColorStop(1,SK?SK.c1:'#1a2036')}else{gr.addColorStop(0,SK?SK.o0:'#fff1d6');gr.addColorStop(1,SK?SK.o1:'#ffb766')}
@@ -5338,7 +5338,17 @@ function doorSkin(d){if(!L||!L.door)return null;if(!(d===L.door||(Math.abs(d.x-L
   else if(w=='vallee'){S={frame:'#4a3a3a',o0:'#ffe0b0',o1:'#ff7a20',c0:'#3a1c24',c1:'#14080c',leaf:'#5a3a40',
     pre:(d,c)=>{doorPlate(d,c,'#2a1a1a','#ff7a20','#ffb060');cx.fillStyle='#f0e8d0';cx.strokeStyle='#a89a78';cx.lineWidth=1;for(const sx of[-1,1]){cx.save();cx.translate(c+sx*(d.w/2+3),d.y+8);cx.rotate(sx*.4);cx.fillRect(-2,-12,4,24);cx.beginPath();cx.arc(0,-12,3,0,7);cx.arc(0,12,3,0,7);cx.fill();cx.restore()}},
     orn:(d,c)=>{cx.strokeStyle=d.closed?'#ff7a20':'rgba(120,40,0,.5)';cx.lineWidth=1.4;cx.beginPath();cx.moveTo(d.x+4,d.y+20);cx.lineTo(c-2,d.y+28);cx.lineTo(d.x+d.w-6,d.y+22);cx.moveTo(c-2,d.y+28);cx.lineTo(c,d.y+d.h-8);cx.stroke();if(d.closed)glow(c,d.y+d.h/2,34,'rgba(255,110,30,.25)')}}}
+  if(S){const p0=S.pre;S.pre=(d,c)=>{if(p0)p0(d,c);doorEmblem(d,c)}}
   return DSKC[key]=S}
+function doorEmblem(d,c){const n=lvl|0,k=n%6,col=['#ffd23f','#ff6a8a','#7ad0ff','#9aff80','#ffa040','#c8a0ff','#fff'][n%7],x=c+23,y=d.y-11;cx.save();cx.translate(x,y);cx.fillStyle=col;cx.strokeStyle='rgba(0,0,0,.55)';cx.lineWidth=1.2;cx.beginPath();
+  if(k==0){for(let i=0;i<10;i++){const r=i%2?2.4:5.5,a=i/10*6.283-1.57;cx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}cx.closePath()}
+  else if(k==1){cx.arc(0,0,5,0.6,5.7);cx.arc(1.8,-.4,4,5.4,0.9,true)}
+  else if(k==2){cx.arc(-2,0,3,0,7);cx.rect(0,-1,7,2)}
+  else if(k==3){cx.ellipse(0,0,5.5,3,-.6,0,7)}
+  else if(k==4){cx.moveTo(1,-6);cx.lineTo(-3,1);cx.lineTo(0,1);cx.lineTo(-1,6);cx.lineTo(4,-1);cx.lineTo(1,-1);cx.closePath()}
+  else{cx.moveTo(0,5);cx.bezierCurveTo(-8,-1,-3,-7,0,-2);cx.bezierCurveTo(3,-7,8,-1,0,5)}
+  cx.fill();cx.stroke();cx.restore()}
+function doorExtra(d){if(!L||!L.door)return;if(!(d===L.door||(Math.abs(d.x-L.door.x)<2&&d.w==L.door.w)||(L.xd&&L.xd.includes(d))))return;const c=d.x+d.w/2;cx.save();doorPlate(d,c,'#10243a','#7ef0e0','#bff8f0');doorEmblem(d,c);cx.restore()}
 
 /* ====== Marais : mécaniques (lianes, spores, lucioles, nénuphars, escargot, crapaud, taupe, Jardinier) ====== */
 function MXO(){return L.mx||(L.mx={vn:[],sp:[],dk:[],ly:[],sn:[],td:[],ml:[],bs:null,vc:0,da:0,att:null,hist:0})}
