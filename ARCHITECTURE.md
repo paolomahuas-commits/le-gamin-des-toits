@@ -65,7 +65,7 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - Vitesse tangentielle maximale d'une liane : VNW=450 (avant : 900). Portée maximale d'atterrissage depuis l'ancre : environ 297 px (avant : 586 px). En dessous de 350, la traversée 42A (11,7 cases de vide) devient impossible. Le test « Lianes » rejoue 8 traversées (42A à 46A) ; setVNW(v) est exposé dans __G pour mesurer.
 
 ## À rappeler à Paolo (demandes différées)
-- Portes : chaque porte doit avoir un design lié au niveau et au monde (demande de Paolo, à rappeler plus tard, pas encore fait).
+- Fait : portes par monde (aqua3/doors.js).
 - Volume 2 : prévoir une animation spéciale à l'arrivée dans le volume 2 (vidéo d'environ 10 secondes montrant les niveaux à venir, ou explication de l'absence de l'ancien boss). À discuter plus tard.
 - Fait : fin du monde aquatique, scène vidéo 18 « boussole de marin » (objet de la famille n°3, objBegin(18) à la sortie du niveau 51, solo seulement comme les objets 15 et 16).
 - Fait : fin de la station (niveau 56), scène vidéo 19 « lanterne de chef de gare » (objet de la famille n°4, objBegin(19)).
@@ -97,3 +97,6 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - Easter eggs : bsEgg({x,gy,k,msg}) dans bestiaire.js (coccinelle, canard, souris, chaussette, escargot), deux par niveau, message à la première approche.
 - Durcissement léger : fourmis plus serrées, abeilles à 225-230, chats plus rapides à viser, crocodiles per 2,8, ondes de choc plus fréquentes, pieds de dinosaure et boules plus rapides.
 - Vidéo des silhouettes : script /tmp/scr.js (non conservé) : rAF neutralisé, OfflineAudioContext injecté par __G.setAC, images par screenshot, ffmpeg.
+
+## Portes par monde (aqua3/doors.js)
+- doorSkin(d) (appelé par drawDoor via splice.py) renvoie un style par monde : vieille ville (bois, lanterne), ville qui triche (damier, point d'interrogation), immeuble (peinture, plaque de laiton, judas), foire (chapiteau, rideau rayé, ampoules), chantier (bandes jaunes et noires), néon, marais, horloge (cadran), boîte à musique (peigne), boule à neige (neige, couronne), laverie (hublot), station (lampe, signal), potager (portillon, fleurs), maison (chatière, tapis), zoo (barreaux dorés), savane (chaume), vallée (os croisés, fissures de lave). Chaque porte porte une plaque au numéro du niveau (ROM). Le monde aquatique (aqDoor), les portes à d.draw (néon, marais, chantier) et les décors d'intro gardent leur dessin propre. Variation de couleur selon lvl%3 dans certains mondes. Jamais jugé au ressenti.
