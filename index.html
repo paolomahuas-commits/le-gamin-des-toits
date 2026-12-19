@@ -2182,10 +2182,10 @@ const LEVELS=[
    door(187,13,{closed:true});
    return[3,12]}},
  {name:'Deux caméras',d:'ecrans',tint:'amber',lanes:2,v2:true,ww:330,wh:17,surf:14,build(){
-   lnLevel({n:2,ww:330,seed:3162,start:200,amp:1,nmax:3,gap:12,jit:6,gaps:[96,196,276],sign:'Une seule commande. Deux copies. Si l’une meurt, toutes meurent.'});
+   lnLevel({n:2,ww:330,seed:3162,start:100,amp:1,nmax:3,gap:12,jit:6,gaps:[96,196,276],sign:'Une seule commande. Deux copies. Si l’une meurt, toutes meurent.'});
    return[3,12]}},
  {name:'Quatre caméras',d:'ecrans',tint:'green',lanes:4,v2:true,ww:330,wh:17,surf:14,build(){
-   lnLevel({n:4,ww:330,seed:3172,start:150,amp:1,nmax:2,gap:12,jit:6,gaps:[96,196,276],sign:'Quatre copies. Mêmes commandes. Les pièges commencent à diverger.'});
+   lnLevel({n:4,ww:330,seed:3172,start:70,amp:1,nmax:2,gap:12,jit:6,gaps:[96,196,276],sign:'Quatre copies. Mêmes commandes. Les pièges commencent à diverger.'});
    return[3,12]}},
  {name:'Six caméras',d:'ecrans',tint:'blue',lanes:6,v2:true,ww:330,wh:17,surf:14,build(){
    lnLevel({n:6,ww:330,seed:3182,start:110,amp:.67,nmax:2,gap:12,jit:7,gaps:[96,196,276],sign:'Six copies. Observez chaque écran.'});
@@ -5780,18 +5780,42 @@ function lnLevel(o){
   for(const g of gaps){G(x0,13,g-x0);x0=g+3}G(x0,13,o.ww-x0);
   cp(12,13);for(const g of gaps)cp(g+5,13);
   lamp(5,13);
-  /* pièges : une liste de créneaux ; chaque écran a sa propre version, décalée de plus en plus après la phase commune */
+  /* pièges : une liste de créneaux ; chaque écran a sa propre version, décalée de plus en plus après la phase commune.
+     Six genres : pics fixes (spk), pics cachés qui jaillissent (hs), pics suspendus qui tombent (fall), pic qui patrouille (patrol),
+     pics à battement (pulse), rouleau (roll). La largeur totale d'un créneau (union des écrans) reste inférieure ou égale à 4 cases. */
   const nearGap=x=>gaps.some(g=>x>g-12&&x<g+10);
+  const pick=r=>r<.26?'spk':r<.40?'hs':r<.56?'fall':r<.72?'patrol':r<.88?'pulse':'roll';
+  const POOL=['spk','hs','fall','patrol','pulse'],PCH=o.pch??(N<=4?.7:.4),PABS=o.pabs??(N<=4?.3:.22);
   let x=o.first||24;const slots=[];
-  while(x<o.ww-26){if(!nearGap(x)){const r=rn();let type=r<.5?'spk':r<.8?'hs':'roll';const n=1+Math.floor(rn()*o.nmax);if(type=='roll'&&gaps.some(g=>x>g-20&&x<g+20))type='spk';slots.push({x,type,n});x+=o.gap+rn()*o.jit}else x+=3}
+  while(x<o.ww-26){if(!nearGap(x)){let type=pick(rn());const n=1+Math.floor(rn()*o.nmax);if(type=='roll'&&gaps.some(g=>x>g-20&&x<g+20))type='spk';slots.push({x,type,n});x+=o.gap+rn()*o.jit}else x+=3}
+  const NM=o.nmax;
+  /* hauteur des pics suspendus : assez bas pour rester visibles dans les petits écrans ; le déclencheur est placé pour que, sans réagir, on arrive sous les pics au moment où ils tombent */
+  const FY=N<=2?9:N<=4?8:6,tS=Math.sqrt(2*(342-FY*32)/1600),tE=Math.sqrt(2*(396-FY*32)/1600),FTX=(.35+(tS+tE)/2)*260/32;
   slots.forEach((sl,si)=>{
-    if(sl.type=='roll'){const a=sl.x-5,b=sl.x+5;for(let l=0;l<N;l++){BUILDLANE=l;roller(a,b,13,18,190,.5)}return}
+    const div=sl.x>=o.start,falls=[],rolls=[];
+    const roll=(l)=>{const a=sl.x-5,b=sl.x+5,BUILDLANE=l;rolls.push(roller(b,a,13,18,-190,99,false))};
+    const armRolls=()=>{if(rolls.length){BUILDLANE=null;trig(sl.x-9,8,.6,6,()=>{for(const r of rolls){r.on=true;r.wait=0;r.x=r.x0}})}};   /* le rouleau part de loin quand on approche, et vient vers vous */
+    if(sl.type=='roll'&&!div){for(let l=0;l<N;l++)roll(l);armRolls();BUILDLANE=null;return}
     for(let l=0;l<N;l++){BUILDLANE=l;
-      const div=sl.x>=o.start;if(div&&l!=si%N&&rn()>.78)continue;         /* après la phase commune, certains écrans n'ont pas ce piège */
-      const xx=sl.x+off(l,sl.x);let ty=sl.type;if(div&&rn()<.4)ty=ty=='spk'?'hs':'spk';
-      if(ty=='spk')spk(xx,12,sl.n,'up');
-      else{const s=spk(xx,12,sl.n,'up',{hidden:true});trig(xx-2.1,8,1,6,()=>popSpikes(s,.07))}}});
+      if(div&&l!=si%N&&rn()<PABS)continue;                                  /* après la phase commune, certains écrans n'ont pas ce piège */
+      let ty=sl.type;if(div&&sl.type!='roll'&&rn()<PCH)ty=POOL[Math.floor(rn()*POOL.length)];  /* ... ou un autre genre de piège */
+      if(ty=='roll'){roll(l);continue}
+      const xx=sl.x+off(l,sl.x),n=div?1+Math.floor(rn()*NM):sl.n,nn=Math.min(n,NM);
+      if(ty=='spk')spk(xx,12,nn,'up');
+      else if(ty=='hs'){const s=spk(xx,12,nn,'up',{hidden:true});trig(xx-2.1,8,1,6,()=>popSpikes(s,.07))}
+      else if(ty=='fall'){const s=spk(xx,FY,Math.min(nn,2),'down',{stopY:13*T,wk:0});s.bx=s.x;falls.push(s)}
+      else if(ty=='patrol'){const w=Math.max(1,NM-1);spk(xx,12,1,'up',{zw:w*T,pa:{x0:xx*T,w:w*T,p:2.4+(l%3)*.35,ph:rn()*2.4}})}
+      else{const s=spk(xx,12,nn,'up',{hidden:true,pu:{p:2.4,ph:rn()*2.4}})}}
+    armRolls();
+    if(falls.length){BUILDLANE=null;const x1=Math.min(...falls.map(s=>s.x/T)),x2=Math.max(...falls.map(s=>s.x/T+s.n));
+      Pl(x1-1,FY-.5,x2-x1+2,{fake:true});                                              /* poutre d'où pendent les pics (commune à tous les écrans) */
+      trig(sl.x-FTX,8,.6,6,()=>{sfx('crack');for(const s of falls)s.wk=.35;      /* les pics tremblent 0,35 s avant de tomber */
+        after(.35,()=>{for(const s of falls){s.wk=0;s.x=s.bx;s.fall=true;s.vy=0}})})}});
   BUILDLANE=null;
+  const PA=L.spikes.filter(s=>s.pa),PU=L.spikes.filter(s=>s.pu),PF=L.spikes.filter(s=>s.stopY);
+  if(PA.length||PU.length||PF.length)L.tick=dt=>{const t=L.t;for(const s of PF)if(s.wk>0){s.wk-=dt;s.x=s.bx+(Math.random()-.5)*3}
+    for(const s of PA){const q=s.pa,u=((t+q.ph)%q.p)/q.p;s.x=q.x0+q.w*(.5-.5*Math.cos(u*6.2832))}
+    for(const s of PU){const q=s.pu,u=((t+q.ph)%q.p)/q.p;s.out=u<.12?u/.12:u<.42?1:u<.54?1-(u-.42)/.12:0}};
   door(o.ww-6,13);
   if(o.sign)sign(6.5,10.6,o.sign)}
 
