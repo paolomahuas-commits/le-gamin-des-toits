@@ -4239,10 +4239,10 @@ function aqCapStep(c,dt,a,px,py,alive){const bs=a.bs;c.t+=dt;const lo=(c.guard?4
 function aqBossStep(dt,a,px,py,alive){const bs=a.bs;bs.t+=dt;bs.mark+=dt;const SY=a.sy;
   if(bs.ph==1){
     if(bs.an<3&&alive){const ax=AXT[bs.an]*T,ay=AYT*T;
-      if(Math.abs(px-ax)<10*T&&bs.zt<ZN){bs.zt+=dt;if(!bs.zs){bs.zs=1;say(bs.an==0?'Ancre verrouillée : tenez bon dix secondes ici.':'Chaîne tendue : patientez dix secondes ici.',4.2)}if(bs.zt>=ZN){sfx('sparkle');say('L’ancre est libre. Allez la couper.',2.2)}}
+      if(Math.abs(px-ax)<10*T&&bs.zt<ZN){bs.zt+=dt;if(!bs.zs){bs.zs=1;if(bs.an==0)say('Ancre verrouillée : tenez bon dix secondes ici.',4.2)}if(bs.zt>=ZN){sfx('sparkle');say('L’ancre est libre. Allez la couper.',2.2)}}
       if(bs.zt>=ZN&&Math.abs(px-ax)<34&&Math.abs(py-ay)<44){
         const i=bs.an;bs.an++;bs.zt=0;bs.zs=0;sfx('sparkle');shake(5);L.flash=.2;aqBubs(ax,ay,14);aqBossClear();
-        if(bs.an<3){say('Ancre '+bs.an+' sur 3 coupée. Pas de sauvegarde avant la fin.',3.2);aqBossGuards(bs.an)}
+        if(bs.an<3){aqBossGuards(bs.an)}
         else{say('Les trois ancres sont coupées. Le voilier chavire.',3);bs.sink=.0001}}}
     if(bs.sink>0&&bs.sink<1){bs.sink=Math.min(1,bs.sink+dt/3.6);if(Math.random()<dt*10)aqBubs(BXT*T+(Math.random()-.5)*380,SY+30,1);
       if(bs.sink>=1){bs.sunk=1;bs.ph=2;bs.hp=3;bs.cap=bs.cap||aqCapNew(56,9,false);bs.cap.guard=false;bs.cap.st=0;bs.cap.tm=3;bs.cap.x=px>32*T?Math.max(8*T,px-14*T):Math.min(60*T,px+14*T);bs.cap.y=Math.max(SY+60,Math.min(16*T,py));L.signs=L.signs.filter(s=>!s.boss);aqBossCp(0);say('Voilier coulé : sauvegarde ici. Le Capitaine arrive.',3);after(3.1,()=>{if(L&&L.aq&&L.aq.bs&&!L.aq.bs.win)say('Faites-le s’écraser contre un mur ou une mine.',4)})}}
@@ -4289,7 +4289,7 @@ function aqCapDraw(c,t){const sc=2;cx.save();const sh=c.st==1?(Math.random()-.5)
   cx.restore()}
 function aqBossFront(a,t){const bs=a.bs;if(bs.cap)aqCapDraw(bs.cap,t)}
 function aqBossHud(a){const bs=a.bs;if(bs.win)return;const W2=W/2;cx.save();cx.shadowBlur=0;
-  if(bs.ph==1){text('Ancres coupées',W2,100,`500 11px ${FONT}`,'#ffe9a0');if(bs.an<3&&bs.zt>0&&bs.zt<ZN)text('Tenez bon : '+Math.ceil(ZN-bs.zt)+' s',W2,142,`600 13px ${FONT}`,'#ffd36a');for(let i=0;i<3;i++){const x=W2-36+i*36,on=i<bs.an;cx.strokeStyle=on?'#e6b830':'rgba(255,255,255,.3)';cx.fillStyle=on?'rgba(230,184,48,.8)':'rgba(255,255,255,.08)';cx.lineWidth=2;cx.beginPath();cx.arc(x,115,9,0,7);cx.fill();cx.stroke();cx.beginPath();cx.moveTo(x,108);cx.lineTo(x,122);cx.stroke()}}
+  if(bs.ph==1){text('Ancres coupées',W2,112,`700 22px ${FONT}`,'#ffe9a0');if(bs.an<3&&bs.zt>0&&bs.zt<ZN)text('Tenez bon : '+Math.ceil(ZN-bs.zt)+' s',W2,192,`700 28px ${FONT}`,'#ffd36a');for(let i=0;i<3;i++){const x=W2-62+i*62,on=i<bs.an;cx.strokeStyle=on?'#e6b830':'rgba(255,255,255,.3)';cx.fillStyle=on?'rgba(230,184,48,.8)':'rgba(255,255,255,.08)';cx.lineWidth=3;cx.beginPath();cx.arc(x,148,18,0,7);cx.fill();cx.stroke();cx.beginPath();cx.moveTo(x,136);cx.lineTo(x,160);cx.stroke()}}
   else{text('Galons du Capitaine',W2,100,`500 11px ${FONT}`,'#ffe9a0');for(let i=0;i<3;i++){const x=W2-36+i*36,on=i<bs.hp;cx.fillStyle=on?'#e6b830':'rgba(255,255,255,.18)';cx.beginPath();cx.moveTo(x-12,108);cx.lineTo(x+12,108);cx.lineTo(x+8,122);cx.lineTo(x-8,122);cx.closePath();cx.fill();cx.strokeStyle='rgba(0,0,0,.5)';cx.lineWidth=1.2;cx.stroke()}}
   cx.restore()}
 
