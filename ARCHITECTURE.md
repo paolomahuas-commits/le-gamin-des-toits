@@ -65,6 +65,7 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - Vitesse tangentielle maximale d'une liane : VNW=450 (avant : 900). Portée maximale d'atterrissage depuis l'ancre : environ 297 px (avant : 586 px). En dessous de 350, la traversée 42A (11,7 cases de vide) devient impossible. Le test « Lianes » rejoue 8 traversées (42A à 46A) ; setVNW(v) est exposé dans __G pour mesurer.
 
 ## À rappeler à Paolo (demandes différées)
+- Portes : chaque porte doit avoir un design lié au niveau et au monde (demande de Paolo, à rappeler plus tard, pas encore fait).
 - Volume 2 : prévoir une animation spéciale à l'arrivée dans le volume 2 (vidéo d'environ 10 secondes montrant les niveaux à venir, ou explication de l'absence de l'ancien boss). À discuter plus tard.
 - Fait : fin du monde aquatique, scène vidéo 18 « boussole de marin » (objet de la famille n°3, objBegin(18) à la sortie du niveau 51, solo seulement comme les objets 15 et 16).
 - Fait : fin de la station (niveau 56), scène vidéo 19 « lanterne de chef de gare » (objet de la famille n°4, objBegin(19)).
@@ -82,3 +83,11 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - Poursuivants : bsAnts (file de fourmis qui rejoue votre trajet avec 2 s de retard), bsCatM (chat : dort, vise, bondit en ligne droite, glisse ; inoffensif si on est à plus de 2,2 cases de haut), bsDogL (chien au piquet, laisse de R cases), bsBees (essaim qui suit avec retard), bsEleph (éléphant qui longe le sol ; sûr au-dessus de 3,6 cases).
 - Pièges et décors : bsWeb (toile qui limite la vitesse, araignée après ~2 s), bsFly (papillon-ressort, rebond 860), bsCroc (plateforme-crocodile qui s'ouvre), bsMud (boue sans saut, non utilisée pour l'instant), bsGiraffe (cou-plateforme mobile), bsTurtle (tortue-plateforme), bsStomp (pied de dinosaure qui écrase), bsPlush (fausse peluche qui fait peur).
 - Chaque mécanique est locale à chaque joueur (comme les pièges mobiles), donc valable en solo et en duo. Test : robot de verif.js étendu aux niveaux 52 à 61. Captures : mondes/bs.js. Pas encore faits : silhouettes, bonus/malus et easter eggs de ce monde.
+
+## Monde animal : lot de durcissement (niveaux 57 à 61)
+- Niveaux de 190 cases, nettement plus difficiles. Nouvelles mécaniques dans bestiaire.js : bsAnts avec option front (colonne de face), bsCatA (chat à bond parabolique visant votre position, marque rouge au sol), bsDogRun (chien libre en allers-retours), bsHerd (troupeau de bébés éléphants à sauter), bsShock (éléphant qui tape du pied, onde de choc au sol), bsPlush (la peluche tue quand elle est grosse), abeilles plus rapides (sp 205-210).
+- Animation de mort 'maul' (death.js) pour toutes les morsures d'animaux : deux mâchoires se referment sur le gamin.
+- Boules qui roulent : un dessin par monde (rollerSkin dans bestiaire.js, branché par splice.py dans drawRoller0).
+- Pics du zoo retournés (capuchon doré à la pointe), fond de la savane refait (acacias en couches, montagnes, oiseaux, herbes), girafe dessinée (corps, cou courbe tacheté, tête, ossicônes).
+- Silhouettes du monde animal : chat (niveau 58, sur le chemin), éléphant (60, sur le chemin), tyrannosaure (61, plateforme cachée hors chemin à x=97). uvScare(x,kind,y,h) accepte une zone verticale.
+- Robot de test des niveaux 57 à 61 : saute aussi au hasard (probabilité 0,012 par pas au sol).

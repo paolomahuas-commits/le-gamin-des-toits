@@ -160,7 +160,7 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
      const spkA=L.spikes.some(s=>s.out>.3&&s.dir=='up'&&Math.abs(s.x+s.n*16-fx-26)<s.n*16+16&&s.y>fy-60),rolA=L.rollers.some(q=>q.on&&q.x>fx-10&&q.x-fx<85);
      const dr=L.door;let dir=1;if(dr&&dr.x+dr.w/2<fx-4&&fx>dr.x-40)dir=-1;G.keys.right=dir>0;G.keys.left=dir<0;if(dr&&dr.pre&&dr.pre()){const dd=dr.x+dr.w/2-fx;if(dd>-60&&dd<6*32){G.keys.right=false;G.keys.left=dd>-60&&dd<5.5*32&&!(dr.x<dr.w)}else if(dd>=6*32&&dd<8*32){G.keys.right=false;G.keys.left=false}}
      if(!P.alive)G.keys.jump=false;else{if(P.ground&&!wasG){edge=Math.random()*30;hold=.12+Math.random()*.2}
-      if(P.ground&&(dist<edge||wall||spkA||rolA)&&dir>0&&jt<=0){G.keys.jump=true;G.jump();jt=hold}else if(P.ground&&dir<0&&Math.random()<.02){G.keys.jump=true;G.jump();jt=hold}
+      if(P.ground&&(dist<edge||wall||spkA||rolA||(n>=57&&Math.random()<.012))&&dir>0&&jt<=0){G.keys.jump=true;G.jump();jt=hold}else if(P.ground&&dir<0&&Math.random()<.02){G.keys.jump=true;G.jump();jt=hold}
       if(jt>0){jt-=1/120;if(jt<=0)G.keys.jump=false}wasG=P.ground}
      G.step(1/120)}
     G.keys.right=G.keys.left=G.keys.jump=false;res[n]=won}return res});
