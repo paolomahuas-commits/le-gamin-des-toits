@@ -553,7 +553,7 @@ const DN={aqua:'Les profondeurs',horloge:'L’horloge géante',boite:'La boîte 
 const MOON={chantier:[640,92,36,1],vieille:[760,118,44,0],cheminees:[790,104,40,1],port:[690,126,50,0],hauteurs:[800,96,54,0],palais:[720,112,42,1],toits:[690,108,52,0],gare:[770,100,40,1],observatoire:[600,118,66,0],immeuble:[740,110,46,0],foire:[180,96,40,1],neo:[700,110,44,1],marais:[810,330,62,0]};
 
 function homeSpike(o){const HP=window.__HOMEP||[60,260,110,2.2],hs={x:o.HX*T+T/2,y:o.row*T,ang:Math.PI/2,st:0,t:0};window.__HS=hs;
-    trig(o.HX-o.tr,o.row,1,o.th||4,()=>{if(hs.st==0){hs.st=1;sfx('troll');say(o.say,1.6)}});
+    trig(o.HX-o.tr,o.row,1,o.th||4,()=>{if(hs.st==0){hs.st=1;sfx('troll');say(o.say,1.6);if(o.go)o.go()}});
     addTick(dt=>{if(hs.st!=1||!P.alive)return;hs.t+=dt;const tx=P.x+P.w/2,ty=P.y+P.h/2,Lh=T*.8;
       if(hs.t>o.endT||(o.floor&&P.on&&P.y+P.h>=o.floor*T-6&&P.y+P.h<=o.floor*T+6&&hs.t>1)){hs.st=2;sfx('land');for(let i=0;i<10;i++)parts.push({x:hs.x,y:hs.y,vx:(Math.random()-.5)*240,vy:-Math.random()*240,s:2+Math.random()*4,life:.6,c:K});return}
       const sol=(x,y)=>{for(const q of L.solids){if(!act(q)||q.fake||!(q.kind=='wall'||q.kind=='ground'||q.kind=='crate'||q.kind=='earth'))continue;if(x>q.x&&x<q.x+q.w&&y>q.y&&y<q.y+q.h)return q}return null};
@@ -623,7 +623,7 @@ const LEVELS=[
    S(0,31,28,3,{kind:'earth'});cp(21.5,31);water(28,31.4,6,2.6);
    const st=Pl(30.2,30.6,1.6),sty=st.y;trig(30.2,29.6,1.6,1,()=>{st.sinkV=46;say('Ça flotte. Un peu.');after(2,()=>{st.sinkV=0;st.y=sty;st.alpha=0;tw(st,'alpha',1,.4);stt.done=false;sfx('pop')})},{needGround:true});const stt=L.trigs[L.trigs.length-1];
    S(34,31,12,3,{kind:'earth'});
-   homeSpike({HX:37,row:26,th:5,tr:2.4,endT:4.5,xmin:0,xmax:100,sp:1,say:'Celui-là aussi.'});for(const x of [40.5,44]){const s=spk(x,26,1,'down',{stopY:31*T});trig(x-1.7,26,1,5,()=>{s.fall=true;s.vy=70;sfx('crack')})}
+   homeSpike({HX:37,row:26,th:5,tr:2.4,endT:4.5,xmin:0,xmax:100,sp:.75,say:'Celui-là aussi.',go:()=>{if(flags.sewerWall)return;flags.sewerWall=1;const w=S(0,31,1,5,{kind:'wall'});tw(w,'y',26*T,.8,'io');sfx('crack');shake(4)}});for(const x of [40.5,44]){const s=spk(x,26,1,'down',{stopY:31*T});trig(x-1.7,26,1,5,()=>{s.fall=true;s.vy=70;sfx('crack')})}
    water(46,31.4,10,2.6);Pl(47,30.4,3,{move:{dx:5,dy:0,period:2.9}});
    S(56,31,44,3,{kind:'earth'});cp(57.5,31);
    jet(62,26,1.5,5,{period:1.9,on:.77,phase:0});jet(68,26,1.5,5,{period:1.9,on:.77,phase:.95});
