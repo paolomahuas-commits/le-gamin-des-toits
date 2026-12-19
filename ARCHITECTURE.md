@@ -1,0 +1,30 @@
+# Le gamin des toits : notice technique du projet
+
+Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). Ce fichier est lu automatiquement au début de chaque session. Il ne contient que du technique : aucune donnée personnelle ni commerciale (le dépôt GitHub est public).
+
+## Fichiers
+- /home/user/cube/index.html : le jeu (source de vérité). Copie publiée : /home/user/le-gamin-des-toits/index.html (dépôt GitHub paolomahuas-commits/le-gamin-des-toits, GitHub Pages).
+- tests/verif.js : vérifications automatiques (démarrage des 47 niveaux, duo, manette/souris/clavier, corde, Forain en duo). Lancer : node tests/verif.js (code 0 = tout va bien).
+- .claude/settings.json : hook qui relance tests/verif.js après chaque modification de index.html.
+- manifest.webmanifest, sw.js, icon-*.png (dans le dépôt GitHub seulement) : installation sur téléphone et hors ligne, activés seulement sur github.io.
+
+## Moteur
+- Pas fixe 1/120 s, écran 960x544, case T=32, zoom Z=1.4. LEVELS[] commence à 0 ; le numéro affiché est index+1 (ROM[] donne les libellés).
+- Mondes : 0-9 vieille ville, 10-19 la ville qui triche, 20-29 l'immeuble, 30-35 la foire (35 = Le Forain, boss), 36 le chantier (bonus solo, exclu du duo), 37-41 Toits-Rails, 42-46 le marais (volume 2).
+- Crochets de test : window.__G (start, skip, step, keys, L, P (getter : relire après start), mode, cam, god, stEnd, CO, coBegin...).
+- Entrées : clavier, souris et manette écrivent dans les mêmes touches (bloc vers la ligne 397).
+
+## Duo (cordée)
+- CO = état du duo. Chaque joueur simule son niveau ; événements partagés via CO.evq (8 événements, 3 s). L'hôte décide des attaques du Forain (événements f***), L.t est recalé sur celui de l'hôte.
+- Version de protocole CO_VER : à changer quand le format des messages change.
+
+## Routine après chaque modification
+1. node tests/verif.js (doit finir par "Tout est bon").
+2. Copier index.html vers le dépôt GitHub et publier (artifact e160a789-68e3-415d-af74-3cbc33242622, public, titre "Le gamin des toits").
+3. Commit sans identifiant de modèle ni donnée personnelle.
+
+## Règles de conception
+- Jeu original : aucun personnage, nom, texte ou musique existants.
+- Pour chaque nouveau niveau ou suite du volume 2 : proposer d'abord bonus, malus, silhouettes, easter eggs, faux pièges, pièges mobiles et poursuivants ; les faux pièges doivent faire vraiment peur (effet de surprise).
+- Toute nouveauté doit exister en solo ET en duo.
+- Ne jamais prétendre avoir testé le son, le ressenti, une vraie manette, un vrai téléphone ou un vrai second joueur.
