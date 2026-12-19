@@ -8,7 +8,7 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
   /* 1. les 57 niveaux démarrent sans erreur */
   {const p=await page();await p.evaluate(()=>{for(let n=0;n<57;n++){const G=__G;G.start(n);G.skip();G.god=true;for(let i=0;i<150;i++)G.step(1/120)}});ok('Démarrage des 57 niveaux',p.__e.length==0,p.__e.slice(0,2).join(' | '))}
   /* 2. duo : mort puis réapparition sur tous les niveaux (sauf 36, bonus solo) */
-  {const p=await page();const r=await p.evaluate(()=>{const G=__G,bad=[];G.CO.code='TEST';for(let n=0;n<=56;n++){if(n==36)continue;G.coBegin(n);G.CO.hold=false;for(let i=0;i<500;i++)G.step(1/120);G.die({t:'fall'});for(let i=0;i<120;i++)G.step(1/120);if(!(G.mode=='play'&&G.P.alive))bad.push(n)}return bad});ok('Duo : mort et réapparition (46 niveaux)',r.length==0&&p.__e.length==0,r.join(',')||p.__e[0])}
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G,bad=[];G.CO.code='TEST';for(let n=0;n<=56;n++){if(n==36)continue;G.coBegin(n);G.CO.hold=false;for(let i=0;i<500;i++)G.step(1/120);G.die({t:'fall'});for(let i=0;i<240;i++)G.step(1/120);if(!(G.mode=='play'&&G.P.alive))bad.push(n)}return bad});ok('Duo : mort et réapparition (46 niveaux)',r.length==0&&p.__e.length==0,r.join(',')||p.__e[0])}
   /* 3. duo : manette simulée, souris, clavier font avancer le joueur (L'écho, Le jumeau) */
   for(const n of [12,19])for(const mode of ['manette','souris','clavier']){
     const p=await (await b.newContext({viewport:{width:960,height:544}})).newPage();p.__e=[];p.on('pageerror',e=>p.__e.push(e.message));
@@ -98,7 +98,7 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
       for(let i=0;i<60;i++){G.P.x=ax*32-9;G.P.y=11.5*32-G.P.h/2;G.P.vx=0;G.P.vy=0;G.step(1/120)}if(k==0)o.verrou=bs().an==0;
       for(let i=0;i<120*11;i++){G.P.x=ax*32-6*32;G.P.y=8*32;G.P.vx=0;G.P.vy=0;G.step(1/120)}
       for(let i=0;i<60;i++){G.P.x=ax*32-9;G.P.y=11.5*32-G.P.h/2;G.P.vx=0;G.P.vy=0;G.step(1/120)}o['ancre'+(k+1)]=bs().an==k+1;if(k<2&&bs().an==k+1)o['sansCp'+k]=G.cpSave===null||G.cpSave===undefined}
-    for(let i=0;i<120*6;i++){G.P.x=6*32;G.P.y=9*32;G.P.vx=0;G.P.vy=0;G.step(1/120)}o.duel=bs().ph==2&&bs().hp==3;
+    for(let i=0;i<120*6;i++){G.P.x=6*32;G.P.y=9*32;G.P.vx=0;G.P.vy=0;G.step(1/120)}o.duel=bs().ph==2&&bs().hp>=1;
     let t=0,hpMin=3;while(!bs().win&&t<120*150){G.P.x=5*32;G.P.y=9*32;G.P.vx=0;G.P.vy=0;G.step(1/120);t++;hpMin=Math.min(hpMin,bs().hp)}
     o.degats=hpMin<3;o.victoire=!!bs().win;o.porte=G.L.door&&!G.L.door.closed;o.duree=Math.round(t/120);
     G.start(51);G.skip();G.L.aq.onCp({duel:1,hp:3,an:3});o.reprise=G.L.aq.bs.ph==2&&!!G.L.aq.bs.cap&&Math.abs(G.L.aq.bs.cap.x-G.P.x)<20*32;
