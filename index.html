@@ -2038,6 +2038,81 @@ const TRAPADD={
  40:()=>chaseTrap({type:'dive',tx:100,gy:14,row:8}),
  43:()=>chaseTrap({type:'cloud',tx:18,gy:14,row:8})};
 for(const k in TRAPADD){const b=LEVELS[k].build;LEVELS[k].build=function(){const r=b.apply(this,arguments);TRAPADD[k]();return r}}
+
+/* ====== idées de gameplay : une petite surprise par niveau (ajoutées sans toucher au code des niveaux) ====== */
+const IDEADD={
+ /* Premiers pas : le trou-courtoisie. Un trou apparaît ; si l'on attend au bord, une planche vient le combler. */
+ 0:()=>{const g=L.solids.find(q=>q.x==18*T&&q.y==14*T);if(!g)return;g.w=27*T;G(48,14,16);
+   const pl=Pl(48,14.05,3,{kind:'plat'});pl.on=false;pl.alpha=0;let w=0,done=false;
+   addTick(dt=>{if(done||!P.alive)return;const c=P.x+P.w/2;if(P.ground&&c>41.5*T&&c<45.2*T&&Math.abs(P.vx)<8)w+=dt;else w=Math.max(0,w-dt*2);
+     if(w>2.6){done=true;pl.on=true;pl.alpha=1;pl.x=pl.px=49*T;sfx('click');tw(pl,'x',45*T,.9,'io');after(.9,()=>{pl.px=pl.x;say('Une planche. Quelle politesse.',2.2)})}})},
+ /* Zone sûre : la plateforme-témoin. Plus on reste immobile, plus elle ralentit jusqu'à se poser sur le trou. */
+ 1:()=>{const g=L.solids.find(q=>q.x==26*T&&q.y==14*T);if(!g)return;g.w=47*T;G(76,14,14);
+   const pt=Pl(71.4,13.2,2.8,{move:{dx:2.8,dy:0,period:3.2,ph:0}});sign(66.5,7.3,'La plateforme vous regarde.');let ph=0,still=0;
+   addTick(dt=>{if(!P.alive)return;const c=P.x+P.w/2;const near=c>66*T&&c<74*T&&P.ground;if(near&&Math.abs(P.vx)<8)still+=dt;else still=Math.max(0,still-dt*3);
+     const per=pt.move.period,tg=Math.round((ph/per-.25)*2)/2*per+per*.25;
+     if(still>1.2){const d=tg-ph;ph+=Math.sign(d)*Math.min(Math.abs(d),dt*1.1)}else ph+=dt*(near?1.6:1);pt.move.ph=ph})},
+ /* Sous la ville : la porte qui compte les sauts. Trois, pas plus, pas moins. */
+ 3:()=>{const gate=S(88,10,.8,4,{kind:'wall'});sign(83,11.3,'Comptez jusqu’à trois. En sautant.');let n=0,was=true,open=false;
+   addTick(dt=>{if(open||!P.alive)return;const c=P.x+P.w/2,inz=c>81.5*T&&c<87.6*T;if(!inz){n=0;was=P.ground;return}
+     if(was&&!P.ground&&P.vy<0){n++;sfx('blip');if(n==3){after(.45,()=>{if(open)return;open=true;sfx('win');tw(gate,'y',2*T,.9,'io');after(1,()=>{gate.on=false});say('Trois. Exactement.',1.8)})}else if(n>3&&!open){n=0;say('Trop. On recommence à zéro.',1.8)}}was=P.ground})},
+ /* Les quais : le faux boss. Une mouette annoncée comme géante. */
+ 4:()=>{let st=0,t=0,x=0,y=0,tgx=0,sx=0;const zone=()=>P.alive&&P.x+P.w/2>56*T&&P.x+P.w/2<58*T;
+   addTick(dt=>{if(st==0&&zone()){st=1;t=0;x=P.x+560;y=P.y-230;sfx('troll')}
+     if(st==1){t+=dt;x+=(P.x-120-x)*Math.min(1,dt*1.6);y+=(P.y-120-y)*Math.min(1,dt*1.6);if(t>1.9){st=2;t=0;sx=x;tgx=P.x-380;sfx('troll');shake(5)}}
+     else if(st==2){t+=dt;const u=Math.min(1,t/1.1);x=sx+(tgx-sx)*u;y=P.y-120+Math.sin(u*Math.PI)*70-u*30;if(P.alive&&t>.35&&t<.7)y=Math.min(y,P.y-34);if(u>=1){st=3;t=0;say('C’était une mouette. Une très grosse, mais une mouette.',3)}}
+     else if(st==3){t+=dt;x-=240*dt;y-=60*dt;if(t>3)st=4}});
+   addDraw(()=>{if(st<1||st>3)return;cx.save();cx.translate(x,y);cx.scale(st==2?-1:1,1);const f=Math.sin(time*(st==2?16:9))*14;cx.fillStyle='#e9edf2';cx.strokeStyle='#8b95a8';cx.lineWidth=2;
+     cx.beginPath();cx.ellipse(0,0,34,14,0,0,7);cx.fill();cx.stroke();cx.beginPath();cx.moveTo(-6,-4);cx.quadraticCurveTo(-46,-32+f,-92,-6+f*1.4);cx.quadraticCurveTo(-48,-8,-6,6);cx.fill();cx.stroke();cx.beginPath();cx.moveTo(6,-4);cx.quadraticCurveTo(46,-32+f,92,-6+f*1.4);cx.quadraticCurveTo(48,-8,6,6);cx.fill();cx.stroke();
+     cx.beginPath();cx.arc(-30,-6,9,0,7);cx.fill();cx.stroke();cx.fillStyle='#e8a33d';cx.beginPath();cx.moveTo(-38,-6);cx.lineTo(-54,-2);cx.lineTo(-38,0);cx.fill();cx.fillStyle='#14182a';cx.beginPath();cx.arc(-33,-8,2,0,7);cx.fill();cx.restore();
+     if(st<3){cx.save();const bx=cam.x+VW/2;cx.fillStyle='rgba(10,14,24,.85)';cx.fillRect(bx-110,cam.y+16,220,24);cx.fillStyle='#c4483e';cx.fillRect(bx-106,cam.y+30,212*(st==1?1:.97),6);cx.font=`600 11px ${FONT}`;cx.textAlign='center';cx.fillStyle='#f3efe6';cx.fillText('LA MOUETTE GÉANTE',bx,cam.y+25);cx.restore()}})},
+ /* La criée : le faux point de sauvegarde, annulé après quelques secondes. */
+ 5:()=>{const c=cp(52,31);let prev=null,armed=false,t=0;
+   addTick(dt=>{if(!c.lit&&!armed){prev=cpSave;return}if(c.lit&&!armed){armed=true;t=0}
+     if(armed&&c.lit){t+=dt;if(t>3.2){c.lit=false;c.fake=true;c.fn=()=>{};cpSave=prev;if(CO.on)CO.cp=-1;L.toast={text:'Sauvegarde annulée. Désolé.',t:2.4};sfx('troll');armed=true;t=-1e9}}})},
+ /* La colline : les rafales de vent, annoncées par des traînées. */
+ 6:()=>{let t=3,gust=0,dir=1;const warn=1.4;
+   addTick(dt=>{if(!P.alive||mode!='play')return;const c=P.x+P.w/2;if(c<36*T||c>96*T){gust=0;return}t-=dt;
+     if(t<=0&&!gust){gust=2.2;dir=Math.random()<.5?-1:1;t=8+Math.random()*3;sfx('whoosh')}
+     if(gust>0){gust-=dt;if(gust<1.6&&P.ground!==undefined){const dx=dir*52*dt;const nx=P.x+dx;if(!L.solids.some(q=>act(q)&&q.y<P.y+P.h-2&&q.y+q.h>P.y+2&&nx<q.x+q.w&&nx+P.w>q.x))P.x=nx}}});
+   addDraw(()=>{if(gust<=0&&t>warn)return;const a=gust>0?.5:.22*(1-t/warn);cx.save();cx.strokeStyle=`rgba(220,235,255,${a.toFixed(2)})`;cx.lineWidth=2;for(let i=0;i<9;i++){const yy=cam.y+30+((i*61+time*40)%(VH-40)),xx=cam.x+((i*173+time*(gust>0?700:0)*dir+9999)%(VW+200))-100;cx.beginPath();cx.moveTo(xx,yy);cx.lineTo(xx+60*dir,yy+(i%3-1)*3);cx.stroke()}cx.restore()})},
+ /* La salle du trône : le plafond illusoire qui descend sans rien écraser. */
+ 9:()=>{let st=0,t=0,h=0;addTick(dt=>{const c=P.x+P.w/2;if(st==0&&P.alive&&c>60*T&&c<62*T&&P.y>24*T){st=1;t=0;sfx('crack');shake(3)}
+     if(st==1){t+=dt;h=Math.min(1,t/3.2);if(Math.random()<dt*10)shake(2);if(t>3.2){st=2;t=0;say('Il fait semblant. Les plafonds, ici, sont très théâtraux.',3)}}
+     else if(st==2){t+=dt;h=Math.max(0,1-t/2.2);if(t>2.2)st=3}});
+   addDraw(()=>{if(st<1||st>2)return;const y1=20*T+h*(26.2-20)*T;cx.fillStyle='#17131c';cx.fillRect(58*T,20*T,22*T,y1-20*T);cx.fillStyle='#3a3244';cx.fillRect(58*T,y1-6,22*T,6);cx.fillStyle='rgba(180,170,190,.5)';for(let i=0;i<14;i++)cx.fillRect(58*T+((i*97+time*30)%(22*T)),y1+((time*60+i*23)%70),2,3)})},
+ /* Le regard de la lune : le mur qui s'excuse. */
+ 10:()=>{const w=S(29,6,.8,8,{kind:'wall'});w.on=false;w.alpha=0;let st=0;trig(26,9,1.5,5,()=>{if(st)return;st=1;w.on=true;w.alpha=1;w.y=-2*T;w.py=w.y;tw(w,'y',6*T,.35,'in');after(.35,()=>{sfx('crack');shake(4)});after(.5,()=>say('Pardon. Erreur de planning.',2));after(2.2,()=>{tw(w,'y',-2*T,.8,'io');after(.9,()=>{w.on=false;w.alpha=0})})},{needGround:true})},
+ /* La cave : la fausse mort. */
+ 21:()=>{let st=0,t=0;trig(41,12,1,3,()=>{if(st)return;st=1;t=0;P.vx=0;keys.left=keys.right=keys.jump=false;sfx('thud');shake(7)},{needGround:true});
+   addTick(dt=>{if(st==1){t+=dt;L.frz=.2;P.vx=0;if(t>3.4)st=2}});
+   addDraw(()=>{if(st!=1)return;const u=t<.3?t/.3:t>3?Math.max(0,(3.4-t)/.4):1;cx.save();cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle=`rgba(40,4,6,${.9*u})`;cx.fillRect(0,0,W,H);cx.globalAlpha=u;
+     text('Vous êtes mort.',W/2,H/2-14,`600 34px ${FONT}`,'#ff8a76');text(t<1.6?'…':t<2.6?'Enfin, non.':'Vous êtes juste tombé dans le niveau du dessous.',W/2,H/2+26,`italic 400 17px ${FONT}`,'#e7ebf5');cx.restore()})},
+ /* La chaufferie : le faux ralenti. */
+ 25:()=>{let st=0,t=0;trig(60,10,1,5,()=>{if(st)return;st=1;t=0;sfx('slow');say('Le temps ralentit. Ou pas.',2)},{needGround:true});
+   addTick(dt=>{if(st==1){t+=dt;if(t>6){st=2;say('C’était l’ambiance. Rien n’a ralenti.',2.4)}}});
+   addDraw(()=>{if(st!=1)return;const u=Math.min(1,t/.6,(6-t)/.6);cx.save();cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle=`rgba(80,120,190,${.14*u})`;cx.fillRect(0,0,W,H);const g=cx.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.8);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,10,${.5*u})`);cx.fillStyle=g;cx.fillRect(0,0,W,H);cx.restore()})},
+ /* Le narrateur : un avertissement qui dit vrai. */
+ 29:()=>{const sp=spk(27,14,2,'up',{hidden:true});let st=0,was=true;trig(24,8,.8,6,()=>{if(st)return;st=1;say('Surtout, ne sautez pas ici. Je dis ça pour votre bien.',2.8)},{needGround:true});
+   addTick(dt=>{if(st==1&&P.alive){const c=P.x+P.w/2;if(c>25*T&&c<30*T&&!P.ground&&P.vy<0&&was){st=2;popSpikes(sp,.05);after(2.5,()=>tw(sp,'out',0,.4,'io'))}was=P.ground}else if(st==1)was=P.ground})},
+ /* Hologrammes : une zone où gauche et droite s'échangent. */
+ 39:()=>{if(L.zones)return;L.zones=[{x0:83,x1:100,map:{left:'right',right:'left',jump:'jump'},msg:'Zone holographique : gauche et droite sont échangées.'},{x0:100,x1:110,map:null,msg:'Retour à la normale.'}];
+   for(const z of L.zones)if(z.map)L.deco.push({t:'valve',x:z.x0*T,y:14*T})},
+ /* Les spores : l'ombre qui ment. */
+ 43:()=>{let sh=0,t=0,x=0,on=false;addTick(dt=>{if(!P.alive)return;const c=P.x+P.w/2;if(!on&&c>52*T&&c<54*T){on=true;t=0;x=c}
+     if(on){t+=dt;x-=P.vx*dt*1.1+((P.ground&&Math.abs(P.vx)<5)?-60*dt:0);x=clamp(x,P.x-5*T,P.x+5*T);if(t>7){on=false;say('Ce n’était pas votre ombre.',2.4)}}});
+   addDraw(()=>{if(!on)return;const a=Math.min(1,t,(7-t)*1.5);cx.save();cx.globalAlpha=.55*a;cx.fillStyle='#050a0a';cx.beginPath();cx.ellipse(x,P.y+P.h-2,16,4,0,0,7);cx.fill();cx.fillRect(x-7,P.y+4,14,P.h-8);cx.beginPath();cx.arc(x,P.y+4,8,0,7);cx.fill();cx.restore()})},
+ /* Les lucioles : la poursuite qui hésite. */
+ 44:()=>{let on=false,x=0,y=0,mode=0,t=0;const R0=()=>P.x+P.w/2;
+   addTick(dt=>{if(!P.alive)return;const c=R0();if(!on&&c>53*T&&c<55*T){on=true;x=c-8*T;y=P.y-60;mode=0;t=1.2;sfx('troll')}if(!on)return;
+     t-=dt;if(t<=0){mode=mode==0?1:mode==1?2:0;t=mode==1?.9:mode==2?.7:2.4+Math.random()*1.4;if(mode==1)sfx('click')}
+     const sp=mode==0?105:mode==1?0:-70,dx=c-x;x+=Math.sign(dx||1)*sp*dt;y+=(P.y+P.h*.4-y)*Math.min(1,dt*1.8);
+     if(c>72*T){on=false;return}if(Math.hypot(x-c,y-(P.y+P.h/2))<14){die(false,{t:'spike',s:{dir:'up'}});on=false}});
+   addDraw(()=>{if(!on)return;cx.save();glow(x,y,34,'rgba(255,200,90,.45)');cx.fillStyle='#ffe9a8';cx.beginPath();cx.arc(x,y,6+Math.sin(time*18)*(mode==1?3:1),0,7);cx.fill();if(mode==1){cx.strokeStyle='#ffe9a8';cx.lineWidth=1.5;cx.beginPath();cx.arc(x,y,13,0,7);cx.stroke()}cx.restore()})},
+ /* Le péage : le panneau qui dit la vérité, pour une fois. */
+ 45:()=>{sign(134,11.3,'Danger : piques.')}
+};
+for(const k in IDEADD){const b=LEVELS[k].build;LEVELS[k].build=function(){const r=b.apply(this,arguments);try{IDEADD[k]()}catch(e){console.error('idée',k,e)}return r}}
 function startLevel(n){BEX=null;if(n!==lvl)APPSEEN={};DRM=null;PAGE=LEVELS[n].v2?1:0;bones=[];flags={};jumpPressed=false;lvl=n;levelDeaths=0;levelTime=0;cpSave=null;build(n);initGhosts();snapCam();mode='play';introT=2;if(LEVELS[n].world){mode='world';worldT=0}
   if(n==0){if(!TRL.pass){if(!ST.done){stBegin(2);return}trlBegin();return}TRL.pass=false;mode='tuto';TU.ph='book';TU.pg=0;TU.t=0;TU.ev={}}}
 const helpOk=()=>!L.smoke&&!L.flood&&!L.def.bones&&(!L.def.ghost||L.def.d=='foire');
@@ -2465,7 +2540,7 @@ function update(dt){
   bonStep(dt);if(L.flash>0)L.flash-=dt;if(L.awake>0)L.awake-=dt;
   for(const e of L.efx)e.t-=dt;L.efx=L.efx.filter(e=>e.t>0);
   for(const s of L.solids){if(s.shake>0)s.shake-=dt;
-    if(s.move){const k=.5-.5*Math.cos(Math.PI*2*L.t/s.move.period+(s.move.phase||0));s.x=s.ax+s.move.dx*T*k;s.y=s.ay+s.move.dy*T*k}
+    if(s.move){const k=.5-.5*Math.cos(Math.PI*2*(s.move.ph!==undefined?s.move.ph:L.t)/s.move.period+(s.move.phase||0));s.x=s.ax+s.move.dx*T*k;s.y=s.ay+s.move.dy*T*k}
     if(s.fall&&!s.noRe&&!s.move&&!s.liar&&s.drop===undefined){if(!s._o)s._o={x:s.x,y:s.y,t:0};s._o.t+=dt;if(s._o.t>=5){s.fall=false;s.fake=false;s.vy=0;s.x=s._o.x;s.y=s._o.y;s.px=s.x;s.py=s.y;s.shake=0;s._o=null;s.alpha=0;tw(s,'alpha',1,.3)}}else if(s._o&&!s.fall)s._o=null;
     if(s.fall){s.vy+=1800*dt;s.y+=s.vy*dt}
     if(s.sinkV){s.y+=s.sinkV*dt}

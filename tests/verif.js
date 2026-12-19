@@ -30,4 +30,17 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
       const f=evs.filter(e=>e[0]>seen);if(f.length)seen=Math.max(...f.map(e=>e[0]));n+=f.length;
       await B.evaluate(f=>{const G=__G;G.CO.G.ok=true;G.CO.G.al=1;G.CO.G.x=G.P.x+60;G.CO.G.y=G.P.y;for(const e of f)G.L.fnEv(e);for(let i=0;i<30;i++){G.step(1/120);window.__mx=Math.max(window.__mx||0,G.L.proj.length)}},f)}
     const pb=await B.evaluate(()=>window.__mx||0);ok('Forain duo : événements transmis et reproduits',n>0&&pb>0&&A.__e.length+B.__e.length==0,n+' événements, '+pb+' projectiles max côté invité')}
+
+  /* 6. idées de gameplay : chaque surprise se déclenche quand on entre dans sa zone */
+  const idee=async(n,nom,fn,chk)=>{const p=await page();const r=await p.evaluate(([n,fn])=>{const G=__G;G.start(n);G.stEnd&&G.stEnd();for(let i=0;i<150;i++)G.skip&&G.skip();G.god=true;for(let i=0;i<60;i++)G.step(1/120);
+    const tp=(x,gy)=>{const P=G.P;P.x=x*32;P.y=gy*32-P.h;P.vx=0;P.vy=0;G.cam.x=Math.max(0,P.x-400);G.cam.y=0;G.L.crush=null},st=k=>{for(let i=0;i<k;i++)G.step(1/120)};
+    return eval('('+fn+')')({G,tp,st})},[n,fn]);ok(`Idée niveau ${n} : ${nom}`,chk(r)&&p.__e.length==0,JSON.stringify(r).slice(0,90))};
+  await idee(0,'trou et planche',"({G,tp,st})=>{tp(43.5,14);st(400);return G.L.solids.some(q=>q.kind=='plat'&&q.on&&Math.abs(q.x/32-45)<1.5)}",r=>r);
+  await idee(4,'faux boss mouette',"({G,tp,st})=>{tp(57,14);st(700);return G.L.msg&&G.L.msg.text}",r=>/mouette/.test(r));
+  await idee(5,'faux point de sauvegarde annulé',"({G,tp,st})=>{tp(52,31);st(600);return G.L.toast&&G.L.toast.text}",r=>/annulée/.test(r));
+  await idee(9,'plafond illusoire',"({G,tp,st})=>{tp(61,31);st(500);return G.L.msg&&G.L.msg.text}",r=>/théâtraux/.test(r));
+  await idee(21,'fausse mort',"({G,tp,st})=>{tp(41.5,15);st(60);return G.L.frz>0}",r=>r);
+  await idee(25,'faux ralenti',"({G,tp,st})=>{tp(60.3,14);st(80);return G.L.msg&&G.L.msg.text}",r=>/ralentit/.test(r));
+  await idee(29,'avertissement qui dit vrai',"({G,tp,st})=>{tp(24.3,14);st(40);const P=G.P;P.vy=-400;P.ground=false;P.x=26*32;st(10);return G.L.spikes.some(s=>s.hidden&&s.out>.5)}",r=>r);
+  await idee(39,'zone aux commandes inversées',"({G})=>G.L.zones&&G.L.zones.length",r=>r>=1);
   await b.close();console.log(fails.length?'\n'+fails.length+' échec(s)':'\nTout est bon');process.exit(fails.length?1:0)})();
