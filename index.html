@@ -327,7 +327,7 @@ function vWant(){return sound&&mode=='play'&&L&&L.def&&L.def.v2&&!(L.fx&&L.fx.ty
 function vRun(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume()}catch(e){return}
   const kd=vKind();
   if(!MUS.g){if(!MUS.comp){MUS.comp=AC.createDynamicsCompressor();MUS.comp.threshold.value=-18;MUS.comp.ratio.value=8;MUS.comp.attack.value=.002;const ws=AC.createWaveShaper(),cv=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;cv[i]=Math.tanh(x)}ws.curve=cv;MUS.comp.connect(ws);ws.connect(AC.destination)}
-    MUS.g=AC.createGain();MUS.g.gain.setValueAtTime(0,AC.currentTime);MUS.g.gain.linearRampToValueAtTime(1.5,AC.currentTime+1.5);MUS.g.connect(MUS.comp);MUS.t=AC.currentTime+.08;MUS.st=0;MUS.kind='v';MUS.vk=kd}
+    MUS.g=AC.createGain();MUS.g.gain.setValueAtTime(0,AC.currentTime);MUS.g.gain.linearRampToValueAtTime(1.125,AC.currentTime+1.5);MUS.g.connect(MUS.comp);MUS.t=AC.currentTime+.08;MUS.st=0;MUS.kind='v';MUS.vk=kd}
   const d16=60/VBPM[kd]/4;if(MUS.t<AC.currentTime-.2)MUS.t=AC.currentTime+.05;
   while(MUS.t<AC.currentTime+.15){try{vNote(MUS.st,MUS.t,d16,kd)}catch(e){}MUS.st++;MUS.t+=d16}}
 function sRun(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume()}catch(e){return}
