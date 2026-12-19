@@ -96,7 +96,7 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
   {const p=await page();const r=await p.evaluate(()=>{const G=__G,o={};G.start(51);G.skip();G.god=true;for(let i=0;i<60;i++)G.step(1/120);const bs=()=>G.L.aq.bs;
     for(let k=0;k<3;k++){const ax=[22,44,56][k];
       for(let i=0;i<60;i++){G.P.x=ax*32-9;G.P.y=11.5*32-G.P.h/2;G.P.vx=0;G.P.vy=0;G.step(1/120)}if(k==0)o.verrou=bs().an==0;
-      for(let i=0;i<120*6;i++){G.P.x=ax*32-6*32;G.P.y=8*32;G.P.vx=0;G.P.vy=0;G.step(1/120)}
+      for(let i=0;i<120*11;i++){G.P.x=ax*32-6*32;G.P.y=8*32;G.P.vx=0;G.P.vy=0;G.step(1/120)}
       for(let i=0;i<60;i++){G.P.x=ax*32-9;G.P.y=11.5*32-G.P.h/2;G.P.vx=0;G.P.vy=0;G.step(1/120)}o['ancre'+(k+1)]=bs().an==k+1;if(k<2&&bs().an==k+1)o['sansCp'+k]=G.cpSave===null||G.cpSave===undefined}
     for(let i=0;i<120*6;i++){G.P.x=6*32;G.P.y=9*32;G.P.vx=0;G.P.vy=0;G.step(1/120)}o.duel=bs().ph==2&&bs().hp==3;
     let t=0,hpMin=3;while(!bs().win&&t<120*150){G.P.x=5*32;G.P.y=9*32;G.P.vx=0;G.P.vy=0;G.step(1/120);t++;hpMin=Math.min(hpMin,bs().hp)}

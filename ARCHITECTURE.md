@@ -40,10 +40,11 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 ## Niveau 51 : Le Capitaine (boss)
 - levels.js : aqInit({boss:1}) crée a.bs ; un checkpoint virtuel (virt:true, non dessiné par aqCp), posé seulement à la chute du voilier. Le hook a.onCp(c) est appelé par respawn() pour restaurer l'état du boss (respawn reconstruit le niveau).
 - part_b.js : aqBossInit, aqBossGuards (ancre 1 : hameçons et piranha ; ancre 2 : requin-marteau et filets ; ancre 3 : garde du Capitaine et mines), aqCapStep (états : nage, télégraphie, charge, étourdi, récupération, mort), aqCapHit, aqBossMine, aqBossStep, aqBossBack/Front/Hud.
-- Déroulé : couper les 3 ancres dans l'ordre (contact, après 5 s passées dans la zone de l'ancre : bs.zt), le voilier coule, duel : le Capitaine (avec son cavalier, aqRider) charge ; mur ou mine = un galon en moins (3 galons) ; à 0 la porte s'ouvre. Une seule sauvegarde (checkpoint virtuel, cps[0]) à la chute du voilier ; avant, toute mort recommence le niveau. Le boss n'est pas synchronisé en duo (chaque joueur simule le sien).
+- Déroulé : couper les 3 ancres dans l'ordre (contact, après 10 s passées dans la zone de l'ancre : bs.zt, constante ZN), le voilier coule, duel : le Capitaine (avec son cavalier, aqRider) charge ; mur ou mine = un galon en moins (3 galons) ; à 0 la porte s'ouvre. Une seule sauvegarde (checkpoint virtuel, cps[0]) à la chute du voilier ; avant, toute mort recommence le niveau. Le boss n'est pas synchronisé en duo (chaque joueur simule le sien).
 
 ## Univers 3-6 à 3-10 (niveaux 52-56)
 - aqua3/univ.js (décors UVB[d], matières univSolid) et aqua3/univlevels.js, assemblés par splice.py. d = horloge, boite, boule, laverie, station (liste UVN). BGC[n].uv déclenche univBack() ; univSolid dessine sols et plateformes (kind 'plat' si h<T).
+- Les panneaux de ces niveaux sont à y=6,8 avec pastille sombre (splice.py). Le duo ne joue aucune animation d'introduction (coBegin passe directement en jeu).
 - Pour l'instant : niveaux courts, arrivée et porte proche, aucune mécanique (rotation du plafond à venir : L.def.spin et L.spinF existent déjà, voir la salle des fêtes).
 
 ## Lianes du marais
@@ -52,3 +53,4 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 ## À rappeler à Paolo (demandes différées)
 - Volume 2 : prévoir une animation spéciale à l'arrivée dans le volume 2 (vidéo d'environ 10 secondes montrant les niveaux à venir, ou explication de l'absence de l'ancien boss). À discuter plus tard.
 - Fait : fin du monde aquatique, scène vidéo 18 « boussole de marin » (objet de la famille n°3, objBegin(18) à la sortie du niveau 51, solo seulement comme les objets 15 et 16).
+- Duel : annonce de charge 1,2 / 1,05 / 0,9 s avec piste rouge visible, suivi vertical arrêté 0,62 s avant la charge, zone de contact du Capitaine hw=178 hh=40.
