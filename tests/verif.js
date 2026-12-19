@@ -227,4 +227,22 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
   {const p=await page();const r=await p.evaluate(()=>{const G=__G;let nan=0;for(const n of [47,48,49,50,51]){G.start(n);G.skip();G.god=true;for(let i=0;i<120*40;i++){G.keys.right=i%700<500;G.keys.jump=i%90<30;G.keys.down=i%400>300;G.step(1/120);if(!isFinite(G.P.x)||!isFinite(G.P.y))nan++}G.keys.right=G.keys.jump=G.keys.down=false}return nan});
    ok('Aquatique : 40 s de nage aléatoire par niveau sans erreur',r==0&&p.__e.length==0,p.__e.slice(0,2).join(' | '))}
   {const p=await page();const r=await p.evaluate(()=>{const G=__G,bad=[];const ts=['fall','spike','roll','bite','bomb','burn','water','whip','smoke','shears','hook','book','moon','toad'];for(const n of [0,15,25,32,40,45,50,52,54,56]){for(const t of ts){try{G.start(n);G.skip();for(let i=0;i<60;i++)G.step(1/120);G.god=false;G.L.life2=false;G.L.life3=false;if(t=='fall'){G.P.y=G.L.wh*32+60;G.step(1/120)}else G.die({t});for(let i=0;i<200;i++)G.step(1/120)}catch(e){bad.push(n+':'+t+':'+e.message)}}}return bad});ok('Animations de mort (14 causes, 10 niveaux)',r.length==0&&p.__e.length==0,r.slice(0,2).join(' | ')+p.__e.slice(0,2).join(' | '))}
+  /* 11. duo des niveaux 56 et 61 : deux pages qui s'échangent présence et événements ; mêmes compteurs, mêmes motifs, mêmes œufs */
+  {const duo=async(LV,fn)=>{const mk=async h=>{const p=await page();await p.evaluate(([h,n])=>{const G=__G;G.CO.code='T';G.CO.host=h;G.god=true;G.coBegin(n);G.CO.hold=false;G.CO.partner={lv:n,ph:1,x:0,y:0,vx:0,vy:0,gd:1,al:1,f:1,t:performance.now(),hd:0,nm:'X',ds:0,pl:0}},[h,LV]);return p};
+    const A=await mk(true),B=await mk(false);
+    const sx=async(f,t)=>{const r=await f.evaluate(()=>({s:__G.coState(),ev:__G.CO.evq.map(q=>q.e)}));await t.evaluate(r=>{const G=__G,s=r.s;G.CO.partner={lv:s.lv,ph:1,x:s.x,y:s.y,vx:s.vx,vy:s.vy,gd:s.gd,al:s.al,f:s.f,t:performance.now(),hd:0,nm:'X',ds:0,pl:0,bb:s.bb||'',rt:s.rt||0,hy:s.hy||0};window.__seen=window.__seen||0;for(const e of r.ev)if(e[0]>window.__seen){window.__seen=e[0];if(G.L.duoEv)G.L.duoEv(e)}},r)};
+    const st=(p,n)=>p.evaluate(n=>{for(let i=0;i<n;i++)__G.step(1/120)},n);
+    const tp=(p,x,y)=>p.evaluate(([x,y])=>{const G=__G;G.P.x=x*32;G.P.y=y*32;G.P.vx=0;G.P.vy=0},[x,y]);
+    const run=async n=>{for(let k=0;k<n;k++){await st(A,6);await sx(A,B);await st(B,6);await sx(B,A)}};
+    const r=await fn({A,B,tp,run});await A.close();await B.close();return[r,A.__e.length+B.__e.length]};
+  {const [r,e]=await duo(56,async({A,B,tp,run})=>{const inf=p=>p.evaluate(()=>{const c=__G.L.bsb;return{n:c.n,pat:c.sl.map(q=>q.on?1:0).join(''),k:__G.L.spinK}});
+    await tp(A,115,12);await tp(B,116.5,12);await run(40);let same=true,n5=0;
+    for(let i=0;i<5;i++){await tp(i%2?B:A,i%2==0?119.2:129.8,12);await run(8);const a=await inf(A),b=await inf(B);if(a.n!=b.n||a.pat!=b.pat||a.k!=b.k)same=false;n5=a.n;await tp(i%2?B:A,124,12);await run(30)}
+    return{same,n5}});ok('Duo station : compteur, motifs et mode identiques chez les deux joueurs',r.same&&r.n5>=5&&e==0,JSON.stringify(r)+' erreurs='+e)}
+  {const [r,e]=await duo(61,async({A,B,tp,run})=>{const inf=p=>p.evaluate(()=>{const c=__G.L.bsb;return{st:c.st,hp:c.hp,eg:__G.flags.eggN||0,cl:__G.L.door&&__G.L.door.closed}});
+    await tp(A,160,12);await tp(B,160,12);await run(20);await tp(B,166,12);await run(120);const a0=await inf(A),b0=await inf(B);
+    await tp(B,182.5,12);await run(20);await tp(B,167.5,12);await run(30);const a1=await inf(A),b1=await inf(B);
+    await tp(A,182.5,12);await run(20);await tp(A,167.5,12);await run(30);await tp(B,182.5,12);await run(20);await tp(B,167.5,12);await run(60);const a2=await inf(A),b2=await inf(B);
+    return{a0,b0,a1,b1,a2,b2}});
+    ok('Duo 3-15 : le boss démarre pour les deux, les œufs sont comptés en commun, la porte s’ouvre pour les deux',r.a0.st!='wait'&&r.b0.st!='wait'&&r.a1.eg==1&&r.b1.eg==1&&r.a1.hp==2&&r.b1.hp==2&&r.a2.st=='dead'&&r.b2.st=='dead'&&r.a2.cl===false&&r.b2.cl===false&&e==0,JSON.stringify(r).slice(0,200)+' erreurs='+e)}}
   await b.close();console.log(fails.length?'\n'+fails.length+' échec(s)':'\nTout est bon');process.exit(fails.length?1:0)})();
