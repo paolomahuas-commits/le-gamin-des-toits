@@ -5,10 +5,10 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
 (async()=>{
   const b=await pw.chromium.launch();const fails=[];const ok=(n,c,d)=>{console.log((c?'OK     ':'ECHEC  ')+n+(d?' : '+d:''));if(!c)fails.push(n)};
   const page=async()=>{const p=await (await b.newContext({viewport:{width:960,height:544}})).newPage();p.__e=[];p.on('pageerror',e=>p.__e.push(e.message));await p.goto(URL);await p.waitForTimeout(300);return p};
-  /* 1. les 57 niveaux démarrent sans erreur */
-  {const p=await page();await p.evaluate(()=>{for(let n=0;n<57;n++){const G=__G;G.start(n);G.skip();G.god=true;for(let i=0;i<150;i++)G.step(1/120)}});ok('Démarrage des 57 niveaux',p.__e.length==0,p.__e.slice(0,2).join(' | '))}
+  /* 1. les 62 niveaux démarrent sans erreur */
+  {const p=await page();await p.evaluate(()=>{for(let n=0;n<62;n++){const G=__G;G.start(n);G.skip();G.god=true;for(let i=0;i<150;i++)G.step(1/120)}});ok('Démarrage des 62 niveaux',p.__e.length==0,p.__e.slice(0,2).join(' | '))}
   /* 2. duo : mort puis réapparition sur tous les niveaux (sauf 36, bonus solo) */
-  {const p=await page();const r=await p.evaluate(()=>{const G=__G,bad=[];G.CO.code='TEST';for(let n=0;n<=56;n++){if(n==36)continue;G.coBegin(n);G.CO.hold=false;for(let i=0;i<500;i++)G.step(1/120);G.die({t:'fall'});for(let i=0;i<240;i++)G.step(1/120);if(!(G.mode=='play'&&G.P.alive))bad.push(n)}return bad});ok('Duo : mort et réapparition (46 niveaux)',r.length==0&&p.__e.length==0,r.join(',')||p.__e[0])}
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G,bad=[];G.CO.code='TEST';for(let n=0;n<=61;n++){if(n==36)continue;G.coBegin(n);G.CO.hold=false;for(let i=0;i<500;i++)G.step(1/120);G.die({t:'fall'});for(let i=0;i<240;i++)G.step(1/120);if(!(G.mode=='play'&&G.P.alive))bad.push(n)}return bad});ok('Duo : mort et réapparition (46 niveaux)',r.length==0&&p.__e.length==0,r.join(',')||p.__e[0])}
   /* 3. duo : manette simulée, souris, clavier font avancer le joueur (L'écho, Le jumeau) */
   for(const n of [12,19])for(const mode of ['manette','souris','clavier']){
     const p=await (await b.newContext({viewport:{width:960,height:544}})).newPage();p.__e=[];p.on('pageerror',e=>p.__e.push(e.message));
@@ -149,9 +149,9 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
     {fresh();A('airb',20.6,12.5,{});G.L.aq.air=.2;run(.3);out['bulle d’air recharge']=G.L.aq.air>.5}
     return out});
    for(const k in r)ok('Créature : '+k,r[k]===true);ok('Créatures : aucune erreur',p.__e.length==0,p.__e.slice(0,2).join(' | '))}
-  /* 8. univers 3-6 à 3-10 : un robot maladroit (hasard fixé) parcourt chaque niveau jusqu'à la porte, malgré pièges et rotations */
+  /* 8. univers et monde animal 3-6 à 3-15 : un robot maladroit (hasard fixé) parcourt chaque niveau jusqu'à la porte, malgré pièges et rotations */
   {const p=await page();const r=await p.evaluate(()=>{const G=__G,res={};let sd=12345;Math.random=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296};
-   for(let n=52;n<=56;n++){G.start(n);G.skip();for(let i=0;i<150;i++)G.step(1/120);
+   for(let n=52;n<=61;n++){G.start(n);G.skip();for(let i=0;i<150;i++)G.step(1/120);
     let won=false,edge=10,hold=.25,jt=0,wasG=false;
     for(let i=0;i<120*420&&!won;i++){const P=G.P,L=G.L;if(L.enter){won=true;break}
      const sol=L.solids.filter(s=>s.on&&!s.fall),fx=P.x+P.w/2,fy=P.y+P.h,under=x=>sol.some(s=>x>=s.x&&x<=s.x+s.w&&s.y>=fy-6&&s.y<=fy+10);
