@@ -2818,6 +2818,7 @@ const ov=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 const act=s=>s.on&&!s.fake&&!s.tw&&!s.bOff&&!s.shyOff&&!(s.fall&&s.vy>200)&&(s.alpha>=.5||s.shy);
 function update(dt){
   if(CO.on){if(coFreeze(dt))return;coGhost(dt)}
+  if(mode=='play'&&L.aq&&L.aq.bs&&L.aq.bs.cin){const c=L.aq.bs.cin;c.t+=dt;time+=dt;if(c.t>=c.d)L.aq.bs.cin=null;return}
   time+=dt;
   if(L.enter){const e=L.enter,d=L.door;e.t+=dt;if(d){const tx=d.x+d.w/2-P.w/2;if(Math.abs(tx-P.x)>1)P.face=Math.sign(tx-P.x);P.x+=(tx-P.x)*Math.min(1,dt*9)}
     P.ph+=dt*9;if(e.dur>1&&d){d.opn=E.io?E.io(clamp(e.t/1.3,0,1)):clamp(e.t/1.3,0,1);if(!e.cr&&e.t>.15){e.cr=1;sfx('click')}}const k=clamp((e.t-(e.dur-.57))/.5,0,1);P.sc=1-.4*k;P.al=1-k;
@@ -4247,7 +4248,7 @@ function aqBossFleet(cnt,sp){const a=L.aq,bs0=a.bs;for(let i=0;i<cnt;i++){const 
 function aqCapNew(x,y,guard){return{x:x*T,y:y*T,face:-1,st:0,tm:1.4,vx:0,hw:178,hh:40,guard,ex:0,a:1,rot:0,side:Math.random()<.5?-1:1,t:0,k:0}}
 function aqCapHit(c,why){const a=L.aq,bs=a.bs;if(c.guard||c.st==3||c.st==6)return;bs.hp--;shake(7);L.flash=.12;sfx('boom');
   for(let i=0;i<16;i++)parts.push({x:c.x+c.face*110,y:c.y,vx:(Math.random()-.5)*300,vy:(Math.random()-.5)*300,s:2+Math.random()*3,life:.6,l:.9,g:0,c:i%2?'#ffd36a':'#fff1b0'});
-  if(bs.hp<=0){c.st=6;c.tm=3.4;bs.win=1;for(const q of a.cr)if(q.g!==undefined||q.lane)q.on=false;if(L.door)L.door.closed=false;say('Le Capitaine coule. Son chapeau flotte encore. La porte s’ouvre.',3.6);return}
+  if(bs.hp<=0){c.st=6;c.tm=3.4;bs.win=1;bs.cin={k:'win',t:0,d:2.4,cap:aqCapNew(0,0,false)};a.pr=a.pr.filter(p=>!(p.x>=54*T&&p.x<=62*T));aqBubs(57.5*T,18*T-30,12);for(const q of a.cr)if(q.g!==undefined||q.lane)q.on=false;if(L.door)L.door.closed=false;say('Le Capitaine coule. Son chapeau flotte encore. La porte s’ouvre.',3.6);return}
   c.st=3;c.tm=3.4;c.x-=c.face*40;say(why=='mine'?'Une mine en pleine gueule. Un galon de moins.':'Il s’est écrasé contre le récif. Un galon de moins.',2.6);
   }
 function aqBossMine(m){const bs=L.aq.bs,c=bs&&bs.cap;if(!c||c.guard||c.st==3||c.st==6)return false;if(Math.abs(m.x-c.x)<c.hw&&Math.abs(m.y-c.y)<c.hh+16){m.on=false;aqBoom(m.x,m.y,88,'boom');aqCapHit(c,'mine');return true}return false}
@@ -4269,7 +4270,7 @@ function aqBossStep(dt,a,px,py,alive){const bs=a.bs;bs.t+=dt;bs.mark+=dt;const S
       if(bs.zt>=ZN&&Math.abs(px-ax)<34&&Math.abs(py-ay)<44){
         const i=bs.an;bs.an++;bs.zt=0;bs.zs=0;sfx('sparkle');shake(5);L.flash=.2;aqBubs(ax,ay,14);aqBossClear();
         if(bs.an<3){aqBossGuards(bs.an);aqBossCp(bs.an)}
-        else{say('Les trois ancres sont coupées. Le voilier chavire.',3);bs.sink=.0001}}}
+        else{say('Les trois ancres sont coupées. Le voilier chavire.',3);bs.sink=.0001;bs.cin={k:'sink',t:0,d:2.4,cap:aqCapNew(0,0,false)}}}}
     if(bs.sink>0&&bs.sink<1){bs.sink=Math.min(1,bs.sink+dt/3.6);if(Math.random()<dt*10)aqBubs(BXT*T+(Math.random()-.5)*380,SY+30,1);
       if(bs.sink>=1){bs.sunk=1;bs.ph=2;bs.hp=3;bs.cap=bs.cap||aqCapNew(56,9,false);bs.cap.guard=false;bs.cap.st=0;bs.cap.tm=3;bs.cap.x=px>32*T?Math.max(8*T,px-14*T):Math.min(60*T,px+14*T);bs.cap.y=Math.max(SY+60,Math.min(16*T,py));L.signs=L.signs.filter(s=>!s.boss);aqBossCp(0);say('Voilier coulé : sauvegarde ici. Le Capitaine arrive.',3);after(3.1,()=>{if(L&&L.aq&&L.aq.bs&&!L.aq.bs.win)say('Faites-le s’écraser contre un mur ou une mine.',4)})}}
     for(const h of bs.hk){const len=(3.2+4.4*(.5+.5*Math.sin(bs.t*h.sp+h.ph)))*T,hx=h.x*T+Math.sin(bs.t*1.5+h.ph)*18,ty=SY+30+len;h.tx=hx;h.ty=ty;if(alive&&Math.abs(px-hx)<18&&py>ty-34&&py<ty+16)aqKill('hook','Un hameçon. L’appât, c’était vous.')}
@@ -4315,7 +4316,34 @@ function aqCapDraw(c,t){const sc=2;cx.save();const sh=c.st==1?(Math.random()-.5)
   if(c.st==3){for(let i=0;i<3;i++){const an=t*4+i*2.1;cx.fillStyle='#ffe27a';cx.beginPath();cx.arc(sc*44+Math.cos(an)*30,-sc*60+Math.sin(an)*9,5,0,7);cx.fill()}}
   cx.restore()}
 function aqBossFront(a,t){const bs=a.bs;if(bs.cap)aqCapDraw(bs.cap,t)}
-function aqBossHud(a){const bs=a.bs;if(bs.win)return;const W2=W/2;cx.save();cx.shadowBlur=0;
+function aqCinDraw(bs){const c=bs.cin,t=c.t,d=c.d,a=Math.max(0,Math.min(1,t/.25,(d-t)/.25)),pw=500,ph=270,x0=W/2-pw/2,y0=H/2-ph/2,s=Math.min(1,t/2.2);
+  cx.save();cx.shadowBlur=0;cx.fillStyle=`rgba(0,0,0,${(.55*a).toFixed(2)})`;cx.fillRect(0,0,W,H);cx.globalAlpha=a;
+  cx.beginPath();cx.rect(x0,y0,pw,ph);cx.save();cx.clip();
+  const gr=cx.createLinearGradient(0,y0,0,y0+ph);gr.addColorStop(0,'#3f87a8');gr.addColorStop(.25,'#1f5a80');gr.addColorStop(1,'#071a30');cx.fillStyle=gr;cx.fillRect(x0,y0,pw,ph);
+  const sf=y0+70;cx.fillStyle='#cfeaf5';cx.fillRect(x0,sf-30,pw,30);cx.fillStyle='#8fc8de';cx.beginPath();cx.moveTo(x0,sf);for(let i=0;i<=pw;i+=20)cx.lineTo(x0+i,sf+Math.sin(time*3+i*.05)*3);cx.lineTo(x0+pw,sf+8);cx.lineTo(x0,sf+8);cx.fill();
+  for(let i=0;i<10;i++){const bx=x0+((i*53+t*18)%pw),by=y0+ph-((t*40+i*37)%(ph-80));cx.strokeStyle='rgba(220,240,255,.5)';cx.lineWidth=1.2;cx.beginPath();cx.arc(bx,by,2+i%3,0,7);cx.stroke()}
+  cx.fillStyle='#0c2540';cx.fillRect(x0,y0+ph-26,pw,26);
+  if(c.k=='sink'){
+    const bxm=x0+190,by=sf+14+s*s*170;
+    if(t<.7){cx.strokeStyle='#e6b830';cx.lineWidth=3;cx.setLineDash([6,4]);for(let i=0;i<3;i++){const ax=bxm-100+i*100;cx.beginPath();cx.moveTo(ax,sf+20);cx.lineTo(ax,y0+ph-26);cx.stroke()}cx.setLineDash([])}
+    else for(let i=0;i<3;i++){const ax=bxm-100+i*100,u=t-.7;if(u<.4){cx.strokeStyle='#fff6c0';cx.lineWidth=2;for(let k=0;k<6;k++){const an=k*1.05+i;cx.beginPath();cx.moveTo(ax,y0+ph-60);cx.lineTo(ax+Math.cos(an)*u*70,y0+ph-60+Math.sin(an)*u*70);cx.stroke()}}}
+    cx.save();cx.translate(bxm,by);cx.scale(.42,.42);aqBoat(0,0,s*.8,time);cx.restore();
+    if(t>.9){const u=Math.min(1,(t-.9)/.7),k=Object.assign({},c.cap,{x:0,y:0,face:-1,st:1,a:1,rot:0});cx.save();cx.translate(x0+pw+120-u*(pw*.5),sf+95);cx.scale(.5,.5);aqCapDraw(k,time);cx.restore();
+      cx.fillStyle='#ff5040';cx.font=`800 30px ${FONT}`;cx.textAlign='center';cx.fillText('!!',x0+pw*.6-u*20,sf+30+Math.sin(t*30)*2)}
+  }else{
+    const u=Math.min(1,t/1.6),k=Object.assign({},c.cap,{x:0,y:0,face:-1,st:3,a:1-.4*u,rot:u*1.2});
+    cx.save();cx.translate(x0+170,sf+40+u*u*120);cx.scale(.5,.5);aqCapDraw(k,time);cx.restore();
+    cx.fillStyle='#14141c';cx.beginPath();cx.ellipse(x0+200+u*30,sf+6,22,6,0,0,7);cx.fill();cx.beginPath();cx.moveTo(x0+188+u*30,sf+4);cx.quadraticCurveTo(x0+200+u*30,sf-14,x0+214+u*30,sf+4);cx.fill();
+    const dx=x0+pw-90,dy=y0+ph-26,op=Math.max(0,Math.min(1,(t-.8)/.8));
+    glow(dx,dy-30,70*op,'rgba(255,230,140,.7)');cx.fillStyle='#e8d9a8';cx.beginPath();cx.moveTo(dx-16,dy);cx.lineTo(dx-16,dy-40);cx.arc(dx,dy-40,16,Math.PI,0);cx.lineTo(dx+16,dy);cx.fill();
+    cx.fillStyle='#2f7a46';for(const sd of [-1,1]){cx.beginPath();cx.ellipse(dx+sd*(14+op*34),dy-18,18,26,sd*.3,0,7);cx.fill();cx.beginPath();cx.ellipse(dx+sd*(8+op*40),dy-4,14,18,-sd*.4,0,7);cx.fill()}
+  }
+  cx.restore();
+  cx.fillStyle='rgba(5,8,16,.78)';cx.fillRect(x0,y0+ph-44,pw,44);cx.textAlign='center';
+  const l1=c.k=='sink'?(t<.9?'Plus aucune ancre : le voilier coule.':'Le Capitaine, furieux, vient vous affronter en personne.'):(t<.8?'Le Capitaine est vaincu. Son chapeau flotte encore.':'Les plantes s’écartent : la porte est ouverte.');
+  cx.fillStyle='#ffe9a0';cx.font=`700 16px ${FONT}`;cx.fillText(l1,W/2,y0+ph-18);
+  cx.strokeStyle='#e6b830';cx.lineWidth=3;cx.strokeRect(x0,y0,pw,ph);cx.restore()}
+function aqBossHud(a){const bs=a.bs;if(bs.cin)aqCinDraw(bs);if(bs.win)return;const W2=W/2;cx.save();cx.shadowBlur=0;
   if(bs.ph==1){text('Ancres coupées',W2,112,`700 22px ${FONT}`,'#ffe9a0');if(bs.an<3&&bs.zt>0&&bs.zt<ZN)text('Tenez bon : '+Math.ceil(ZN-bs.zt)+' s',W2,192,`700 28px ${FONT}`,'#ffd36a');for(let i=0;i<3;i++){const x=W2-62+i*62,on=i<bs.an;cx.strokeStyle=on?'#e6b830':'rgba(255,255,255,.3)';cx.fillStyle=on?'rgba(230,184,48,.8)':'rgba(255,255,255,.08)';cx.lineWidth=3;cx.beginPath();cx.arc(x,148,18,0,7);cx.fill();cx.stroke();cx.beginPath();cx.moveTo(x,136);cx.lineTo(x,160);cx.stroke()}}
   else{text('Galons du Capitaine',W2,100,`500 11px ${FONT}`,'#ffe9a0');for(let i=0;i<3;i++){const x=W2-36+i*36,on=i<bs.hp;cx.fillStyle=on?'#e6b830':'rgba(255,255,255,.18)';cx.beginPath();cx.moveTo(x-12,108);cx.lineTo(x+12,108);cx.lineTo(x+8,122);cx.lineTo(x-8,122);cx.closePath();cx.fill();cx.strokeStyle='rgba(0,0,0,.5)';cx.lineWidth=1.2;cx.stroke()}}
   cx.restore()}
