@@ -153,7 +153,7 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
   {const p=await page();const r=await p.evaluate(()=>{const G=__G,res={};let sd=12345;Math.random=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296};
    for(let n=52;n<=61;n++){G.start(n);G.skip();for(let i=0;i<150;i++)G.step(1/120);
     let won=false,edge=10,hold=.25,jt=0,wasG=false;
-    for(let i=0;i<120*420&&!won;i++){const P=G.P,L=G.L;if(L.enter){won=true;break}
+    for(let i=0;i<120*420&&!won;i++){const P=G.P,L=G.L;if(L.enter||(L.bsb&&L.bsb.st!='wait')){won=true;break}
      const sol=L.solids.filter(s=>s.on&&!s.fall),fx=P.x+P.w/2,fy=P.y+P.h,under=x=>sol.some(s=>x>=s.x&&x<=s.x+s.w&&s.y>=fy-6&&s.y<=fy+10);
      let dist=999;for(let d=0;d<120;d+=4)if(!under(fx+d)){dist=d;break}
      const wall=sol.some(s=>s.kind!='plat'&&s.h>20&&fx+22>s.x&&fx<s.x&&s.y<fy-8&&s.y+s.h>fy-30);
@@ -188,6 +188,24 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
   /* 8d. fin de la station : la scène de la lanterne se déclenche à la sortie du niveau 56 */
   {const p=await page();const r=await p.evaluate(()=>{const G=__G;G.start(56);G.skip();G.god=true;for(let i=0;i<60;i++)G.step(1/120);G.finish();const o={mode:G.mode,v:G.ST&&G.ST.v};G.stSeek(5);for(let i=0;i<5;i++)G.step(1/60);return o});
    ok('Fin de la station : scène de la lanterne',r.mode=='story'&&r.v==19&&p.__e.length==0,JSON.stringify(r))}
+  /* 10. mini-boss (locomotive 3-10, tyrannosaure 3-15) : un robot précis les bat ; portails cachés */
+  for(const [n,x0] of [[56,115],[61,164]]){const p=await page();const r=await p.evaluate(([n,x0])=>{const G=__G;G.start(n);G.skip();for(let i=0;i<200;i++)G.step(1/120);G.P.x=(x0-1)*32;G.P.y=12*32;G.P.vx=0;G.P.vy=0;for(let i=0;i<30;i++)G.step(1/120);G.P.x=(x0+1)*32;G.P.y=12*32;G.P.vx=0;G.P.vy=0;
+ let deaths=0,wasA=true,jt=0,log=[];
+ for(let i=0;i<120*150;i++){const L=G.L,P=G.P,c=L.bsb;if(!P.alive){if(wasA){deaths++;if(deaths<6)log.push('D@'+Math.round(P.x)+' '+(c?c.st:'-')+' v'+JSON.stringify((c.vent||[]).map(v=>[Math.round(v.x),+v.t.toFixed(2)])))}wasA=false;G.keys.right=G.keys.left=G.keys.jump=false;G.step(1/120);continue}if(!wasA){wasA=true}
+  if(!L.door.closed){log.push('OPEN t='+(i/120).toFixed(1)+' deaths='+deaths);break}
+  const px=P.x+P.w/2,fy=P.y+P.h;let want=px;const st=c.st;
+  if(st=='wait'||st=='intro'||st=='idle'||st=='tele'){want=(c.x>(c.dir<0?c.x:0)?px:px);want=px<(c.dir<0?c.x-260:c.x+260)?px+1:px;want=px;if(st!='wait'&&st!='intro'){const L0=(L.def.d=='vallee'?167:118)*32,R0=(L.def.d=='vallee'?181:132)*32;want=c.dir<0?L0+170:R0-170}}
+  let jump=false;
+  if(st=='charge'){if(Math.abs(px-c.x)<175&&P.ground)jump=true}
+  if(st=='stun'||st=='hurt'){const hx=(L.def.d=='vallee')?c.x+c.dir*70:c.x;want=hx;if(Math.abs(px-hx)<90&&P.ground&&st=='stun')jump=true}
+  if(st=='vent'){const xs=c.vent.map(v=>v.x).sort((a,b)=>a-b);let best=px,bw=0;for(let k=0;k<xs.length-1;k++){const w=xs[k+1]-xs[k];if(w>bw){bw=w;best=(xs[k]+xs[k+1])/2}}want=bw>90?best:px}
+  if(st=='shock'){for(const w of c.waves)if(Math.abs(px-w.x)<110&&P.ground)jump=true}
+  if(st=='wait')want=(x0+3)*32;
+  G.keys.right=want>px+6;G.keys.left=want<px-6;
+  if(jump&&jt<=0){G.keys.jump=true;G.jump();jt=.5}if(jt>0){jt-=1/120;if(jt<=0)G.keys.jump=false}
+  G.step(1/120);if(i%1200==0)log.push(st+' hp'+c.hp+' x'+Math.round(c.x/32))}
+ return log.join(' | ')+' deaths='+deaths+' hp='+G.L.bsb.hp},[n,x0]);ok('Mini-boss du niveau '+(n+1)+' : vaincu, porte ouverte (robot)',/OPEN/.test(r)&&p.__e.length==0,r.slice(0,120))}
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G,res=[];for(const [n,x,gy,tx] of [[58,27.5,8.4,55],[60,98.7,7.6,121.5],[56,55.7,4.9,104]]){G.start(n);G.skip();for(let i=0;i<150;i++)G.step(1/120);const P=G.P;P.x=x*32-9;P.y=gy*32-45;P.vx=0;P.vy=0;for(let i=0;i<20;i++)G.step(1/120);res.push(Math.abs(G.P.x/32-tx)<2)}return res});ok('Portails cachés : trois raccourcis du volume 2 téléportent',r.every(Boolean)&&p.__e.length==0,JSON.stringify(r))}
   /* 9. lianes du marais : portée de lancer limitée (vitesse 450), mais chaque traversée reste possible (rejeu de trajets trouvés par un robot) */
   {const p=await page();const r=await p.evaluate((HOPS)=>{const G=__G,res={};for(const h of HOPS){G.start(h.lvl);G.skip();G.god=false;for(let q=0;q<150;q++)G.step(1/120);const L=G.L,P=G.P;L.mx.sp.length=0;L.mx.td.length=0;L.mx.ml.length=0;
       const q=h.q;P.x=q.jx*32;P.y=14*32-P.h;P.vx=0;P.vy=0;P.ground=true;G.keys.right=true;let stage=0,tA=0,jumped=false,ok=false;
