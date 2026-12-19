@@ -5417,7 +5417,7 @@ function bsRelay(o){const L0=o.xl*T,R0=o.xr*T,gy=o.gy*T,N=o.n||10,mid=(L0+R0)/2;
   const adv=(n,rem)=>{c.n=n;flags.relayN=n;mdone=false;apply();if(rem&&c.st=='wait'&&c.n<N)return;
     if(c.n>=N){c.st='done';for(const q of c.sl){q.wt=0;q.on=false;tw(q.s,'out',0,.2,'out')}L.spinK=null;const d=L.door;if(d){d.closed=false;sfx('door')}say('Dix départs validés. Le tableau affiche « ARRIVÉE ». La porte est ouverte.',3.4);return}
     sfx('boom');shake(rem?3:6);L.flash=.2;setPat(1,0);say('Départ '+c.n+'/'+N+' : '+c.mode[2],2.6)};
-  L.duoEv=e=>{if(c.st=='done')return;if(e[1]=='dRL'&&e[2]>c.n)adv(e[2]|0,true);else if(e[1]=='dRH'&&e[2]<c.n){c.n=e[2]|0;flags.relayN=c.n;mdone=false;if(c.n>0)apply();if(c.st=='run'){if(c.n>0)setPat(1,0);else for(const q of c.sl){q.wt=0;q.on=false;tw(q.s,'out',0,.15,'out')}say('Un équipier est mort : la moitié des départs est annulée. Retour à '+c.n+'/'+N+'.',3.2)}}
+  L.duoEv=e=>{if(c.st=='done')return;if(e[1]=='dRL'&&e[2]>c.n)adv(e[2]|0,true);else if(e[1]=='dRH'&&e[2]<c.n){c.n=e[2]|0;mdone=false;if(c.n>0)apply();if(c.st=='run'){if(c.n>0)setPat(1,0);else for(const q of c.sl){q.wt=0;q.on=false;tw(q.s,'out',0,.15,'out')}say('Un équipier est mort : la moitié des départs est annulée. Retour à '+c.n+'/'+N+'.',3.2)}}
     else if(e[1]=='dRM'&&e[2]==c.n&&!mdone&&c.st=='run'){mdone=true;setPat(.8,1)}};
   if(duo()&&prev>0&&n0<prev)coEv('dRH',n0);
   addTick(dt=>{if(!P.alive)return;c.t+=dt;const px=P.x+P.w/2,fy=P.y+P.h;

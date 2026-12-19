@@ -238,7 +238,8 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
   {const [r,e]=await duo(56,async({A,B,tp,run})=>{const inf=p=>p.evaluate(()=>{const c=__G.L.bsb;return{n:c.n,pat:c.sl.map(q=>q.on?1:0).join(''),k:__G.L.spinK}});
     await tp(A,115,12);await tp(B,116.5,12);await run(40);let same=true,n5=0;
     for(let i=0;i<5;i++){await tp(i%2?B:A,i%2==0?119.2:129.8,12);await run(8);const a=await inf(A),b=await inf(B);if(a.n!=b.n||a.pat!=b.pat||a.k!=b.k)same=false;n5=a.n;await tp(i%2?B:A,124,12);await run(30)}
-    return{same,n5}});ok('Duo station : compteur, motifs et mode identiques chez les deux joueurs',r.same&&r.n5>=5&&e==0,JSON.stringify(r)+' erreurs='+e)}
+    await B.evaluate(()=>__G.rb());await run(10);await A.evaluate(()=>__G.rb());await run(20);const ha=await inf(A),hb=await inf(B);const half=ha.n==2&&hb.n==2;
+    return{same,n5,half,ha:ha.n,hb:hb.n}});ok('Duo station : compteur, motifs et mode identiques chez les deux joueurs',r.same&&r.n5>=5&&r.half&&e==0,JSON.stringify(r)+' erreurs='+e)}
   {const [r,e]=await duo(61,async({A,B,tp,run})=>{const inf=p=>p.evaluate(()=>{const c=__G.L.bsb;return{st:c.st,hp:c.hp,eg:__G.flags.eggN||0,cl:__G.L.door&&__G.L.door.closed}});
     await tp(A,160,12);await tp(B,160,12);await run(20);await tp(B,166,12);await run(120);const a0=await inf(A),b0=await inf(B);
     await tp(B,182.5,12);await run(20);await tp(B,167.5,12);await run(30);const a1=await inf(A),b1=await inf(B);
