@@ -151,6 +151,9 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
   /* 8. univers 3-6 à 3-10 : on arrive, on marche vers la porte, le niveau se termine */
   {const p=await page();const r=await p.evaluate(()=>{const G=__G,res={};for(let n=52;n<=56;n++){G.start(n);G.skip();G.god=true;G.keys.right=true;let t=0;while(G.mode=='play'&&t<120*25){G.keys.jump=(t%140)<20;G.step(1/120);t++}G.keys.right=false;G.keys.jump=false;res[n]=G.mode!='play'}return res});
    for(const n in r)ok('Univers : la porte du niveau '+n+' se franchit',r[n]===true&&p.__e.length==0)}
+  /* 8b. fin du monde aquatique : la scène de la boussole se déclenche à la sortie du niveau 51 */
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G;G.start(51);G.skip();G.god=true;for(let i=0;i<60;i++)G.step(1/120);G.finish();const o={mode:G.mode,v:G.ST&&G.ST.v};G.stSeek(5);for(let i=0;i<5;i++)G.step(1/60);return o});
+   ok('Fin du monde aquatique : scène de la boussole',r.mode=='story'&&r.v==18&&p.__e.length==0,JSON.stringify(r))}
   /* 9. lianes du marais : portée de lancer limitée (vitesse 450), mais chaque traversée reste possible (rejeu de trajets trouvés par un robot) */
   {const p=await page();const r=await p.evaluate((HOPS)=>{const G=__G,res={};for(const h of HOPS){G.start(h.lvl);G.skip();G.god=false;for(let q=0;q<150;q++)G.step(1/120);const L=G.L,P=G.P;L.mx.sp.length=0;L.mx.td.length=0;L.mx.ml.length=0;
       const q=h.q;P.x=q.jx*32;P.y=14*32-P.h;P.vx=0;P.vy=0;P.ground=true;G.keys.right=true;let stage=0,tA=0,jumped=false,ok=false;

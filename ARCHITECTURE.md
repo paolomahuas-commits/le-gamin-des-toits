@@ -51,4 +51,4 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 
 ## À rappeler à Paolo (demandes différées)
 - Volume 2 : prévoir une animation spéciale à l'arrivée dans le volume 2 (vidéo d'environ 10 secondes montrant les niveaux à venir, ou explication de l'absence de l'ancien boss). À discuter plus tard.
-- Fin du monde aquatique : scène vidéo « objet de la famille retrouvé » (modèle : objets 15 et 16 du sifflet et de la boîte à musique ; l'objet reste à choisir).
+- Fait : fin du monde aquatique, scène vidéo 18 « boussole de marin » (objet de la famille n°3, objBegin(18) à la sortie du niveau 51, solo seulement comme les objets 15 et 16).
