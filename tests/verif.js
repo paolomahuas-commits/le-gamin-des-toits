@@ -5,10 +5,10 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
 (async()=>{
   const b=await pw.chromium.launch();const fails=[];const ok=(n,c,d)=>{console.log((c?'OK     ':'ECHEC  ')+n+(d?' : '+d:''));if(!c)fails.push(n)};
   const page=async()=>{const p=await (await b.newContext({viewport:{width:960,height:544}})).newPage();p.__e=[];p.on('pageerror',e=>p.__e.push(e.message));await p.goto(URL);await p.waitForTimeout(300);return p};
-  /* 1. les 62 niveaux démarrent sans erreur */
-  {const p=await page();await p.evaluate(()=>{for(let n=0;n<62;n++){const G=__G;G.start(n);G.skip();G.god=true;for(let i=0;i<150;i++)G.step(1/120)}});ok('Démarrage des 62 niveaux',p.__e.length==0,p.__e.slice(0,2).join(' | '))}
+  /* 1. les 66 niveaux démarrent sans erreur */
+  {const p=await page();await p.evaluate(()=>{for(let n=0;n<66;n++){const G=__G;G.start(n);G.skip();G.god=true;for(let i=0;i<150;i++)G.step(1/120)}});ok('Démarrage des 66 niveaux',p.__e.length==0,p.__e.slice(0,2).join(' | '))}
   /* 2. duo : mort puis réapparition sur tous les niveaux (sauf 36, bonus solo) */
-  {const p=await page();const r=await p.evaluate(()=>{const G=__G,bad=[];G.CO.code='TEST';for(let n=0;n<=61;n++){if(n==36)continue;G.coBegin(n);G.CO.hold=false;for(let i=0;i<500;i++)G.step(1/120);G.die({t:'fall'});for(let i=0;i<240;i++)G.step(1/120);if(!(G.mode=='play'&&G.P.alive))bad.push(n)}return bad});ok('Duo : mort et réapparition (46 niveaux)',r.length==0&&p.__e.length==0,r.join(',')||p.__e[0])}
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G,bad=[];G.CO.code='TEST';for(let n=0;n<=65;n++){if(n==36)continue;G.coBegin(n);G.CO.hold=false;for(let i=0;i<500;i++)G.step(1/120);G.die({t:'fall'});for(let i=0;i<240;i++)G.step(1/120);if(!(G.mode=='play'&&G.P.alive))bad.push(n)}return bad});ok('Duo : mort et réapparition (46 niveaux)',r.length==0&&p.__e.length==0,r.join(',')||p.__e[0])}
   /* 3. duo : manette simulée, souris, clavier font avancer le joueur (L'écho, Le jumeau) */
   for(const n of [12,19])for(const mode of ['manette','souris','clavier']){
     const p=await (await b.newContext({viewport:{width:960,height:544}})).newPage();p.__e=[];p.on('pageerror',e=>p.__e.push(e.message));
@@ -246,4 +246,20 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
     await tp(A,182.5,12);await run(20);await tp(A,167.5,12);await run(30);await tp(B,182.5,12);await run(20);await tp(B,167.5,12);await run(60);const a2=await inf(A),b2=await inf(B);
     return{a0,b0,a1,b1,a2,b2}});
     ok('Duo 3-15 : le boss démarre pour les deux, les œufs sont comptés en commun, la porte s’ouvre pour les deux',r.a0.st!='wait'&&r.b0.st!='wait'&&r.a1.eg==1&&r.b1.eg==1&&r.a1.hp==2&&r.b1.hp==2&&r.a2.st=='dead'&&r.b2.st=='dead'&&r.a2.cl===false&&r.b2.cl===false&&e==0,JSON.stringify(r).slice(0,200)+' erreurs='+e)}}
+  /* 12. niveaux à copies (3-16 à 3-19) : le robot (un seul jeu de touches pour toutes les copies) termine chaque niveau ; un piège de n'importe quel écran tue */
+  for(const n of [62,63,64,65]){const p=await page();const r=await p.evaluate(n=>{const G=__G,T=32;G.start(n);G.skip();G.god=false;for(let i=0;i<200;i++)G.step(1/120);
+    const res={won:false,died:false,t:0,lanes:G.L.lanes};let jh=0;
+    const zones=()=>{const z=[];for(const s of G.L.spikes){if(s.dir!=='up')continue;z.push([s.x,s.x+s.n*T])}z.sort((a,b)=>a[0]-b[0]);const m=[];for(const q of z){const l=m[m.length-1];if(l&&q[0]<=l[1]+10)l[1]=Math.max(l[1],q[1]);else m.push([...q])}
+      const gr=G.L.solids.filter(s=>s.kind=='ground').map(s=>[s.x,s.x+s.w]).sort((a,b)=>a[0]-b[0]);for(let i=0;i<gr.length-1;i++)if(gr[i+1][0]-gr[i][1]>20)m.push([gr[i][1]-6,gr[i+1][0]]);m.sort((a,b)=>a[0]-b[0]);return m};
+    const Z=zones();
+    for(let i=0;i<120*80;i++){const P=G.P;if(!P.alive){res.died=true;break}if(G.mode!='play'||G.L.enter){res.won=true;break}
+      G.keys.right=true;const fx=P.x+P.w;let want=false;
+      for(const [a,b] of Z){if(P.x<b&&fx<b+2*T&&a-fx<.7*T&&fx>a-4.4*T)want=true}
+      for(const r of G.L.rollers){if(r.on&&Math.abs(r.x-(P.x+P.w/2))<3.6*T&&r.x>P.x-T)want=true}
+      if(jh>0){jh--;G.keys.jump=true}else{G.keys.jump=false;if(want&&P.ground){G.jump();G.keys.jump=true;jh=95}}
+      G.step(1/120);res.t=Math.round(i/12)/10}
+    /* un piège d'un seul écran tue aussi : joueur placé sur un pic, sans mode dieu */
+    G.start(n);G.skip();G.god=false;for(let i=0;i<200;i++)G.step(1/120);const sp=G.L.spikes.find(s=>s.dir=='up'&&!s.hidden);G.P.x=sp.x+6;G.P.y=13*T-G.P.h-.5;G.P.vx=0;G.P.vy=0;for(let i=0;i<30;i++)G.step(1/120);res.spikeKills=!G.P.alive;
+    return res},n);
+    ok(`Niveau à copies 3-${n-46} : ${r.lanes} écrans, terminé par le robot, un pic tue`,r.won&&!r.died&&r.spikeKills&&p.__e.length==0,JSON.stringify(r)+' '+p.__e.slice(0,2).join('|'))}
   await b.close();console.log(fails.length?'\n'+fails.length+' échec(s)':'\nTout est bon');process.exit(fails.length?1:0)})();
