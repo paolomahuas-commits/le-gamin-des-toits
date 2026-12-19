@@ -132,3 +132,7 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - Tyrannosaure aux œufs (bsBoss eggs) : l'hôte simule le boss (cible = joueur vivant le plus proche, fonction ax) et publie un instantané JSON compact (champ bb, méthode c.snap) ; l'invité le rejoue (slaveTick) et teste les morts localement. Œufs rendus : événement dbE (n absolu). Le boss démarre dès que l'un des deux franchit tx. Si l'hôte meurt, le boss repart de zéro (nouvelle construction).
 - Tests : bloc 11 de tests/verif.js (deux pages qui échangent coState et événements).
 - Perte à la mort dans le relais : moitié arrondie au supérieur (5 devient 3, 6 devient 3, 1 reste 1).
+
+## Faux pièges et poursuivants du volume 2 (aqua3/wtraps.js)
+- wt({k,...}) : fonction générique, branchée par WTADD[niveau] (appelée après DG[n] dans build). Niveaux : 47 (3-1) poisson-lanterne faux, raie poursuivante, oursins faux ; 49 (3-3) méduse fausse, murène poursuivante, fausse bulle ; 52 (3-6) aiguille poursuivante, balancier faux, cloche fausse ; 54 (3-8) boule de neige poursuivante, bonhomme faux, pic de glace faux ; 55 (3-9) mousse poursuivante, hublot faux ; 58 (3-12) chat noir poursuivant, aspirateur faux ; 59 (3-13) singe poursuivant, cage fausse, lion derrière une vitre.
+- Chaque joueur simule ses pièges (mort partagée par la corde). Les poursuivants se déclenchent quand px dépasse tx : ne pas les mettre au départ (le robot immobile des tests serait tué).
