@@ -1946,11 +1946,12 @@ const trD={
 };
 const trHit=(x,y,r)=>P.alive&&Math.hypot(P.x+P.w/2-x,P.y+P.h/2-y)<r+9;
 const trKill=(x,y)=>{die(false,{t:'spike',s:{x,y,n:1,dir:'down',out:1}})};
-function fakeTrap(o){const f={st:0,t:0,x:o.x*T,y:o.gy*T,ox:o.x*T,n:0,said:0,...o},T0=T;
+function fakeTrap(o){const f={...o,st:0,t:0,x:o.x*T,y:o.gy*T,ox:o.x*T,n:0,said:0},T0=T;
+  (window.__FT=window.__FT||[]).push(f);
   const near=r=>P.alive&&Math.abs(P.x+P.w/2-f.x)<r*T0&&Math.abs(P.y+P.h-f.y)<5*T0;
   const note=m=>{if(!f.said){f.said=1;say(m,2)}};
   addTick(dt=>{f.t+=dt;if(!P.alive)return;const px=P.x+P.w/2;
-    if(o.type=='shy'){if(f.st==0&&near(3.4)){f.st=1;sfx('boing')}if(f.st==1){const d=Math.sign(f.x-px)||1;if(Math.abs(px-f.x)<3.6*T0){f.x+=d*190*dt;f.n+=190*dt}if(f.n>10*T0){f.st=2;f.t=0;trD.puff(f.x,f.y-10,12);sfx('pop');note('Il avait juste peur de vous.')}}}
+    if(o.type=='shy'){if(f.st==0&&near(3.4)){f.st=1;sfx('boing')}if(f.st==1){const d=Math.sign(f.x-px)||1;if(Math.abs(px-f.x)<3.6*T0){f.x+=d*190*dt;f.n+=190*dt}if(f.n>(o.flee||10)*T0){f.st=2;f.t=0;trD.puff(f.x,f.y-10,12);sfx('pop');note('Il avait juste peur de vous.')}}}
     else if(o.type=='roll'){if(f.st==0&&near(o.r||8)){f.st=1;f.dir=o.from||-1;f.x=px+(-f.dir)*9*T0;f.rot=0;f.hit=0;sfx(o.snd||'whoosh');if(o.snd=='honk')after(.15,()=>sfx('honk'))}
       if(f.st==1){f.x+=f.dir*(o.sp||210)*dt;f.rot+=dt*f.dir*9;if(!f.hit&&Math.abs(f.x-px)<(o.rad||18)){f.hit=1;f.fake=1;sfx('boing');note(o.msg)}if(f.hit&&Math.abs(f.x-px)>2.5*T0){f.st=2;f.t=0;trD.puff(f.x,f.y-14,14);sfx('pop')}}}
     else if(o.type=='crab'){if(f.st==0){f.x=f.ox+Math.sin(f.t*.9)*3*T0;f.dirv=Math.cos(f.t*.9)>0?1:-1;if(Math.abs(px-f.x)<1.1*T0&&Math.abs(P.y+P.h-f.y)<T0){f.st=1;f.t=0;sfx('boing');note('Un crabe. Pas un piège.')}}else if(f.st==1&&f.t>1.6){f.st=0;f.t=0}}
@@ -1984,10 +1985,10 @@ function chaseTrap(o){const c={st:0,t:0,x:0,y:0,n:0,...o},gyp=o.gy*T,tx0=o.tx*T;
     if(o.type=='orb'){cx.save();cx.translate(c.x,c.y);cx.rotate(time*3);cx.fillStyle=K;cx.strokeStyle=RIM;cx.lineWidth=1.2;for(let i=0;i<8;i++){const a=i/8*Math.PI*2;cx.beginPath();cx.moveTo(Math.cos(a-.22)*10,Math.sin(a-.22)*10);cx.lineTo(Math.cos(a)*19,Math.sin(a)*19);cx.lineTo(Math.cos(a+.22)*10,Math.sin(a+.22)*10);cx.closePath();cx.fill();cx.stroke()}cx.beginPath();cx.arc(0,0,11,0,7);cx.fill();cx.stroke();cx.fillStyle='#ff4a4a';cx.beginPath();cx.arc(-3,-2,2,0,7);cx.arc(3,-2,2,0,7);cx.fill();cx.restore()}
     if(o.type=='cloud'){cx.save();for(let i=0;i<7;i++){const a=i*1.1+time*.9,r=8+(i%3)*5,x=c.x+Math.cos(a)*(10+i*2),y=c.y+Math.sin(a*1.3)*8;cx.fillStyle=['rgba(150,230,120,.4)','rgba(190,120,230,.35)','rgba(230,230,120,.35)'][i%3];cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()}cx.fillStyle='rgba(30,40,30,.55)';cx.beginPath();cx.arc(c.x-5,c.y-3,2,0,7);cx.arc(c.x+5,c.y-3,2,0,7);cx.fill();cx.restore()}})}
 const TRAPADD={
- 0:()=>fakeTrap({type:'shy',x:26,gy:14}),
+ 0:()=>fakeTrap({type:'shy',x:20,gy:14,flee:3.4}),
  1:()=>fakeTrap({type:'roll',kind:'saw',x:46,gy:14,r:7,from:-1,R:20,sp:200,msg:'Une scie en carton.'}),
  4:()=>{fakeTrap({type:'crab',x:28,gy:14});chaseTrap({type:'hook',tx:54,gy:14,row:6})},
- 6:()=>fakeTrap({type:'roll',kind:'rock',x:70,gy:23,r:8,from:1,R:26,sp:230,msg:'Un rocher en papier mâché.'}),
+ 6:()=>fakeTrap({type:'roll',kind:'rock',x:90,gy:23,r:8,from:1,R:26,sp:230,msg:'Un rocher en papier mâché.'}),
  8:()=>fakeTrap({type:'lance',x:10,gy:14}),
  14:()=>fakeTrap({type:'mirror',x:26,gy:14}),
  20:()=>fakeTrap({type:'rat',x:58,gy:14}),
