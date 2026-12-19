@@ -93,6 +93,15 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
    ok('Nage : noyade au fond après environ 24 s',r.noye>21&&r.noye<28,r.noye.toFixed(1)+' s')}
   {const p=await page();const r=await p.evaluate(()=>{const G=__G;G.start(47);G.skip();G.god=false;for(let i=0;i<60;i++)G.step(1/120);let t=0;const s=G.L.aq.sy;while(G.P.alive&&t<10*120){G.P.y=s-80;G.P.vy=0;G.step(1/120);t++}return {t:t/120,alive:G.P.alive}});
    ok('Surface : la mouette empêche de rester hors de l’eau',!r.alive&&r.t>1.8&&r.t<3,r.t.toFixed(1)+' s')}
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G,o=[];const it={47:[36,16],48:[80,18],49:[87,21],50:[75,24]};
+    for(const n of [47,48,49,50]){G.start(n);G.skip();G.god=true;for(let i=0;i<30;i++)G.step(1/120);const [x,gy]=it[n];let m=null;
+      for(let k=0;k<400&&!m;k++){G.P.x=x*32-9;G.P.y=gy*32-G.P.h-2;G.P.vx=0;G.P.vy=0;G.step(1/120);if(G.mode=='choose')m=1}
+      o.push(!!m)}
+    const sil=[];for(const n of [47,48,49,50]){G.start(n);G.skip();G.god=true;for(let i=0;i<30;i++)G.step(1/120);const S=G.L.aq.sil;let k=0;for(const s of S){G.P.x=s.tx+40;G.P.y=6*32;G.P.vx=0;G.P.vy=0;for(let i=0;i<120*(s.dl+2);i++){G.P.x=s.tx+40;G.P.y=6*32;G.P.vy=0;G.step(1/120)}if(s.st&&s.t>0)k++}sil.push(k+'/'+S.length)}
+    return {o,sil}});
+   ok('Bonus et malus aquatiques : objets cachés trouvables (4 niveaux)',r.o.every(x=>x)&&p.__e.length==0,JSON.stringify(r.o));
+   ok('Silhouettes : 2 par niveau, déclenchées',r.sil.every(x=>x=='2/2'),r.sil.join(' '))}
+
   {const p=await page();const r=await p.evaluate(()=>{const G=__G,out={};let HY=384;
     const fresh=()=>{G.start(47);G.skip();G.god=false;const a=G.L.aq;a.cr.length=0;a.bu.length=0;G.L.solids.length=0;const P=G.P;P.x=20*32;P.y=384;P.vx=0;P.vy=0;G.keys.jump=G.keys.left=G.keys.right=G.keys.down=false;G.cam.x=Math.max(0,P.x-340);G.cam.y=0;HY=384;return P};
     const run=(sec,f)=>{for(let i=0;i<sec*120;i++){if(G.P.alive){G.P.y=HY;G.P.vy=0}if(f)f(i);G.step(1/120);if(!G.P.alive)return true}return false};
