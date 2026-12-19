@@ -5,10 +5,10 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
 (async()=>{
   const b=await pw.chromium.launch();const fails=[];const ok=(n,c,d)=>{console.log((c?'OK     ':'ECHEC  ')+n+(d?' : '+d:''));if(!c)fails.push(n)};
   const page=async()=>{const p=await (await b.newContext({viewport:{width:960,height:544}})).newPage();p.__e=[];p.on('pageerror',e=>p.__e.push(e.message));await p.goto(URL);await p.waitForTimeout(300);return p};
-  /* 1. les 52 niveaux démarrent sans erreur */
-  {const p=await page();await p.evaluate(()=>{for(let n=0;n<52;n++){const G=__G;G.start(n);G.skip();G.god=true;for(let i=0;i<150;i++)G.step(1/120)}});ok('Démarrage des 52 niveaux',p.__e.length==0,p.__e.slice(0,2).join(' | '))}
+  /* 1. les 57 niveaux démarrent sans erreur */
+  {const p=await page();await p.evaluate(()=>{for(let n=0;n<57;n++){const G=__G;G.start(n);G.skip();G.god=true;for(let i=0;i<150;i++)G.step(1/120)}});ok('Démarrage des 57 niveaux',p.__e.length==0,p.__e.slice(0,2).join(' | '))}
   /* 2. duo : mort puis réapparition sur tous les niveaux (sauf 36, bonus solo) */
-  {const p=await page();const r=await p.evaluate(()=>{const G=__G,bad=[];G.CO.code='TEST';for(let n=0;n<=51;n++){if(n==36)continue;G.coBegin(n);G.CO.hold=false;for(let i=0;i<500;i++)G.step(1/120);G.die({t:'fall'});for(let i=0;i<120;i++)G.step(1/120);if(!(G.mode=='play'&&G.P.alive))bad.push(n)}return bad});ok('Duo : mort et réapparition (46 niveaux)',r.length==0&&p.__e.length==0,r.join(',')||p.__e[0])}
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G,bad=[];G.CO.code='TEST';for(let n=0;n<=56;n++){if(n==36)continue;G.coBegin(n);G.CO.hold=false;for(let i=0;i<500;i++)G.step(1/120);G.die({t:'fall'});for(let i=0;i<120;i++)G.step(1/120);if(!(G.mode=='play'&&G.P.alive))bad.push(n)}return bad});ok('Duo : mort et réapparition (46 niveaux)',r.length==0&&p.__e.length==0,r.join(',')||p.__e[0])}
   /* 3. duo : manette simulée, souris, clavier font avancer le joueur (L'écho, Le jumeau) */
   for(const n of [12,19])for(const mode of ['manette','souris','clavier']){
     const p=await (await b.newContext({viewport:{width:960,height:544}})).newPage();p.__e=[];p.on('pageerror',e=>p.__e.push(e.message));
@@ -94,13 +94,16 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
   {const p=await page();const r=await p.evaluate(()=>{const G=__G;G.start(47);G.skip();G.god=false;for(let i=0;i<60;i++)G.step(1/120);let t=0;const s=G.L.aq.sy;while(G.P.alive&&t<10*120){G.P.y=s-80;G.P.vy=0;G.step(1/120);t++}return {t:t/120,alive:G.P.alive}});
    ok('Surface : la mouette empêche de rester hors de l’eau',!r.alive&&r.t>1.8&&r.t<3,r.t.toFixed(1)+' s')}
   {const p=await page();const r=await p.evaluate(()=>{const G=__G,o={};G.start(51);G.skip();G.god=true;for(let i=0;i<60;i++)G.step(1/120);const bs=()=>G.L.aq.bs;
-    for(let k=0;k<3;k++){const ax=[22,32,42][k];for(let i=0;i<60;i++){G.P.x=ax*32-9;G.P.y=11.5*32-G.P.h/2;G.P.vx=0;G.P.vy=0;G.step(1/120)}o['ancre'+(k+1)]=bs().an==k+1}
+    for(let k=0;k<3;k++){const ax=[22,44,56][k];
+      for(let i=0;i<60;i++){G.P.x=ax*32-9;G.P.y=11.5*32-G.P.h/2;G.P.vx=0;G.P.vy=0;G.step(1/120)}if(k==0)o.verrou=bs().an==0;
+      for(let i=0;i<120*6;i++){G.P.x=ax*32-6*32;G.P.y=8*32;G.P.vx=0;G.P.vy=0;G.step(1/120)}
+      for(let i=0;i<60;i++){G.P.x=ax*32-9;G.P.y=11.5*32-G.P.h/2;G.P.vx=0;G.P.vy=0;G.step(1/120)}o['ancre'+(k+1)]=bs().an==k+1;if(k<2&&bs().an==k+1)o['sansCp'+k]=G.cpSave===null||G.cpSave===undefined}
     for(let i=0;i<120*6;i++){G.P.x=6*32;G.P.y=9*32;G.P.vx=0;G.P.vy=0;G.step(1/120)}o.duel=bs().ph==2&&bs().hp==3;
     let t=0,hpMin=3;while(!bs().win&&t<120*150){G.P.x=5*32;G.P.y=9*32;G.P.vx=0;G.P.vy=0;G.step(1/120);t++;hpMin=Math.min(hpMin,bs().hp)}
     o.degats=hpMin<3;o.victoire=!!bs().win;o.porte=G.L.door&&!G.L.door.closed;o.duree=Math.round(t/120);
-    G.start(51);G.skip();G.L.aq.onCp({an:2});o.reprise=G.L.aq.bs.an==2&&!!G.L.aq.bs.cap;
+    G.start(51);G.skip();G.L.aq.onCp({duel:1,hp:3,an:3});o.reprise=G.L.aq.bs.ph==2&&!!G.L.aq.bs.cap&&Math.abs(G.L.aq.bs.cap.x-G.P.x)<20*32;
     return o});
-   ok('Capitaine : ancres, duel, dégâts, victoire, porte, reprise',r.ancre1&&r.ancre2&&r.ancre3&&r.duel&&r.degats&&r.victoire&&r.porte&&r.reprise&&p.__e.length==0,JSON.stringify(r))}
+   ok('Capitaine : ancres, duel, dégâts, victoire, porte, reprise',r.verrou&&r.ancre1&&r.ancre2&&r.ancre3&&r.duel&&r.degats&&r.victoire&&r.porte&&r.reprise&&p.__e.length==0,JSON.stringify(r))}
   {const p=await page();const r=await p.evaluate(()=>{const G=__G,o={};
     const T=(nm,mk,secs,pinY)=>{G.start(47);G.skip();G.god=false;G.L.aq.lane=false;G.L.aq.sky=-99;for(let i=0;i<20;i++)G.step(1/120);G.P.x=20*32;G.P.y=pinY*32;for(const c of G.L.aq.cr)c.on=false;mk();let dead=false;for(let k=0;k<secs*120&&!dead;k++){G.P.x=20*32;G.P.vx=0;G.P.vy=0;G.P.y=pinY*32;G.step(1/120);if(!G.P.alive)dead=true}o[nm]=dead};
     T('perle-appât',()=>G.aqAdd('lure',21.5,10,{}),3,10);
@@ -145,6 +148,9 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
     {fresh();A('airb',20.6,12.5,{});G.L.aq.air=.2;run(.3);out['bulle d’air recharge']=G.L.aq.air>.5}
     return out});
    for(const k in r)ok('Créature : '+k,r[k]===true);ok('Créatures : aucune erreur',p.__e.length==0,p.__e.slice(0,2).join(' | '))}
+  /* 8. univers 3-6 à 3-10 : on arrive, on marche vers la porte, le niveau se termine */
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G,res={};for(let n=52;n<=56;n++){G.start(n);G.skip();G.god=true;G.keys.right=true;let t=0;while(G.mode=='play'&&t<120*25){G.keys.jump=(t%140)<20;G.step(1/120);t++}G.keys.right=false;G.keys.jump=false;res[n]=G.mode!='play'}return res});
+   for(const n in r)ok('Univers : la porte du niveau '+n+' se franchit',r[n]===true&&p.__e.length==0)}
   {const p=await page();const r=await p.evaluate(()=>{const G=__G,res={};const C=8,PW=18,PH=30;
     for(const n of [47,48,49,50,51]){G.start(n);G.skip();const L=G.L,P=G.P,sol=L.solids.filter(s=>s.on&&s.kind!='bones'),W=L.ww*32,H=L.wh*32,nx=Math.floor(W/C),ny=Math.floor(H/C);
       const free=(a,b)=>{const x=a*C,y=b*C;if(x<0||y<0||x+PW>W||y+PH>H)return false;for(const s of sol)if(x<s.x+s.w&&x+PW>s.x&&y<s.y+s.h&&y+PH>s.y)return false;return true};

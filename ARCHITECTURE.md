@@ -4,13 +4,13 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 
 ## Fichiers
 - /home/user/cube/index.html : le jeu (source de vérité). Copie publiée : /home/user/le-gamin-des-toits/index.html (dépôt GitHub paolomahuas-commits/le-gamin-des-toits, GitHub Pages).
-- tests/verif.js : vérifications automatiques (démarrage des 52 niveaux, duo, manette/souris/clavier, corde, Forain en duo). Lancer : node tests/verif.js (code 0 = tout va bien).
+- tests/verif.js : vérifications automatiques (démarrage des 57 niveaux, duo, manette/souris/clavier, corde, Forain en duo). Lancer : node tests/verif.js (code 0 = tout va bien).
 - .claude/settings.json : hook qui relance tests/verif.js après chaque modification de index.html.
 - manifest.webmanifest, sw.js, icon-*.png (dans le dépôt GitHub seulement) : installation sur téléphone et hors ligne, activés seulement sur github.io.
 
 ## Moteur
 - Pas fixe 1/120 s, écran 960x544, case T=32, zoom Z=1.4. LEVELS[] commence à 0 ; le numéro affiché est index+1 (ROM[] donne les libellés).
-- Mondes : 0-9 vieille ville, 10-19 la ville qui triche, 20-29 l'immeuble, 30-35 la foire (35 = Le Forain, boss), 36 le chantier (bonus solo, exclu du duo), 37-41 Toits-Rails, 42-46 le marais (volume 2), 47-50 le monde aquatique (3-1 à 3-4, nage avec jauge d'air), 51 = 3-5 « Le Capitaine » (boss : voilier à trois ancres puis duel).
+- Mondes : 0-9 vieille ville, 10-19 la ville qui triche, 20-29 l'immeuble, 30-35 la foire (35 = Le Forain, boss), 36 le chantier (bonus solo, exclu du duo), 37-41 Toits-Rails, 42-46 le marais (volume 2), 47-50 le monde aquatique (3-1 à 3-4, nage avec jauge d'air), 51 = 3-5 « Le Capitaine » (boss : voilier à trois ancres puis duel), 52-56 = 3-6 à 3-10, cinq univers de design court sans mécanique (horloge, boîte à musique, boule à neige, laverie, station).
 - Crochets de test : window.__G (start, skip, step, keys, L, P (getter : relire après start), mode, cam, god, stEnd, CO, coBegin...).
 - Entrées : clavier, souris et manette écrivent dans les mêmes touches (bloc vers la ligne 397).
 
@@ -32,12 +32,16 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 
 ## Monde aquatique (47-50)
 - Sources dans aqua3/ : part_a.js, part_b.js, part_c.js, ported.js, lambdas.json, levels.js ; `python3 aqua3/splice.py` réassemble index.html à partir de aqua3/index.pre_aqua.html (ne pas éditer index.html à la main pour ce monde).
-- Niveaux d:'aqua', swim:true ; nage dans aqSwim, créatures AQK, init aqInit, ajout de test __G.aqAdd, décor aqBack/aqWorldBack, HUD aqHud. CO_LAST=51.
+- Niveaux d:'aqua', swim:true ; nage dans aqSwim, créatures AQK, init aqInit, ajout de test __G.aqAdd, décor aqBack/aqWorldBack, HUD aqHud. CO_LAST=56.
 - Silhouettes : aqSil(type,x,opts) dans levels.js (2 par niveau, dessinées dans aqWorldBack). Bonus et malus : palmes, branchies, lest, trouble, courant (ajoutés à BONUSES par splice.py) ; secrets FIXED[47..50] : coquille, amphore, ancre, bouteille.
 - Poissons de couloir (aqStep, a.lane) : rester 3 s au fond ou en haut déclenche une alerte puis 2 piranhas noirs en travers. Désactivables dans un test par G.L.aq.lane=false.
 - Faux pièges et pièges mobiles (aqXStep/aqXDraw, dans part_b.js) : lure (perle-appât), decoy (faux banc), camo (rocher qui respire), fakesurf (fausse surface), net (filet), drift (mines dérivantes), eel (anguille). Jauge d'air : 5 bulles, 19,2 s.
 
 ## Niveau 51 : Le Capitaine (boss)
-- levels.js : aqInit({boss:1}) crée a.bs ; checkpoints virtuels (virt:true, non dessinés par aqCp) : après chaque ancre et chaque galon. Le hook a.onCp(c) est appelé par respawn() pour restaurer l'état du boss (respawn reconstruit le niveau).
+- levels.js : aqInit({boss:1}) crée a.bs ; un checkpoint virtuel (virt:true, non dessiné par aqCp), posé seulement à la chute du voilier. Le hook a.onCp(c) est appelé par respawn() pour restaurer l'état du boss (respawn reconstruit le niveau).
 - part_b.js : aqBossInit, aqBossGuards (ancre 1 : hameçons et piranha ; ancre 2 : requin-marteau et filets ; ancre 3 : garde du Capitaine et mines), aqCapStep (états : nage, télégraphie, charge, étourdi, récupération, mort), aqCapHit, aqBossMine, aqBossStep, aqBossBack/Front/Hud.
-- Déroulé : couper les 3 ancres dans l'ordre (contact), le voilier coule, duel : le Capitaine charge ; mur ou mine = un galon en moins (3 galons) ; à 0 la porte s'ouvre. Le boss n'est pas synchronisé en duo (chaque joueur simule le sien).
+- Déroulé : couper les 3 ancres dans l'ordre (contact, après 5 s passées dans la zone de l'ancre : bs.zt), le voilier coule, duel : le Capitaine (avec son cavalier, aqRider) charge ; mur ou mine = un galon en moins (3 galons) ; à 0 la porte s'ouvre. Une seule sauvegarde (checkpoint virtuel, cps[0]) à la chute du voilier ; avant, toute mort recommence le niveau. Le boss n'est pas synchronisé en duo (chaque joueur simule le sien).
+
+## Univers 3-6 à 3-10 (niveaux 52-56)
+- aqua3/univ.js (décors UVB[d], matières univSolid) et aqua3/univlevels.js, assemblés par splice.py. d = horloge, boite, boule, laverie, station (liste UVN). BGC[n].uv déclenche univBack() ; univSolid dessine sols et plateformes (kind 'plat' si h<T).
+- Pour l'instant : niveaux courts, arrivée et porte proche, aucune mécanique (rotation du plafond à venir : L.def.spin et L.spinF existent déjà, voir la salle des fêtes).
