@@ -71,7 +71,7 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - Duel : annonce de charge 1,2 / 1,05 / 0,9 s avec piste rouge visible, suivi vertical arrêté 0,62 s avant la charge, zone de contact du Capitaine hw=178 hh=40.
 
 ## Lot de réglages (drones, Jardinier, aquatique, Capitaine, silhouettes)
-- Niveau 40 : les drones démarrent seulement après la montée du mur (droneZone(...,manual) renvoie go). Hologrammes : porte acculée fermée 2,3 s. Lucioles : le troll « Retour au niveau 1-1 » joue 5 s réelles dans le niveau 1 puis restaure l'état (hors duo).
-- Le Jardinier : arène réduite de 25 % (x 97 à 155, porte en 156, ww 165). Escargot « drop » : reste en bas après sa chute.
+- Niveau 40 : les drones démarrent seulement après la montée du mur (droneZone(...,manual) renvoie go). Le portail (41) : porte fermée 4 s (compte à rebours 3, 2, 1). Lucioles : le troll « Retour au niveau 1-1 » joue 5 s réelles dans le niveau 1 puis restaure l'état (hors duo).
+- Le Jardinier : arène réduite de 25 % (x 97 à 155, porte en 156, ww 165). Escargot « drop » : disparaît en bas après sa chute (le sol manque).
 - Niveaux 47-48 : cinq poissons supplémentaires en haut. Requins (49-50) : vitesses +25 %, marteau amp 3,4 et hh 20. Capitaine : x borné pendant charge, recul et étourdissement.
 - Silhouettes : retirées en 53 et 55 ; conservées en 52, 54, 56 ; durée 1,9 s, son plus fort et plus long, flash rouge, tremblement.
