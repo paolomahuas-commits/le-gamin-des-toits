@@ -197,15 +197,15 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
    const c=G.L.bsb,v=c.lev[0];G.P.x=v.x-G.P.w/2;G.P.y=12*32;for(let i=0;i<30;i++)G.step(1/120);for(let i=0;i<150;i++)G.step(1/120);
    const q=c.sl.find(q=>q.on);G.P.x=q.x-G.P.w/2;G.P.y=12*32;G.P.vx=0;G.P.vy=0;let died=false;for(let i=0;i<240;i++){G.step(1/120);if(!G.P.alive){died=true;break}}
    return {opened,n,modes:modes.join(','),died}});ok('Station : dix départs, cinq rotations enchaînées, porte ouverte, pic mortel',r.opened&&r.n==10&&r.died&&p.__e.length==0,JSON.stringify(r))}
-  /* 10b. tyrannosaure (3-15) : le robot actionne les leviers au bon moment (invincible, positions téléportées) ; sans lui le boss tue un joueur immobile */
+  /* 10b. tyrannosaure (3-15) : le robot rapporte les trois œufs (invincible, positions téléportées) ; sans lui le boss tue un joueur immobile */
   for(const [n,x0] of [[61,166]]){const p=await page();const r=await p.evaluate(([n,x0])=>{const G=__G;G.start(n);G.skip();G.god=true;for(let i=0;i<200;i++)G.step(1/120);G.P.x=x0*32;G.P.y=12*32;G.P.vx=0;G.P.vy=0;for(let i=0;i<30;i++)G.step(1/120);G.P.x=(x0+3)*32;
  let opened=false;
  for(let i=0;i<120*240;i++){const L=G.L,P=G.P,c=L.bsb;if(!L.door.closed){opened=true;break}
-  if(c.st!='wait'&&c.st!='intro'&&c.st!='hurt'&&c.st!='roar'){for(const v of c.lev){if(v.st!='hang')continue;if(c.st=='atk'&&c.atk=='charge'&&c.s==2&&Math.abs(c.x+c.dir*34-v.bx)<104){P.x=v.lx-P.w/2;P.y=v.ly-P.h-1;P.vx=0;P.vy=0;break}}}
+  if(c.st=='run'||c.st=='roam'||c.st=='atk'||c.st=='roar'){const tx=(c.carry?167.5:182.5)*32;if(Math.abs(P.x+P.w/2-tx)>12){P.x=tx-P.w/2;P.y=12*32;P.vx=0;P.vy=0}}
   G.step(1/120)}
  G.start(n);G.skip();G.god=false;for(let i=0;i<200;i++)G.step(1/120);G.P.x=(x0+2)*32;G.P.y=12*32;G.P.vx=0;G.P.vy=0;for(let i=0;i<30;i++)G.step(1/120);G.P.x=(x0+9)*32;
  let died=false;for(let i=0;i<120*60;i++){G.step(1/120);if(!G.P.alive){died=true;break}}
- return {opened,died}},[n,x0]);ok('Mini-boss du niveau '+(n+1)+' : trois coups de contrepoids, porte ouverte ; un joueur immobile meurt',r.opened&&r.died&&p.__e.length==0,JSON.stringify(r))}
+ return {opened,died}},[n,x0]);ok('Mini-boss du niveau '+(n+1)+' : trois œufs rapportés, porte ouverte ; un joueur immobile meurt',r.opened&&r.died&&p.__e.length==0,JSON.stringify(r))}
   {const p=await page();const r=await p.evaluate(()=>{const G=__G,res=[];for(const [n,x,gy,tx] of [[58,27.5,8.4,55],[60,98.7,7.6,121.5],[56,55.7,4.9,104]]){G.start(n);G.skip();for(let i=0;i<150;i++)G.step(1/120);const P=G.P;P.x=x*32-9;P.y=gy*32-45;P.vx=0;P.vy=0;for(let i=0;i<20;i++)G.step(1/120);res.push(Math.abs(G.P.x/32-tx)<2)}return res});ok('Portails cachés : trois raccourcis du volume 2 téléportent',r.every(Boolean)&&p.__e.length==0,JSON.stringify(r))}
   /* 9. lianes du marais : portée de lancer limitée (vitesse 450), mais chaque traversée reste possible (rejeu de trajets trouvés par un robot) */
   {const p=await page();const r=await p.evaluate((HOPS)=>{const G=__G,res={};for(const h of HOPS){G.start(h.lvl);G.skip();G.god=false;for(let q=0;q<150;q++)G.step(1/120);const L=G.L,P=G.P;L.mx.sp.length=0;L.mx.td.length=0;L.mx.ml.length=0;
