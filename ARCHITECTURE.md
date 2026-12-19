@@ -53,4 +53,5 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 ## À rappeler à Paolo (demandes différées)
 - Volume 2 : prévoir une animation spéciale à l'arrivée dans le volume 2 (vidéo d'environ 10 secondes montrant les niveaux à venir, ou explication de l'absence de l'ancien boss). À discuter plus tard.
 - Fait : fin du monde aquatique, scène vidéo 18 « boussole de marin » (objet de la famille n°3, objBegin(18) à la sortie du niveau 51, solo seulement comme les objets 15 et 16).
+- Fait : fin de la station (niveau 56), scène vidéo 19 « lanterne de chef de gare » (objet de la famille n°4, objBegin(19)).
 - Duel : annonce de charge 1,2 / 1,05 / 0,9 s avec piste rouge visible, suivi vertical arrêté 0,62 s avant la charge, zone de contact du Capitaine hw=178 hh=40.
