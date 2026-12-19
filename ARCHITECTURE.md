@@ -75,3 +75,4 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - Le Jardinier : arène réduite de 25 % (x 97 à 155, porte en 156, ww 165). Escargot « drop » : disparaît en bas après sa chute (le sol manque).
 - Niveaux 47-48 : cinq poissons supplémentaires en haut. Requins (49-50) : vitesses +25 %, marteau amp 3,4 et hh 20. Capitaine : x borné pendant charge, recul et étourdissement.
 - Silhouettes : les cinq niveaux 52-56 en ont une, au thème du monde (52 coucou géant, 53 clown à ressort, 54 Père Noël, 55 chemise, 56 locomotive) ; durée 1,9 s, son plus fort et plus long, flash rouge, tremblement. Captures : mondes/sc.js.
+- Deux secrets de plus dans le volume 1 (FIXED dans index.pre_aqua.html) : niveau 22 (index) tabouret sur la plateforme à x=47,2 (bottes ou lunettes), niveau 26 vase sur la plateforme haute à x=50,4 (écharpe ou ressort). Concepts de fonds du monde animal : mondes/zoo2.js (a2 à e2.png), à valider avant de construire 3.11 à 3.15.
