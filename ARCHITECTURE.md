@@ -131,3 +131,4 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - Rotations des mondes 52-56 (uvSpin) : l'hôte calcule, champs de présence rt et hy ; l'invité s'aligne. Les sauts du partenaire comptent pour l'hôte (modes jump/hop) ; mode 'still' : les deux doivent être immobiles.
 - Tyrannosaure aux œufs (bsBoss eggs) : l'hôte simule le boss (cible = joueur vivant le plus proche, fonction ax) et publie un instantané JSON compact (champ bb, méthode c.snap) ; l'invité le rejoue (slaveTick) et teste les morts localement. Œufs rendus : événement dbE (n absolu). Le boss démarre dès que l'un des deux franchit tx. Si l'hôte meurt, le boss repart de zéro (nouvelle construction).
 - Tests : bloc 11 de tests/verif.js (deux pages qui échangent coState et événements).
+- Perte à la mort dans le relais : moitié arrondie au supérieur (5 devient 3, 6 devient 3, 1 reste 1).

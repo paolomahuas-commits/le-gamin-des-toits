@@ -5403,7 +5403,7 @@ function bsLeap(o){const c={x:o.x*T,y:o.gy*T,hx:o.x*T,hy:o.gy*T,st:0,t:0,dir:-1,
 function bsRelay(o){const L0=o.xl*T,R0=o.xr*T,gy=o.gy*T,N=o.n||10,mid=(L0+R0)/2;
   const MODES=[['perm','HORLOGE','l’horloge : le monde tourne sans fin.'],['jump','BOÎTE','la boîte à musique : chaque saut le fait tourner.'],['surge','NEIGE','la boule à neige : il est secoué sans prévenir.'],['still','LAVERIE','la laverie : il tourne dès que vous restez immobile.'],['hop','STATION','la station : chaque saut le fait sauter.']];
   const CNT=[1,2,2,3,3,3,3,4,4,4];
-  const prev=flags.relayN||0,n0=Math.floor(prev/2);flags.relayN=n0;const c={st:'wait',t:0,n:n0,lost:prev>0?prev-n0:0,side:0,sl:[],hp:3,fall:[]};L.bsb=c;c.side=c.n%2;
+  const prev=flags.relayN||0,n0=Math.ceil(prev/2);flags.relayN=n0;const c={st:'wait',t:0,n:n0,lost:prev>0?prev-n0:0,side:0,sl:[],hp:3,fall:[]};L.bsb=c;c.side=c.n%2;
   const lev=[{x:o.xl*T+T*1.2,on:false},{x:o.xr*T-T*1.2,on:false}];c.lev=lev;
   for(let x=o.xl+3;x<=o.xr-2;x+=2){const s=spk(x,o.gy-1,1,'up',{hidden:true});c.sl.push({s,wt:0,on:false,x:x*T+T/2})}
   const rng=sd=>()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
