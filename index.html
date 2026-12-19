@@ -4461,6 +4461,7 @@ function univSolid(s,x,y,w,h){const d=L.def.d,pl=s.kind=='plat'||h<T;if(!UVB[d])
 
 /* ====== Marais : mécaniques (lianes, spores, lucioles, nénuphars, escargot, crapaud, taupe, Jardinier) ====== */
 function MXO(){return L.mx||(L.mx={vn:[],sp:[],dk:[],ly:[],sn:[],td:[],ml:[],bs:null,vc:0,da:0,att:null,hist:0})}
+let VNW=450;
 function vine(x,y,len,o={}){MXO().vn.push({ax:x*T,ay:y*T,len:len*T,th:o.th0??.5,w:0,ph:Math.random()*6,fray:!!o.fray,fs:typeof o.fray=='number'?o.fray:1.5,ft:0,gone:0,att:0,r:0,bub:null})}
 function spore(x,gy,o={}){MXO().sp.push({x:x*T,gy:gy*T,st:0,t:0,cd:0,R:(o.big?3.7:2.9)*T,chain:!!o.chain})}
 function cloud(x,y,r=12){const m=MXO();(m.cl=m.cl||[]).push({x:x*T,y:y*T,hx:x*T,hy:y*T,r:r*T,b:Math.random()*6,said:0})}
@@ -4479,7 +4480,7 @@ function mxStep(dt){const m=L.mx;const px=P.x+P.w/2,fy=P.y+P.h;
     if(v.att&&P.alive){
       const r=v.r;let a=-(G/r)*Math.sin(v.th);const kd=((keys.right?1:0)-(keys.left?1:0))*(L.inv>0?-1:1);
       if(kd&&(kd*v.w>0||Math.abs(v.w)<.35))a+=kd*3.1*Math.cos(v.th);
-      v.w+=a*dt;v.w*=1-.12*dt;v.w=clamp(v.w,-900/r,900/r);v.th+=v.w*dt;if(Math.abs(v.th)>1.4){v.th=Math.sign(v.th)*1.4;v.w*=-.3}
+      v.w+=a*dt;v.w*=1-.12*dt;v.w=clamp(v.w,-VNW/r,VNW/r);v.th+=v.w*dt;if(Math.abs(v.th)>1.4){v.th=Math.sign(v.th)*1.4;v.w*=-.3}
       v.ft+=dt;
       const tx=v.ax+r*Math.sin(v.th)-P.w/2,ty=v.ay+r*Math.cos(v.th)-P.h*.35;
       const vxd=(tx-P.x)/dt,vyd=(ty-P.y)/dt-2200*dt;
@@ -7077,7 +7078,7 @@ coInit();
 requestAnimationFrame(loop);
 /* installation sur l'écran d'accueil et hors ligne : seulement sur la copie GitHub Pages */
 try{if(location.protocol=='https:'&&/\.github\.io$/.test(location.hostname)){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}}catch(e){}
-window.__G={aqAdd,CO,dzU,coSync,coState,coEndTable,coAdoptCp,get DUOVT(){return DUOVT},coInit,duoShow,coBegin,coFinish,coNext,coLeave,act,ov,get DR(){return DRM},get BON(){return BON},story:v=>{stBegin(v);ST.test=true},stFrame,stPick,tick:d=>{time+=d},get ST(){return ST},stSeek:t=>{ST.t=t},stEnd,stScoreInit,stScore,stVoice,sfx,setAC:a=>{AC=a},get BL(){return BL},mus:{MUS,mNote,getAC:()=>AC,setAC:a=>{AC=a;NB=null}},get L(){return L},get P(){return P},get mode(){return mode},start:n=>startLevel(n),keys,jump:()=>{jumpPressed=true},get cam(){return cam},get Z(){return Z},set vibe(v){VIBE=v},step:dt=>update(dt),skip:()=>{if(mode=='trailer'){trlEnd();mode='play';introT=2;return}if(mode=='world'||mode=='tuto'){mode='play';introT=2}},set god(v){GOD=v},set hat(v){HAT=v},set scf(v){SCF=v},hatEarn,get HATGOT(){return HATGOT},get RC(){return RC},finish:()=>finishWin(),rb:()=>build(lvl),get flags(){return flags},get deaths(){return deaths},get taunt(){return lastTaunt},setMode:m=>{mode=m},get bones(){return bones},fw:()=>finishWin(),outro:()=>outBegin(),get OUT(){return OUT},die:i=>die(0,i),door:(x,y,o)=>door(x,y,o)};
+window.__G={setVNW:v=>{VNW=v},aqAdd,CO,dzU,coSync,coState,coEndTable,coAdoptCp,get DUOVT(){return DUOVT},coInit,duoShow,coBegin,coFinish,coNext,coLeave,act,ov,get DR(){return DRM},get BON(){return BON},story:v=>{stBegin(v);ST.test=true},stFrame,stPick,tick:d=>{time+=d},get ST(){return ST},stSeek:t=>{ST.t=t},stEnd,stScoreInit,stScore,stVoice,sfx,setAC:a=>{AC=a},get BL(){return BL},mus:{MUS,mNote,getAC:()=>AC,setAC:a=>{AC=a;NB=null}},get L(){return L},get P(){return P},get mode(){return mode},start:n=>startLevel(n),keys,jump:()=>{jumpPressed=true},get cam(){return cam},get Z(){return Z},set vibe(v){VIBE=v},step:dt=>update(dt),skip:()=>{if(mode=='trailer'){trlEnd();mode='play';introT=2;return}if(mode=='world'||mode=='tuto'){mode='play';introT=2}},set god(v){GOD=v},set hat(v){HAT=v},set scf(v){SCF=v},hatEarn,get HATGOT(){return HATGOT},get RC(){return RC},finish:()=>finishWin(),rb:()=>build(lvl),get flags(){return flags},get deaths(){return deaths},get taunt(){return lastTaunt},setMode:m=>{mode=m},get bones(){return bones},fw:()=>finishWin(),outro:()=>outBegin(),get OUT(){return OUT},die:i=>die(0,i),door:(x,y,o)=>door(x,y,o)};
 }
 </script>
 </body>

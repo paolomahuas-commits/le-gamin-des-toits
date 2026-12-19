@@ -45,3 +45,10 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 ## Univers 3-6 à 3-10 (niveaux 52-56)
 - aqua3/univ.js (décors UVB[d], matières univSolid) et aqua3/univlevels.js, assemblés par splice.py. d = horloge, boite, boule, laverie, station (liste UVN). BGC[n].uv déclenche univBack() ; univSolid dessine sols et plateformes (kind 'plat' si h<T).
 - Pour l'instant : niveaux courts, arrivée et porte proche, aucune mécanique (rotation du plafond à venir : L.def.spin et L.spinF existent déjà, voir la salle des fêtes).
+
+## Lianes du marais
+- Vitesse tangentielle maximale d'une liane : VNW=450 (avant : 900). Portée maximale d'atterrissage depuis l'ancre : environ 297 px (avant : 586 px). En dessous de 350, la traversée 42A (11,7 cases de vide) devient impossible. Le test « Lianes » rejoue 8 traversées (42A à 46A) ; setVNW(v) est exposé dans __G pour mesurer.
+
+## À rappeler à Paolo (demandes différées)
+- Volume 2 : prévoir une animation spéciale à l'arrivée dans le volume 2 (vidéo d'environ 10 secondes montrant les niveaux à venir, ou explication de l'absence de l'ancien boss). À discuter plus tard.
+- Fin du monde aquatique : scène vidéo « objet de la famille retrouvé » (modèle : objets 15 et 16 du sifflet et de la boîte à musique ; l'objet reste à choisir).
