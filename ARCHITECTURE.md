@@ -108,3 +108,8 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - Les screamers uvScare ne se déclenchent qu'une fois par partie et par niveau (flags['sc'+lvl+'_'+kind]). Niveau 56 : plus de pics tombants au-dessus du dernier point de sauvegarde.
 - bsWarp({x,gy,tx,tgy,msg}) : portail caché (anneau violet) qui téléporte vers (tx,tgy). Trois raccourcis : 3-10 (plateforme haute x 55,7 vers x 104), 3-12 (x 27,5 vers 55), 3-14 (x 98,7 vers 121,5).
 - Le robot du bloc 8 considère les niveaux 56 et 61 réussis dès l'entrée dans l'arène.
+
+## Cohérence thématique et apparitions (lot suivant)
+- Chaque univers 3-6 à 3-9 a un bondisseur à son thème (bsLeap dans bestiaire.js : horloge = aiguille d'horloge, boîte à musique = note maléfique, boule à neige = bonhomme de neige, laverie = pince à linge). Il vise votre position (marque rouge 0,8 s), bondit en arc, se repose puis rentre. Un par niveau, placé hors des autres pièges. Causes de mort : shears (aiguille, pince) ou bite (note, bonhomme).
+- Le drone plongeur de chaseTrap('dive') est remplacé par un oiseau de proie dans les mondes animaux (bsDiveSkin, branché par splice.py).
+- Silhouettes aquatiques (aqSil) : une seule fois par niveau et par partie (flags['aqs'+lvl+'_'+tx]). Volume 1 : APPSEEN le faisait déjà. Niveau 37 : pic tombant reculé de 4 cases (x 82) pour ne plus se déclencher dès la réapparition au point de sauvegarde 76.
