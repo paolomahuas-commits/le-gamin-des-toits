@@ -2009,6 +2009,7 @@ const LEVELS=[
    aqInit({sy:3,dk:.06,boss:1,lane:false});const R=(x,y,w,h)=>S(x,y,w,h,{kind:'ground'});
    G(0,18,64);R(0,3,3,15);R(61,3,3,15);
    L.cps.push({x:12*T,y:12*T,lit:true,virt:true,an:3,duel:1,hp:3});
+   L.cps.push({x:22*T,y:12*T,lit:true,virt:true,an:1});L.cps.push({x:44*T,y:12*T,lit:true,virt:true,an:2});
    aqProp('alg_lam',6,18);aqProp('cor_branch',10,18);aqProp('alg_fan',14,18);aqProp('cor_brain',19,18);aqProp('alg_glow',26,18);aqProp('cor_organ',31,18,{sc:.9});aqProp('alg_lam',37,18);aqProp('cor_branch',44,18);aqProp('alg_fan',50,18);aqProp('alg_glow',55,18);aqProp('cor_brain',58,18,{sc:.8});
    door(57.5,18,{closed:true});
    return[6,17]}},
@@ -4220,15 +4221,15 @@ function aqXDraw(c,t,a){
 /* ---------- niveau 5 : le Capitaine et son voilier ---------- */
 const AXT=[22,44,56],AYT=11.5,BXT=34,ZN=10;
 function aqBossInit(){const a=L.aq;a.bs={an:0,ph:1,hp:3,t:0,cap:null,hk:[],sink:0,sunk:0,win:0,tf:2.5,mn:0,nt:4,fl:0,mark:0,zt:0,zs:0};
-  a.onCp=c=>{if(!c.duel)return;const bs=a.bs;aqBossClear();bs.an=3;bs.ph=2;bs.sunk=1;bs.sink=1;bs.hp=3;bs.cap=aqCapNew(Math.min(60,P.x/T+14),11,false);bs.cap.tm=2.4;bs.mn=0;bs.tf=4;L.signs=L.signs.filter(s=>!s.boss)};
+  a.onCp=c=>{if(c.an&&!c.duel){const bs=a.bs;aqBossClear();bs.an=c.an;bs.zt=0;bs.zs=0;bs.tf=3;bs.nt=4;aqBossGuards(c.an);L.signs=L.signs.filter(s=>!s.boss);return}if(!c.duel)return;const bs=a.bs;aqBossClear();bs.an=3;bs.ph=2;bs.sunk=1;bs.sink=1;bs.hp=3;bs.cap=aqCapNew(Math.min(60,P.x/T+14),11,false);bs.cap.tm=2.4;bs.mn=0;bs.tf=4;L.signs=L.signs.filter(s=>!s.boss)};
   aqBossGuards(0)}
 function aqBossClear(){const a=L.aq;for(const c of a.cr)if(c.g!==undefined||c.lane)c.on=false;a.bs.hk=[];a.bs.cap=null}
 function aqBossGuards(n){const a=L.aq,bs=a.bs;bs.hk=[];
-  if(n==0){for(let i=0;i<7;i++)bs.hk.push({x:18.6+i*1.25,ph:i*1.3,sp:2.0+(i%3)*.35});const d=aqAdd('pir_r',30,10,{});d.g=0}
-  if(n==1){const h=aqAdd('sh_h',33,8.5,{x1:52,amp:1.9});h.g=1;bs.nt=2.5}
+  if(n==0){for(let i=0;i<9;i++)bs.hk.push({x:18.6+i*.98,ph:i*1.3,sp:2.7+(i%3)*.45});const d=aqAdd('pir_r',30,10,{});d.g=0;const d2=aqAdd('pir_r',37,12.5,{});d2.g=0}
+  if(n==1){const h=aqAdd('sh_h',33,8.5,{x1:52,amp:1.9});h.g=1;const h2=aqAdd('sh_h',41,12.5,{x1:58,amp:1.5});h2.g=1;bs.nt=2.5}
   if(n==2){bs.cap=aqCapNew(61,9,true);const d=aqAdd('drift',44,10,{x1:62});d.g=2}}
 function aqBossCp(i,props){const a=L.aq;cpSave={lvl,i};if(CO.on)coCpSet(i)}
-function aqBossFleet(cnt,sp){const a=L.aq;for(let i=0;i<cnt;i++){const y=5+Math.random()*10,x0=Math.min((cam.x+VW+60)/T,63);const c=aqAdd('pir_b',x0+i*2.4,y,{x1:(cam.x-320)/T,y1:y+(Math.random()-.5)*2,trig:0,sp});c.lane=1}}
+function aqBossFleet(cnt,sp){const a=L.aq,bs0=a.bs;for(let i=0;i<cnt;i++){const y=bs0.an<2&&i%2==0?Math.max(5,Math.min(15.5,(P.y+P.h/2)/T)):5+Math.random()*10,x0=Math.min((cam.x+VW+60)/T,63);const c=aqAdd('pir_b',x0+i*2.4,y,{x1:(cam.x-320)/T,y1:y+(Math.random()-.5)*2,trig:0,sp});c.lane=1}}
 function aqCapNew(x,y,guard){return{x:x*T,y:y*T,face:-1,st:0,tm:1.4,vx:0,hw:178,hh:40,guard,ex:0,a:1,rot:0,side:Math.random()<.5?-1:1,t:0,k:0}}
 function aqCapHit(c,why){const a=L.aq,bs=a.bs;if(c.guard||c.st==3||c.st==6)return;bs.hp--;shake(7);L.flash=.12;sfx('boom');
   for(let i=0;i<16;i++)parts.push({x:c.x+c.face*110,y:c.y,vx:(Math.random()-.5)*300,vy:(Math.random()-.5)*300,s:2+Math.random()*3,life:.6,l:.9,g:0,c:i%2?'#ffd36a':'#fff1b0'});
@@ -4253,13 +4254,13 @@ function aqBossStep(dt,a,px,py,alive){const bs=a.bs;bs.t+=dt;bs.mark+=dt;const S
       if(Math.abs(px-ax)<10*T&&bs.zt<ZN){bs.zt+=dt;if(!bs.zs){bs.zs=1;if(bs.an==0)say('Ancre verrouillée : tenez bon dix secondes ici.',4.2)}if(bs.zt>=ZN){sfx('sparkle');say('L’ancre est libre. Allez la couper.',2.2)}}
       if(bs.zt>=ZN&&Math.abs(px-ax)<34&&Math.abs(py-ay)<44){
         const i=bs.an;bs.an++;bs.zt=0;bs.zs=0;sfx('sparkle');shake(5);L.flash=.2;aqBubs(ax,ay,14);aqBossClear();
-        if(bs.an<3){aqBossGuards(bs.an)}
+        if(bs.an<3){aqBossGuards(bs.an);aqBossCp(bs.an)}
         else{say('Les trois ancres sont coupées. Le voilier chavire.',3);bs.sink=.0001}}}
     if(bs.sink>0&&bs.sink<1){bs.sink=Math.min(1,bs.sink+dt/3.6);if(Math.random()<dt*10)aqBubs(BXT*T+(Math.random()-.5)*380,SY+30,1);
       if(bs.sink>=1){bs.sunk=1;bs.ph=2;bs.hp=3;bs.cap=bs.cap||aqCapNew(56,9,false);bs.cap.guard=false;bs.cap.st=0;bs.cap.tm=3;bs.cap.x=px>32*T?Math.max(8*T,px-14*T):Math.min(60*T,px+14*T);bs.cap.y=Math.max(SY+60,Math.min(16*T,py));L.signs=L.signs.filter(s=>!s.boss);aqBossCp(0);say('Voilier coulé : sauvegarde ici. Le Capitaine arrive.',3);after(3.1,()=>{if(L&&L.aq&&L.aq.bs&&!L.aq.bs.win)say('Faites-le s’écraser contre un mur ou une mine.',4)})}}
     for(const h of bs.hk){const len=(3.2+4.4*(.5+.5*Math.sin(bs.t*h.sp+h.ph)))*T,hx=h.x*T+Math.sin(bs.t*1.5+h.ph)*18,ty=SY+30+len;h.tx=hx;h.ty=ty;if(alive&&Math.abs(px-hx)<18&&py>ty-34&&py<ty+16)aqKill('bite','Un hameçon. L’appât, c’était vous.')}
-    if(bs.an==1&&bs.sink==0){bs.nt-=dt;if(bs.nt<=0){bs.nt=8.5;const n=aqAdd('net',16,0,{trig:0,x1:46,sp:88});n.lane=1;n.st=1;n.x=16*T;n.trig=0;n.gc=SY+200}}
-    bs.tf-=dt;if(bs.tf<=0&&bs.sink==0){bs.tf=bs.an==0?4.6:bs.an==1?3.8:5.2;aqBossFleet(bs.an==1?3:2,330)}
+    if(bs.an==1&&bs.sink==0){bs.nt-=dt;if(bs.nt<=0){bs.nt=4.6;const n=aqAdd('net',16,0,{trig:0,x1:46,sp:88});n.lane=1;n.st=1;n.x=16*T;n.trig=0;n.gc=SY+200}}
+    bs.tf-=dt;if(bs.tf<=0&&bs.sink==0){bs.tf=bs.an==0?2.3:bs.an==1?1.9:5.2;aqBossFleet(bs.an==1?4:bs.an==0?3:2,360)}
   }else if(!bs.win){
     bs.tf-=dt;if(bs.tf<=0){bs.tf=bs.hp>=3?6.2:bs.hp==2?4.8:3.8;aqBossFleet(bs.hp>=2?3:4,340);if(bs.hp<=2){const d=aqAdd('pir_r',Math.min((cam.x+VW+40)/T,62),5+Math.random()*10,{});d.lane=1}}
     let n=0;for(const c of a.cr)if(c.on&&c.k=='star_m'&&c.lane==2)n++;bs.mn-=dt;
@@ -7267,7 +7268,7 @@ coInit();
 requestAnimationFrame(loop);
 /* installation sur l'écran d'accueil et hors ligne : seulement sur la copie GitHub Pages */
 try{if(location.protocol=='https:'&&/\.github\.io$/.test(location.hostname)){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}}catch(e){}
-window.__G={setVNW:v=>{VNW=v},aqAdd,CO,dzU,coSync,coState,coEndTable,coAdoptCp,get DUOVT(){return DUOVT},coInit,duoShow,coBegin,coFinish,coNext,coLeave,act,ov,get DR(){return DRM},get BON(){return BON},story:v=>{stBegin(v);ST.test=true},stFrame,stPick,tick:d=>{time+=d},get ST(){return ST},stSeek:t=>{ST.t=t},stEnd,stScoreInit,stScore,stVoice,sfx,setAC:a=>{AC=a},get BL(){return BL},mus:{MUS,mNote,getAC:()=>AC,setAC:a=>{AC=a;NB=null}},get L(){return L},get P(){return P},get mode(){return mode},start:n=>startLevel(n),keys,jump:()=>{jumpPressed=true},get cam(){return cam},get Z(){return Z},set vibe(v){VIBE=v},step:dt=>update(dt),skip:()=>{if(mode=='trailer'){trlEnd();mode='play';introT=2;return}if(mode=='world'||mode=='tuto'){mode='play';introT=2}},set god(v){GOD=v},set hat(v){HAT=v},set scf(v){SCF=v},hatEarn,get HATGOT(){return HATGOT},get RC(){return RC},finish:()=>finishWin(),rb:()=>build(lvl),get flags(){return flags},get deaths(){return deaths},get taunt(){return lastTaunt},setMode:m=>{mode=m},get bones(){return bones},fw:()=>finishWin(),outro:()=>outBegin(),get OUT(){return OUT},die:i=>die(0,i),door:(x,y,o)=>door(x,y,o)};
+window.__G={get cpSave(){return cpSave},setVNW:v=>{VNW=v},aqAdd,CO,dzU,coSync,coState,coEndTable,coAdoptCp,get DUOVT(){return DUOVT},coInit,duoShow,coBegin,coFinish,coNext,coLeave,act,ov,get DR(){return DRM},get BON(){return BON},story:v=>{stBegin(v);ST.test=true},stFrame,stPick,tick:d=>{time+=d},get ST(){return ST},stSeek:t=>{ST.t=t},stEnd,stScoreInit,stScore,stVoice,sfx,setAC:a=>{AC=a},get BL(){return BL},mus:{MUS,mNote,getAC:()=>AC,setAC:a=>{AC=a;NB=null}},get L(){return L},get P(){return P},get mode(){return mode},start:n=>startLevel(n),keys,jump:()=>{jumpPressed=true},get cam(){return cam},get Z(){return Z},set vibe(v){VIBE=v},step:dt=>update(dt),skip:()=>{if(mode=='trailer'){trlEnd();mode='play';introT=2;return}if(mode=='world'||mode=='tuto'){mode='play';introT=2}},set god(v){GOD=v},set hat(v){HAT=v},set scf(v){SCF=v},hatEarn,get HATGOT(){return HATGOT},get RC(){return RC},finish:()=>finishWin(),rb:()=>build(lvl),get flags(){return flags},get deaths(){return deaths},get taunt(){return lastTaunt},setMode:m=>{mode=m},get bones(){return bones},fw:()=>finishWin(),outro:()=>outBegin(),get OUT(){return OUT},die:i=>die(0,i),door:(x,y,o)=>door(x,y,o)};
 }
 </script>
 </body>

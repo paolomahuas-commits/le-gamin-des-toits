@@ -97,13 +97,14 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
     for(let k=0;k<3;k++){const ax=[22,44,56][k];
       for(let i=0;i<60;i++){G.P.x=ax*32-9;G.P.y=11.5*32-G.P.h/2;G.P.vx=0;G.P.vy=0;G.step(1/120)}if(k==0)o.verrou=bs().an==0;
       for(let i=0;i<120*11;i++){G.P.x=ax*32-6*32;G.P.y=8*32;G.P.vx=0;G.P.vy=0;G.step(1/120)}
-      for(let i=0;i<60;i++){G.P.x=ax*32-9;G.P.y=11.5*32-G.P.h/2;G.P.vx=0;G.P.vy=0;G.step(1/120)}o['ancre'+(k+1)]=bs().an==k+1;if(k<2&&bs().an==k+1)o['sansCp'+k]=G.cpSave===null||G.cpSave===undefined}
+      for(let i=0;i<60;i++){G.P.x=ax*32-9;G.P.y=11.5*32-G.P.h/2;G.P.vx=0;G.P.vy=0;G.step(1/120)}o['ancre'+(k+1)]=bs().an==k+1;if(k<2&&bs().an==k+1)o['cp'+k]=!!(G.cpSave&&G.cpSave.lvl==51&&G.cpSave.i>0)}
     for(let i=0;i<120*6;i++){G.P.x=6*32;G.P.y=9*32;G.P.vx=0;G.P.vy=0;G.step(1/120)}o.duel=bs().ph==2&&bs().hp>=1;
     let t=0,hpMin=3;while(!bs().win&&t<120*150){G.P.x=5*32;G.P.y=9*32;G.P.vx=0;G.P.vy=0;G.step(1/120);t++;hpMin=Math.min(hpMin,bs().hp)}
     o.degats=hpMin<3;o.victoire=!!bs().win;o.porte=G.L.door&&!G.L.door.closed;o.duree=Math.round(t/120);
     G.start(51);G.skip();G.L.aq.onCp({duel:1,hp:3,an:3});o.reprise=G.L.aq.bs.ph==2&&!!G.L.aq.bs.cap&&Math.abs(G.L.aq.bs.cap.x-G.P.x)<20*32;
+    G.start(51);G.skip();G.L.aq.onCp({an:2});o.reprise2=G.L.aq.bs.an==2&&G.L.aq.bs.ph==1;
     return o});
-   ok('Capitaine : ancres, duel, dégâts, victoire, porte, reprise',r.verrou&&r.ancre1&&r.ancre2&&r.ancre3&&r.duel&&r.degats&&r.victoire&&r.porte&&r.reprise&&p.__e.length==0,JSON.stringify(r))}
+   ok('Capitaine : ancres, duel, dégâts, victoire, porte, reprise',r.verrou&&r.ancre1&&r.ancre2&&r.ancre3&&r.cp0&&r.cp1&&r.reprise2&&r.duel&&r.degats&&r.victoire&&r.porte&&r.reprise&&p.__e.length==0,JSON.stringify(r))}
   {const p=await page();const r=await p.evaluate(()=>{const G=__G,o={};
     const T=(nm,mk,secs,pinY)=>{G.start(47);G.skip();G.god=false;G.L.aq.lane=false;G.L.aq.sky=-99;for(let i=0;i<20;i++)G.step(1/120);G.P.x=20*32;G.P.y=pinY*32;for(const c of G.L.aq.cr)c.on=false;mk();let dead=false;for(let k=0;k<secs*120&&!dead;k++){G.P.x=20*32;G.P.vx=0;G.P.vy=0;G.P.y=pinY*32;G.step(1/120);if(!G.P.alive)dead=true}o[nm]=dead};
     T('perle-appât',()=>G.aqAdd('lure',21.5,10,{}),3,10);
