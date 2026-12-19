@@ -1309,6 +1309,7 @@ const LEVELS=[
      else if(k=='fpt'){L.pots.push({x:e[2],y:cam.y+40,vy:0,d:.7,gy:e[3]})}
      else if(k=='fbl'){L.bells.push({x:e[2],y:e[3],t:0,life:3.8,fake:e[4]=='f',rung:false,sw:0});sfx('pop')}
      else if(k=='fbr'){const b=L.bells.find(q=>!q.rung&&Math.abs(q.x-e[2])<3&&Math.abs(q.y-e[3])<3);if(b){b.rung=true;b.sw=1.2;b.life=b.t+1.2;if(b.fake){sfx('troll');shake(6);L.flash=.2}else{sfx('win');L.proj.push({k:'rocket',x:b.x,y:b.y,t:0})}}}
+     else if(k=='fnr'){bo.prdy=1}
      else if(k=='ftn'){const q=TAU[ph]&&TAU[ph][e[3]];if(q&&!bo.gone&&bo.dead===null){bo.tb={text:q[0],t:3.4,h:!!q[1]};if(q[1]){sfxT(260,.5,'sine',0,.03,190)}else sfx('troll')}}};
    const hitP=(x,y,r)=>{const qx=clamp(x,P.x+3,P.x+P.w-3),qy=clamp(y,P.y+2,P.y+P.h);return Math.hypot(x-qx,y-qy)<r};
    const BSP=[[2,9.4],[6.5,9.4],[13,9.4],[20.5,9.4],[25.5,9.4],[32,9.4],[4.5,6.9],[17,6.9],[29.5,6.9],[10.5,4.6],[23.5,4.6]];
@@ -1319,7 +1320,9 @@ const LEVELS=[
        if(!flags.fq&&ph==1&&SEQ[pos+1]&&SEQ[pos+1][0]==2){flags.fq=1;L.proj=[];sfx('win');L.fx={type:'quit',t:0,d:3.6,end:adv};return}adv();return}
      const rage=FIN&&bo.hp==1&&bo.dead===null;if(rage&&!bo.raged){bo.raged=1;sfx('troll');shake(8);say('Le Forain est furieux. Plus que la dernière cloche.',2.6)}
      if(bo.dead!==null&&!bo.gone){bo.dead+=dt*3;bo.dy+=dt*260;bo.y+=bo.dy*dt;if(bo.y>L.wh*T+200){bo.gone=true;door(16.5,14);sfx('door');say('La porte est libre. Le Forain est parti en vacances.',3)}return}
-     if(bo.gone){if(L.door&&!L.door.pre)L.door.pre=()=>!L.door.fd;if(!bo.fe&&P.alive&&P.ground&&L.door&&!L.fx&&Math.abs(P.x+P.w/2-(L.door.x+L.door.w/2))<5.6*T&&Math.abs(P.y+P.h-(L.door.y+L.door.h))<1.4*T){bo.fe=1;P.vx=0;keys.left=keys.right=false;const dcx=L.door.x+L.door.w/2,pcx=P.x+P.w/2,dir=dcx>=pcx?1:-1,ah=Math.min(3.4*T,Math.max(1.4*T,Math.abs(dcx-pcx)-1.2*T)),sx=pcx+dir*ah,gy=L.door.y+L.door.h,sp=spk(sx/T-.5,gy/T-1,1,'up',{hidden:true});sfx('troll');
+     if(bo.gone){if(L.door&&!L.door.pre)L.door.pre=()=>!L.door.fd;const nD=!bo.fe&&P.alive&&P.ground&&L.door&&!L.fx&&Math.abs(P.x+P.w/2-(L.door.x+L.door.w/2))<5.6*T&&Math.abs(P.y+P.h-(L.door.y+L.door.h))<1.4*T;let gD=nD;
+       if(nD&&CO.on&&CO.G.ok&&CO.G.al){if(!bo.rdy){bo.rdy=1;bo.wt=0;coEv('fnr',0,0,'');say('Attendez votre partenaire devant la porte.',2.6)}bo.wt+=dt;L.frz=.2;P.vx=0;gD=!!(bo.prdy||bo.wt>=5)}
+       if(gD){bo.fe=1;P.vx=0;keys.left=keys.right=false;const dcx=L.door.x+L.door.w/2,pcx=P.x+P.w/2,dir=dcx>=pcx?1:-1,ah=Math.min(3.4*T,Math.max(1.4*T,Math.abs(dcx-pcx)-1.2*T)),sx=pcx+dir*ah,gy=L.door.y+L.door.h,sp=spk(sx/T-.5,gy/T-1,1,'up',{hidden:true});sfx('troll');
        L.fx={type:'feint',t:0,d:13.4,dir,x0:P.x,sx,gy,sp,y0:sp.y,tx:dcx,dist:ah-.25*T,end:()=>{L.spikes=L.spikes.filter(q=>q!==sp);P.hid=false;P.vx=0;P.face=dir;keys.left=keys.right=false;L.inv=0;parts=[];if(L.door)L.door.fd=1;win()}}}return}
      // boss motion
      if(Math.floor(bo.t/5)%2)bo.side=-1;else bo.side=1;
