@@ -148,9 +148,32 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
     {fresh();A('airb',20.6,12.5,{});G.L.aq.air=.2;run(.3);out['bulle d’air recharge']=G.L.aq.air>.5}
     return out});
    for(const k in r)ok('Créature : '+k,r[k]===true);ok('Créatures : aucune erreur',p.__e.length==0,p.__e.slice(0,2).join(' | '))}
-  /* 8. univers 3-6 à 3-10 : on arrive, on marche vers la porte, le niveau se termine */
-  {const p=await page();const r=await p.evaluate(()=>{const G=__G,res={};for(let n=52;n<=56;n++){G.start(n);G.skip();G.god=true;G.keys.right=true;let t=0;while(G.mode=='play'&&t<120*25){G.keys.jump=(t%140)<20;G.step(1/120);t++}G.keys.right=false;G.keys.jump=false;res[n]=G.mode!='play'}return res});
-   for(const n in r)ok('Univers : la porte du niveau '+n+' se franchit',r[n]===true&&p.__e.length==0)}
+  /* 8. univers 3-6 à 3-10 : un robot maladroit (hasard fixé) parcourt chaque niveau jusqu'à la porte, malgré pièges et rotations */
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G,res={};let sd=12345;Math.random=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296};
+   for(let n=52;n<=56;n++){G.start(n);G.skip();for(let i=0;i<150;i++)G.step(1/120);
+    let won=false,edge=10,hold=.25,jt=0,wasG=false;
+    for(let i=0;i<120*300&&!won;i++){const P=G.P,L=G.L;if(L.enter){won=true;break}
+     const sol=L.solids.filter(s=>s.on&&!s.fall),fx=P.x+P.w/2,fy=P.y+P.h,under=x=>sol.some(s=>x>=s.x&&x<=s.x+s.w&&s.y>=fy-6&&s.y<=fy+10);
+     let dist=999;for(let d=0;d<120;d+=4)if(!under(fx+d)){dist=d;break}
+     const wall=sol.some(s=>s.kind!='plat'&&s.h>20&&fx+22>s.x&&fx<s.x&&s.y<fy-8&&s.y+s.h>fy-30);
+     const spkA=L.spikes.some(s=>s.out>.3&&s.dir=='up'&&Math.abs(s.x+s.n*16-fx-26)<s.n*16+16&&s.y>fy-60),rolA=L.rollers.some(q=>q.on&&q.x>fx-10&&q.x-fx<85);
+     const dr=L.door;let dir=1;if(dr&&dr.x+dr.w/2<fx-4&&fx>dr.x-40)dir=-1;G.keys.right=dir>0;G.keys.left=dir<0;
+     if(!P.alive)G.keys.jump=false;else{if(P.ground&&!wasG){edge=Math.random()*30;hold=.12+Math.random()*.2}
+      if(P.ground&&(dist<edge||wall||spkA||rolA)&&dir>0&&jt<=0){G.keys.jump=true;G.jump();jt=hold}else if(P.ground&&dir<0&&Math.random()<.02){G.keys.jump=true;G.jump();jt=hold}
+      if(jt>0){jt-=1/120;if(jt<=0)G.keys.jump=false}wasG=P.ground}
+     G.step(1/120)}
+    G.keys.right=G.keys.left=G.keys.jump=false;res[n]=won}return res});
+   for(const n in r)ok('Univers : la porte du niveau '+n+' est atteignable (robot)',r[n]===true&&p.__e.length==0)}
+  /* 8a. univers 52-56 : chaque monde a sa rotation (visuelle seulement) */
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G,o={};
+    const run=(n,f)=>{G.start(n);G.skip();G.god=true;for(let i=0;i<150;i++)G.step(1/120);return f()};
+    o.perm=run(52,()=>{for(let i=0;i<120*6;i++)G.step(1/120);return Math.abs(G.L.rot)});
+    o.jump=run(53,()=>{let m=0;G.keys.jump=true;G.jump();for(let i=0;i<60;i++){G.step(1/120);m=Math.max(m,Math.abs(G.L.rot))}G.keys.jump=false;return m});
+    o.surge=run(54,()=>{let m=0;for(let i=0;i<120*20;i++){G.step(1/120);m=Math.max(m,Math.abs(G.L.rot))}return m});
+    o.still=run(55,()=>{for(let i=0;i<120*2;i++)G.step(1/120);return Math.abs(G.L.rot)});
+    o.hop=run(56,()=>{let m=0;G.keys.jump=true;G.jump();for(let i=0;i<60;i++){G.step(1/120);m=Math.max(m,-G.L.hopY)}G.keys.jump=false;return m});
+    return o});
+   ok('Univers : horloge (rotation permanente)',r.perm>.5,JSON.stringify(r));ok('Univers : boîte à musique (rotation au saut)',r.jump>.2);ok('Univers : boule à neige (secousses)',r.surge>.4);ok('Univers : laverie (tour à l’arrêt)',r.still>.8);ok('Univers : station (le monde saute)',r.hop>20&&p.__e.length==0)}
   /* 8b. fin du monde aquatique : la scène de la boussole se déclenche à la sortie du niveau 51 */
   {const p=await page();const r=await p.evaluate(()=>{const G=__G;G.start(51);G.skip();G.god=true;for(let i=0;i<60;i++)G.step(1/120);G.finish();const o={mode:G.mode,v:G.ST&&G.ST.v};G.stSeek(5);for(let i=0;i<5;i++)G.step(1/60);return o});
    ok('Fin du monde aquatique : scène de la boussole',r.mode=='story'&&r.v==18&&p.__e.length==0,JSON.stringify(r))}

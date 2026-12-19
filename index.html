@@ -2013,26 +2013,75 @@ const LEVELS=[
    aqProp('alg_lam',6,18);aqProp('cor_branch',10,18);aqProp('alg_fan',14,18);aqProp('cor_brain',19,18);aqProp('alg_glow',26,18);aqProp('cor_organ',31,18,{sc:.9});aqProp('alg_lam',37,18);aqProp('cor_branch',44,18);aqProp('alg_fan',50,18);aqProp('alg_glow',55,18);aqProp('cor_brain',58,18,{sc:.8});
    door(57.5,18,{closed:true});
    return[6,17]}},
- {name:'L’horloge',d:'horloge',v2:true,ww:30,wh:17,surf:14,build(){
-   G(0,13,30);Pl(7,10,4);Pl(13,8,4);Pl(19,10,4);
-   sign(1.8,6.8,'3-6 : l’horloge. Rien ne tourne encore. Regardez.');
-   door(25.5,13);return[3,12]}},
- {name:'La boîte à musique',d:'boite',v2:true,ww:30,wh:17,surf:14,build(){
-   G(0,13,30);Pl(7,10,4);Pl(13,8,4);Pl(19,10,4);
-   sign(1.8,6.8,'3-7 : la boîte à musique. Aucune note ne joue encore.');
-   door(25.5,13);return[3,12]}},
- {name:'La boule à neige',d:'boule',v2:true,ww:30,wh:17,surf:14,build(){
-   G(0,13,30);Pl(7,10,4);Pl(13,8,4);Pl(19,10,4);
-   sign(1.8,6.8,'3-8 : la boule à neige. Personne ne la secoue encore.');
-   door(25.5,13);return[3,12]}},
- {name:'La laverie',d:'laverie',v2:true,ww:30,wh:17,surf:14,build(){
-   G(0,13,30);Pl(7,10,4);Pl(13,8,4);Pl(19,10,4);
-   sign(1.8,6.8,'3-9 : la laverie. Le tambour ne tourne pas encore.');
-   door(25.5,13);return[3,12]}},
- {name:'La station',d:'station',v2:true,ww:30,wh:17,surf:14,build(){
-   G(0,13,30);Pl(7,10,4);Pl(13,8,4);Pl(19,10,4);
-   sign(1.8,6.8,'3-10 : la station. L’anneau ne tourne pas encore.');
-   door(25.5,13);return[3,12]}}
+ {name:'L’horloge',d:'horloge',v2:true,ww:90,wh:17,surf:14,build(){
+   uvSpin('perm');
+   G(0,13,14);lamp(6,13);cp(11,13);
+   sign(1.8,6.8,'3-6 : l’horloge tourne sans s’arrêter. Fiez-vous au sol.');
+   crumble(Pl(16,11.5,3));
+   Pl(21.5,10.5,3,{move:{dx:3,dy:0,period:3}});
+   G(29,13,14);cp(31,13);
+   const s1=spk(37,12,2,'up',{hidden:true});trig(34.9,8,1,6,()=>popSpikes(s1,.07));
+   G(46,13,26);cp(46.5,13);roller(49,70,13,18,170,1.2);
+   crumble(Pl(73.5,11.5,2));
+   G(77,13,13);
+   const top=spk(79,6,3,'down',{stopY:13*T});trig(78,5,4,8,()=>{top.fall=true;top.vy=175;sfx('troll')});
+   door(86,13);trig(83,8,1,6,()=>{sfx('door');tw(L.door,'x',80*T+2,.43,'io');say('Elle est derrière vous.')});
+   return[3,12]}},
+ {name:'La boîte à musique',d:'boite',v2:true,ww:90,wh:17,surf:14,build(){
+   uvSpin('jump');
+   G(0,13,12);cp(10,13);lamp(5,13);
+   sign(1.8,6.8,'3-7 : chaque saut fait tourner le monde, pas toujours pareil.');
+   Pl(14,11,2.5);Pl(18.5,9.5,2.5);Pl(23,8,2.5,{move:{dx:0,dy:2.5,period:3}});Pl(28,9,2.5);
+   G(32,13,12);cp(34,13);
+   const s1=spk(38,12,2,'up',{hidden:true});trig(35.9,8,1,6,()=>popSpikes(s1,.07));
+   G(47,13,4);
+   Pl(52.5,12,2);Pl(56,10.5,2);crumble(Pl(59.5,12,2));Pl(63,10.5,2);
+   Pl(66.5,11,3,{move:{dx:4,dy:0,period:3.4}});
+   G(76,13,14);cp(76.5,13);
+   const s2=spk(79,12,2,'up',{hidden:true});trig(76.9,8,1,6,()=>popSpikes(s2,.07));
+   door(86,13);trig(84.5,8,1,6,()=>{sfx('door');tw(L.door,'x',82*T+2,.43,'io');say('Elle est derrière vous.')});
+   return[3,12]}},
+ {name:'La boule à neige',d:'boule',v2:true,ww:90,wh:17,surf:14,build(){
+   uvSpin('surge');
+   G(0,13,16);cp(13,13);lamp(6,13);
+   sign(1.8,6.8,'3-8 : la boule est secouée, vite ou doucement, sans prévenir.');
+   const b=S(16,13,3,4);trig(15.8,11,3,2,()=>{b.fall=true;b.vy=70;sfx('crack');shake(5);say('Le sol était fatigué.')},{needGround:true});
+   G(19,13,16);cp(20,13);roller(23,33,13,18,150,1);
+   Pl(36.3,11,2);
+   G(39,13,12);cp(40,13);
+   const s1=spk(46,12,3,'up',{hidden:true});trig(43.9,8,1,6,()=>popSpikes(s1,.07));
+   Pl(53,11,2.5,{move:{dx:0,dy:2,period:2.6}});Pl(58,10,2.5,{move:{dx:3,dy:0,period:3}});
+   G(66,13,24);
+   const top=spk(69,6,4,'down',{stopY:13*T});trig(68,5,5,8,()=>{top.fall=true;top.vy=175;sfx('troll')});
+   const s2=spk(76,12,2,'up',{hidden:true});trig(73.9,8,1,6,()=>popSpikes(s2,.07));
+   door(86,13);trig(83,8,1,6,()=>{sfx('door');tw(L.door,'x',80*T+2,.43,'io');say('Elle est derrière vous.')});
+   return[3,12]}},
+ {name:'La laverie',d:'laverie',v2:true,ww:90,wh:17,surf:14,build(){
+   uvSpin('still');
+   G(0,13,9);cp(7,13);lamp(3,13);
+   sign(1.8,6.8,'3-9 : ne vous arrêtez pas, le tambour tourne dès que vous restez immobile.');
+   Pl(11.5,12,2);Pl(16,11,2);Pl(20.5,11.5,2,{move:{dx:2,dy:0,period:2.4}});crumble(Pl(26.5,11,2));Pl(30.5,12,2);
+   G(34,13,6);cp(36,13);spk(38,12,1,'up');
+   const top=spk(36,6,3,'down',{stopY:13*T});trig(35,5,3,8,()=>{top.fall=true;top.vy=175;sfx('troll')});
+   Pl(42.5,11.5,2);crumble(Pl(46.5,10.5,2));Pl(50.5,9.5,2);Pl(54.5,11,2,{move:{dx:0,dy:2,period:2.5}});Pl(59,11.5,2);
+   G(62.5,13,5);cp(64,13);
+   Pl(68.8,11.5,2);
+   G(72,13,18);roller(74,79,13,18,150,1);
+   door(87,13);trig(84.3,8,1,6,()=>{sfx('door');tw(L.door,'x',81*T+2,.43,'io');say('Elle est derrière vous.')});
+   return[3,12]}},
+ {name:'La station',d:'station',v2:true,ww:90,wh:17,surf:14,build(){
+   uvSpin('hop');
+   G(0,13,10);cp(8,13);lamp(4,13);
+   sign(1.8,6.8,'3-10 : quand vous sautez, c’est le monde qui saute.');
+   Pl(12,11.5,3);Pl(16.5,10,3);Pl(21,8.5,3,{move:{dx:3,dy:0,period:3}});
+   G(30,13,12);cp(32,13);
+   const s1=spk(38,12,2,'up',{hidden:true});trig(35.9,8,1,6,()=>popSpikes(s1,.07));
+   Pl(45,11,2.5);Pl(49,9.5,2.5);crumble(Pl(53,8,2.5));Pl(57.5,9.5,2.5,{move:{dx:0,dy:2,period:2.8}});
+   G(63,13,27);cp(64,13);
+   const top=spk(68,6,4,'down',{stopY:13*T});trig(67,5,5,8,()=>{top.fall=true;top.vy=175;sfx('troll')});
+   roller(71,79,13,18,160,1.2);
+   door(87,13);trig(84.5,8,1,6,()=>{sfx('door');tw(L.door,'x',81*T+2,.43,'io');say('Elle est derrière vous.')});
+   return[3,12]}}
 ];
 const ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI','XXII','XXIII','XXIV','XXV','XXVI','XXVII','XXVIII','XXIX','XXX','XXXI','XXXII','XXXIII','XXXIV','XXXV','XXXVI','Bonus','2-1','2-2','2-3','2-4','2-5','2-6','2-7','2-8','2-9','2-10','3-1','3-2','3-3','3-4','3-5','3-6','3-7','3-8','3-9','3-10'];
 const TAUNTS=['Le gamin a eu un petit souci.','On recommence, sans rancune.','C’était prévisible. Pour la ville, pas pour vous.','Presque. Enfin, pas vraiment.','La ville vous salue.','Respirez. La porte vous attend. Peut-être.','Vous apprenez. La ville aussi.','Encore un essai, pour la science.','La ville a gagné cette manche.','Le bonnet est intact. C’est déjà ça.'];
@@ -4483,6 +4532,34 @@ function univSolid(s,x,y,w,h){const d=L.def.d,pl=s.kind=='plat'||h<T;if(!UVB[d])
     const g=cx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#c9b8ea');g.addColorStop(1,'#8f7cc0');cx.fillStyle=g;cx.fillRect(x,y,w,h);cx.fillStyle='#7fd8c0';cx.beginPath();cx.roundRect(x,y,w,10,4);cx.fill();cx.strokeStyle='rgba(60,40,110,.25)';cx.lineWidth=2;for(let i=0;i<w;i+=64){cx.strokeRect(x+i+3,y+16,58,Math.max(0,h-22))}cx.fillStyle='#ffe27a';for(let i=16;i<w;i+=64){cx.beginPath();cx.arc(x+i,y+h*.5,3,0,7);cx.fill()}return true}
   return false}
 
+/* ---- rotations des univers 3-6 à 3-10 : visuelles seulement (les touches ne changent jamais) ---- */
+function uvSpin(kind){
+  const K=AMBOFF?.4:1,TAU=Math.PI*2;
+  let w=0,tgt=0,wasG=true,since=9,dirS=1,ai=0,still=0,tmr=2.5,fast=false,sgn=1;
+  const AMP=[.2,.15,.75,.2,.15,.2];
+  L.rot=0;L.hopY=0;
+  addTick(dt=>{
+    if(!P.alive)return;
+    const jumped=wasG&&!P.ground&&P.vy<-200;wasG=P.ground;since+=dt;
+    if(kind=='perm'){L.rot=AMBOFF?Math.sin(L.t*.5)*.3:L.t*.3*Math.min(1,L.t/2)}
+    else if(kind=='jump'){
+      if(jumped){dirS=-dirS;tgt=dirS*AMP[ai++%AMP.length]*TAU*K;since=0;sfx('boing')}
+      if(P.ground&&since>.55)tgt=0;
+      L.rot+=(tgt-L.rot)*Math.min(1,dt*3.5)}
+    else if(kind=='surge'){
+      tmr-=dt;if(tmr<=0){fast=!fast;tmr=fast?1.6+Math.random()*2:2.5+Math.random()*3.5;sgn=Math.random()<.35?-sgn:sgn;if(fast)sfx('troll')}
+      w+=((fast?2.1:.28)*sgn*K-w)*Math.min(1,dt*(fast?6:1.6));L.rot+=w*dt}
+    else if(kind=='still'){
+      if(P.ground&&Math.abs(P.vx)<15)still+=dt;else still=0;
+      if(still>.4){w+=(2.7*K-w)*Math.min(1,dt*4);L.rot+=w*dt}
+      else{w*=Math.max(0,1-dt*5);const tg=Math.round(L.rot/TAU)*TAU;L.rot+=(tg-L.rot)*Math.min(1,dt*3.2)+w*dt}}
+    else if(kind=='hop'){
+      if(jumped){since=0;dirS=-dirS;sfx('boing')}
+      const u=Math.min(1,since/.75),e=Math.sin(u*Math.PI);
+      L.hopY=since<.75?-110*K*e:0;L.rot=since<.75?dirS*.09*K*e:0}
+  })
+}
+
 /* ====== Marais : mécaniques (lianes, spores, lucioles, nénuphars, escargot, crapaud, taupe, Jardinier) ====== */
 function MXO(){return L.mx||(L.mx={vn:[],sp:[],dk:[],ly:[],sn:[],td:[],ml:[],bs:null,vc:0,da:0,att:null,hist:0})}
 let VNW=450;
@@ -4817,7 +4894,7 @@ function ambient(){if(AMBOFF||mode=='bview'||!L||!L.def||L.def.dark&&L.darkA>.5)
   else if(w==5){for(let k=0;k<3;k++){const y=H*(.55+k*.17),x=((t*(6+k*3)+k*300)%(W+500))-250;const g=cx.createLinearGradient(x,0,x+500,0);g.addColorStop(0,'rgba(150,190,170,0)');g.addColorStop(.5,'rgba(150,190,170,.09)');g.addColorStop(1,'rgba(150,190,170,0)');cx.fillStyle=g;cx.fillRect(x,y-38,500,76)}
     dots(18,(i,a,b,c,d)=>{const x=(a*W+Math.sin(t*.5+i*2)*40+W)%W,y=(b*H*.8+H*.15+Math.cos(t*.4+i)*30),bl=Math.max(0,Math.sin(t*(.8+d)+i*3));if(bl<.05)return;cx.globalAlpha=bl*.9;const g=cx.createRadialGradient(x,y,0,x,y,10);g.addColorStop(0,'rgba(220,255,140,.95)');g.addColorStop(.3,'rgba(190,255,110,.35)');g.addColorStop(1,'rgba(190,255,110,0)');cx.fillStyle=g;cx.fillRect(x-10,y-10,20,20)})}
   cx.restore()}
-function drawWorld(){const B=BGC[lvl];cx.save();worldXf();if(L.rot){cx.fillStyle='#05070c';cx.fillRect(0,0,W,H);cx.translate(W/2,H/2);cx.rotate(L.rot);cx.scale(1.06,1.06);cx.translate(-W/2,-H/2)}if(B.aq)aqBack();else if(B.uv)univBack();else{cx.drawImage(B.sky,0,0);if(L.moon)drawMoonEye()}
+function drawWorld(){const B=BGC[lvl];cx.save();worldXf();if(L.rot||L.hopY){cx.fillStyle='#05070c';cx.fillRect(0,0,W,H);cx.translate(W/2,H/2);cx.rotate(L.rot||0);cx.scale(1.06,1.06);cx.translate(-W/2,-H/2+(L.hopY||0))}if(B.aq)aqBack();else if(B.uv)univBack();else{cx.drawImage(B.sky,0,0);if(L.moon)drawMoonEye()}
   const NE=L.def.d=='neo',MA=L.def.d=='marais';if(!B.aq&&!B.uv)drawLayer(B.far,.15,NE?'#1d0d3a':MA?'#2a1a3a':'#222c44',L.def.surf,true);if(NE)neoBack();if(MA)marBack();if(VIBE)vibeBack(.25);if(!B.aq&&!B.uv)drawLayer(B.mid,.4,NE?'#2c1450':MA?'#141e26':'#2e3952',L.def.surf,false);if(VIBE)vibeBack(.5);
   const sx=L.shake>0?(Math.random()-.5)*L.shake:0,sy=L.shake>0?(Math.random()-.5)*L.shake:0;
   cx.save();cx.translate(sx,sy);cx.scale(Z,Z);cx.translate(-Math.round(cam.x*Z)/Z,-Math.round(cam.y*Z)/Z);
