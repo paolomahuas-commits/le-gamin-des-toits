@@ -4012,9 +4012,9 @@ function aqStep(dt){const a=L.aq;if(!a||mode!='play'&&mode!='trailer')return;con
     case 'whip':{c.cd-=dt;const zx=c.x-62,zy=c.y-98;if(c.st==0&&c.cd<=0&&alive&&px>zx-8&&px<zx+132&&py>zy-6&&py<c.y+6){c.st=1;c.tm=.4;sfx('click')}
       else if(c.st==1){c.tm-=dt;if(c.tm<=0){c.st=2;c.tm=.55;sfx('troll')}}
       else if(c.st==2){c.tm-=dt;if(alive&&P.x+P.w>zx+6&&P.x<zx+122&&P.y+P.h>zy+10&&P.y<c.y)aqKill('whip','L’algue-fouet a retenu votre passage. Elle y tenait.');if(c.tm<=0){c.st=0;c.cd=1.5}}}break;
-    case 'maw':{c.cd-=dt;const hy=c.y-80,dd=Math.hypot(px-c.x,py-hy);if(c.st==0&&c.cd<=0&&dd<232&&alive){c.st=1;c.tm=.4;sfx('click')}
+    case 'maw':{c.cd-=dt;const hy=c.y-80,dd=Math.hypot(px-c.x,py-hy);if(c.st==0&&c.cd<=0&&dd<80&&alive){c.st=1;c.tm=.4;sfx('click')}
       else if(c.st==1){c.tm-=dt;if(c.tm<=0){c.st=2;c.tm=.3;sfx('troll')}}
-      else if(c.st==2){c.tm-=dt;if(alive&&dd<168)aqKill('whip','L’algue-gueule ne mord pas. Enfin, si.');if(c.tm<=0){c.st=0;c.cd=1.4}}}break;
+      else if(c.st==2){c.tm-=dt;if(alive&&dd<56)aqKill('whip','L’algue-gueule ne mord pas. Enfin, si.');if(c.tm<=0){c.st=0;c.cd=1.4}}}break;
     case 'trap':{if(c.st==0&&alive&&!a.grab&&Math.abs(dx)<34&&py>c.y-92&&py<c.y+6){c.st=1;a.grab=c;a.gt=1.7;a.gc=0;a.gp=true;sfx('troll');shake(5);say('Elle vous tient ! Appuyez vite : saut, gauche, droite.',2.2)}
       else if(c.st==3){c.tm-=dt;if(c.tm<=0)c.st=0}}break;
     case 'starf':{if(c.st==0){c.y=c.hy+Math.sin(c.t*2)*3;if(Math.hypot(dx,dy)<7.5*T)c.st=1}
