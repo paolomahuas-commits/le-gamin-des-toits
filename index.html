@@ -1732,7 +1732,7 @@ const LEVELS=[
     trig(158,8,1,6,()=>{if(st)return;st=1;t=0;sfx('troll');say('La porte vous a vu. Elle prend la fuite.',2.4)});
     addTick(dt=>{if(!st)return;t+=dt;
      if(st==1){d.x+=250*dt;if(d.x>=170.2*T){d.x=170.2*T;st=2;t=0;sfx('crack');shake(3);say('Acculée. Elle se retourne.',1.8)}}
-     else if(st==2){if(t>1.3){st=3;t=0;sfx('troll');say('Elle revient. Sautez.',1.6)}}
+     else if(st==2){if(t>2.3){st=3;t=0;sfx('troll');say('Elle revient. Sautez.',1.6)}}
      else if(st==3){d.x-=340*dt;if(P.alive&&P.x+P.w>d.x+4&&P.x<d.x+d.w-4&&P.y+P.h>d.y+8){die(false,{t:'door'});return}
       if(d.x<=158.6*T){d.x=158.6*T;st=4;d.closed=false;sfx('door');say('Étourdie. Vous pouvez entrer.',2.2)}}})}
    return[2,14]}},
@@ -1756,8 +1756,8 @@ const LEVELS=[
    G(92,14,88);cp(94,14);
    const cov=[S(103,10.6,1.4,3.4,{kind:'ground',cover:1}),S(112,10.2,6,.9,{kind:'ground',cover:1}),S(126,10.6,1.4,3.4,{kind:'ground',cover:1}),S(131,10.2,6,.9,{kind:'ground',cover:1}),Pl(121,11.2,2.6,{cover:1})];
    const gt=S(147,6,1.4,8,{kind:'ground'});
-   droneZone(97,145,14,141,gt,cov);
-   {const wl=S(95,14,1,8,{kind:'wall',on:false});trig(99,6,1,8,()=>{if(wl.on)return;wl.on=true;wl.y=14*T;sfx('crack');shake(4);tw(wl,'y',6*T,.6,'out')},{needGround:true})}
+   const dzGo=droneZone(97,145,14,141,gt,cov,true);
+   {const wl=S(95,14,1,8,{kind:'wall',on:false});trig(99,6,1,8,()=>{if(wl.on)return;wl.on=true;wl.y=14*T;wl.indes=1;sfx('crack');shake(4);tw(wl,'y',6*T,.6,'out');after(.65,dzGo)},{needGround:true})}
    cp(150,14);
    crumble(Pl(155,13,2),.3);crumble(Pl(158,12,2),.3);
    jet(162.25,8,.5,6,{kind:'laser',period:2.1,on:.8,phase:.2});jet(166.25,8,.5,6,{kind:'laser',period:2.1,on:.8,phase:1.1});
@@ -1841,7 +1841,7 @@ const LEVELS=[
  {name:'Les lucioles',d:'marais',v2:true,ww:190,wh:17,surf:14,build(){
    G(0,14,10);sign(3,11.3,'Le soir tombe. Les lucioles s’en occupent.');
    G(13,14,9);cp(14,14);darkZone(24,64);sign(21,11.3,'Elles éclairent là où elles veulent.');
-   trig(17,8,1,6,()=>{if(flags.wipe)return;flags.wipe=1;P.vx=0;keys.left=keys.right=false;sfx('troll');L.fx={type:'wipe',t:0,d:60,pick:null,sel:0,end:()=>{keys.left=keys.right=false;say('Votre progression est intacte.',2.4)}}});
+   trig(17,8,1,6,()=>{if(flags.wipe)return;flags.wipe=1;P.vx=0;keys.left=keys.right=false;sfx('troll');L.fx={type:'wipe',t:0,d:60,pick:null,sel:0,end:()=>{keys.left=keys.right=false;if(CO.on){say('Votre progression est intacte.',2.4);return}const sv={l:lvl,cp:cpSave,x:P.x,y:P.y,f:P.face,g:GOD};lvl=0;cpSave=null;GOD=1;respawn();let tt=0;addTick(dt=>{tt+=dt;if(tt>=5&&!sv.done){sv.done=1;GOD=sv.g;lvl=sv.l;cpSave=sv.cp;respawn();P.x=sv.x;P.y=sv.y;P.face=sv.f;snapCam();sfx('troll');say('C’est une blague.',2.6)}})}}});
    G(25,14,10);const h8=spk(30,13,2,'up',{hidden:true,tall:true});trig(28.4,8,1,6,()=>popSpikes(h8,.07));
    lily(37,14,2.2);lily(41,13.2,2.2);lily(45,14,2.2);
    G(49,14,15);cp(50,14);mole(53,14);spk(57,13,3,'up');mole(61,14);
@@ -1878,7 +1878,7 @@ const LEVELS=[
    let a=0;trig(163,8,1,6,()=>{d.hide=false;d.closed=false;a=.01;sfx('troll');say('La porte se balance. Entrez quand elle passe.',3)});
    addTick(dt=>{if(!a)return;a+=dt;d.x=176*T+2+Math.sin(a*1.7)*4.5*T;d.y=14*T-48});
    return[2,14]}},
- {name:'Le Jardinier',d:'marais',v2:true,ww:190,wh:17,surf:14,build(){
+ {name:'Le Jardinier',d:'marais',v2:true,ww:165,wh:17,surf:14,build(){
    G(0,14,10);sign(3,11.3,'Dernier jardin. Il a un propriétaire.');
    lily(12,14,2.2);lily(16,14,2.2);G(20,14,13);cp(21,14);
    spore(25,14);spk(29,13,2,'up');
@@ -1888,10 +1888,10 @@ const LEVELS=[
    lily(64,14,2.2);lily(68,13.2,2.2);lily(72,14,2.2);G(76,14,16);cp(77,14);
    const h5=spk(80,13,2,'up',{hidden:true,tall:true});trig(78.4,8,1,6,()=>popSpikes(h5,.07));
    toad(84,14,3.4,5);
-   G(89,14,98);cp(90,14);
-   door(176,14);L.door.hide=true;L.door.closed=true;
+   G(89,14,70);cp(90,14);
+   door(156,14);L.door.hide=true;L.door.closed=true;
    sign(93,11.3,'Le Jardinier arrive. Il a des ciseaux. Et des idées.');
-   jardinier(97,175,14,92);
+   jardinier(97,155,14,92);
    {const wl=S(88,14,1,8,{kind:'wall',on:false});trig(90.6,6,1,8,()=>{if(wl.on)return;wl.on=true;wl.y=14*T;sfx('crack');shake(4);tw(wl,'y',6*T,.6,'out')},{needGround:true})}
    addTick(dt=>{const b=L.mx.bs;if(b&&b.st==2&&L.door.closed&&b.t>1.6)L.door.closed=false});
    return[2,14]}},
@@ -1924,7 +1924,7 @@ const LEVELS=[
    A(122,11);cp(121,17);
    aqProp('alg_lam',121,17);aqProp('cor_brain',129,13,{sc:.8});aqProp('alg_fan',139,17);aqProp('cor_branch',143,17);
    sign(141.5,12.3,'La sortie. Elle n’est pas gardée. Pour une fois.');
-   A(137,9);aqAdd('decoy',30,9);aqAdd('camo',92,16);aqAdd('lure',108,14.5);
+   A(137,9);aqAdd('decoy',30,9);F('guppy',30,6,{});F('guppy',103,6,{});aqAdd('camo',92,16);aqAdd('lure',108,14.5);
    /* plus dur */F('jel_f',24,9,{dr:30,dv:11});F('jel_e',32,13,{dr:22,dv:11});F('jel_f',49,12,{dr:24,dv:11});F('jel_e',75,11,{dr:26,dv:11});F('jel_f',112,8,{dr:30,dv:11});F('jel_e',100,12,{dr:24,dv:11});F('jel_f',142,10,{dr:22,dv:11});F('pir_g',60,12,{x1:80});F('pir_r',108,13,{});F('star_m',116,10);aqAdd('maw',70,17);aqAdd('maw',140,17);A(130,14);
    aqSil('school',22,{y:.45,d:9,msg:'Des ombres passent. Rien à voir avec vous.'});aqSil('whale',100,{y:.5,d:15,snd:1,msg:'Quelque chose de très grand vient de passer. Continuez de nager.'});
    door(146,17);
@@ -1954,7 +1954,7 @@ const LEVELS=[
    aqAdd('whip',165,18);
    A(131,10);cp(128,18);
    aqProp('cor_brain',124,18);aqProp('alg_fan',133,18);aqProp('alg_lam',141,18);aqProp('cor_branch',152,18);aqProp('cor_organ',158,18);
-   A(146,6);aqAdd('lure',22,15);aqAdd('net',30,0,{trig:46,x1:172,sp:100});aqAdd('eel',0,0,{trig:90});aqAdd('decoy',140,11);
+   A(146,6);aqAdd('lure',22,15);aqAdd('net',30,0,{trig:46,x1:172,sp:100});aqAdd('eel',0,0,{trig:90});aqAdd('decoy',140,11);F('guppy',47,6,{});F('guppy',100,6,{});F('guppy',120,6,{});
    /* plus dur */F('jel_f',14,11,{dr:30,dv:11});F('jel_e',28,13,{dr:24,dv:11});F('jel_f',80,12,{dr:30,dv:11});F('jel_e',117,10,{dr:26,dv:11});F('jel_f',140,12,{dr:28,dv:11});F('jel_e',156,11,{dr:24,dv:11});F('pir_r',96,13,{});F('star_r',100,10);F('pir_g',130,10,{x1:160});aqAdd('maw',22,17);aqAdd('maw',150,18);aqAdd('maw',72,18);
    aqSil('manta',28,{y:.4,d:12,msg:'Une raie, très haut. Elle passe son chemin.'});aqSil('shark',100,{y:.45,dir:-1,d:11,snd:1,msg:'Un requin, de loin. Pour l’instant.'});
    door(170,18);
@@ -2001,7 +2001,7 @@ const LEVELS=[
    R(42,13,5,3);R(58,17,5,2);R(66,12,5,2);
    A(50,21);A(62,9);cp(56,24);aqProp('cor_branch',44,25);aqProp('alg_lam',60,24);
    /* le grand large : le requin-marteau */
-   F('sh_h',78,10,{x1:106,amp:2.7});F('jel_f',84,17,{dr:24,dv:9.6});F('jel_e',100,18,{dr:20,dv:9.6});
+   F('sh_h',78,10,{x1:106,amp:3.4});F('jel_f',84,17,{dr:24,dv:9.6});F('jel_e',100,18,{dr:20,dv:9.6});
    aqAdd('maw',86,24);aqAdd('whip',96,25);aqProp('alg_glow',92,25);aqProp('cor_organ',104,25);
    A(80,20);A(94,14);A(108,8);cp(100,25);
    /* le couloir du requin noir, ou la voie des piranhas au-dessus */
@@ -2058,7 +2058,7 @@ const LEVELS=[
    G(76,13,14);cp(77,13);fs(82,3);hs(87,2);
    Pl(93,11.5,2);Pl(97,10,2);Pl(101,8.5,2,{move:{dx:0,dy:2,period:2.2}});crumble(Pl(105,10,2));Pl(109,11,2);
    G(113,13,27);cp(114,13);roller(116,127,13,18,200,.8);hs(124.5,2);
-   door(137,13);uvDoor('boite');uvScare(41,'masque');
+   door(137,13);uvDoor('boite');
    return[3,12]}},
  {name:'La boule à neige',d:'boule',v2:true,ww:140,wh:17,surf:14,build(){
    uvSpin('surge');
@@ -2091,7 +2091,7 @@ const LEVELS=[
    G(67,13,6);cp(68,13);spk(71,12,1,'up');
    Pl(75,11.5,1.8);crumble(Pl(79,10.5,1.8));Pl(83,9.5,1.8,{move:{dx:2.5,dy:0,period:2.2}});Pl(89,10.5,1.8);Pl(93,11.5,1.8,{move:{dx:0,dy:2,period:2.1}});
    G(98,13,42);cp(99,13);roller(102,112,13,18,210,.8);fs(114,3);hs(120,2);roller(124,131,13,18,200,.5);
-   door(137,13);uvDoor('laverie');uvScare(69,'ombre');
+   door(137,13);uvDoor('laverie');
    return[3,12]}},
  {name:'La station',d:'station',v2:true,ww:140,wh:17,surf:14,build(){
    uvSpin('hop');
@@ -3674,8 +3674,8 @@ function nxBoom(x,y,r=62,col=0){const n=NXO();n.ex.push({x,y,t:0});shake(5);sfx(
   for(let i=0;i<6;i++)parts.push({x:x+(Math.random()-.5)*20,y:y-8,vx:(Math.random()-.5)*90,vy:-30-Math.random()*70,g:-40,s:5+Math.random()*5,life:1,c:'rgba(120,110,150,.4)'});
   if(P.alive&&Math.hypot(P.x+P.w/2-x,P.y+P.h/2-(y-10))<r&&!losBlocked(x,y-10,P.x+P.w/2,P.y+P.h/2))die(0,{t:'drone'})}
 /* --- drones --- */
-function droneZone(x0,x1,gy,leverX,gate,cov){const n=NXO();n.mn=[];n.dz={x0:x0*T,x1:x1*T,gy:gy*T,lx:leverX*T,gate,cov:cov||[],st:0,t:0,dr:[],k:0,nk:0,lever:null};
-  trig(x0,gy-8,1,10,()=>{const d=n.dz;d.st=1;d.t=0;say('Drones en approche. Tenez trente secondes.',3.2);sfx('troll')})}
+function droneZone(x0,x1,gy,leverX,gate,cov,manual){const n=NXO();n.mn=[];n.dz={x0:x0*T,x1:x1*T,gy:gy*T,lx:leverX*T,gate,cov:cov||[],st:0,t:0,dr:[],k:0,nk:0,lever:null};
+  const go=()=>{const d=n.dz;if(d.st)return;d.st=1;d.t=0;say('Drones en approche. Tenez trente secondes.',3.2);sfx('troll')};if(!manual)trig(x0,gy-8,1,10,go);return go}
 /* en cordée, un drone vise le joueur le plus proche de lui : le partenaire peut les attirer */
 function dzU(r,px){const g=CO.G;if(CO.on&&g.ok&&g.al&&!g.hd&&Math.abs(g.x+9-r.x)<Math.abs(px-r.x))return{x:g.x+9,f:g.f<0?-1:1,v:g.vx};return{x:px,f:P.face,v:P.vx}}
 function dzStep(dt){const n=L.nx,d=n.dz;if(!d||d.st==0)return;const px=P.x+P.w/2;
@@ -4030,9 +4030,9 @@ const AQK={
  pir_r:{spr:'pir_r',hw:13,hh:7,k:'dash',sp:390},
  pir_g:{spr:'pir_g',hw:13,hh:7,k:'zig',sp:125},
  pir_b:{spr:'pir_b',hw:16,hh:8,k:'line',sp:300},
- sh_g:{spr:'sh_g',hw:66,hh:15,k:'track',sp:111},
- sh_h:{spr:'sh_h',hw:76,hh:16,k:'patrol',sp:106,sc:1.15},
- sh_k:{spr:'sh_k',hw:76,hh:17,k:'charge',sp:430},
+ sh_g:{spr:'sh_g',hw:66,hh:15,k:'track',sp:139},
+ sh_h:{spr:'sh_h',hw:76,hh:20,k:'patrol',sp:133,sc:1.15},
+ sh_k:{spr:'sh_k',hw:76,hh:17,k:'charge',sp:538},
  whip:{spr:'alg_whip',k:'whip'},maw:{spr:'alg_maw',k:'maw'},trap:{spr:'alg_lam',k:'trap'},
  star_r:{spr:'star_r',hw:12,hh:12,k:'starf'},star_m:{spr:'star_m',hw:14,hh:14,k:'starm'},
  jel_f:{spr:'jel_f',hw:20,hh:24,k:'jelly',fx:'slow'},jel_e:{spr:'jel_e',hw:15,hh:20,k:'jelly',fx:'zap'},jel_g:{spr:'jel_g',hw:17,hh:22,k:'jelly',fx:'ghost'},
@@ -4266,11 +4266,11 @@ function aqCapStep(c,dt,a,px,py,alive){const bs=a.bs;c.t+=dt;const lo=(c.guard?4
   if(c.st==0){c.tm-=dt;const tx=Math.max(lo,Math.min(hi,px+c.side*11*T));c.x+=Math.sign(tx-c.x)*Math.min(Math.abs(tx-c.x),150*dt);const ty=Math.max(a.sy+52,Math.min(17*T-34,py));c.y+=(ty-c.y)*Math.min(1,dt*1.1);c.face=px<c.x?-1:1;
     if(c.tm<=0){c.st=1;c.tm=c.guard?.8:bs.hp>=3?1.2:bs.hp==2?1.05:.9;sfx('troll')}}
   else if(c.st==1){c.tm-=dt;c.face=px<c.x?-1:1;if(c.tm>(c.guard?.28:.62))c.y+=(Math.max(a.sy+52,Math.min(17*T-34,py))-c.y)*Math.min(1,dt*6);if(c.tm<=0){c.st=2;c.vx=c.face*spd;c.ex=px+c.face*8*T;c.k=0;sfx('boom')}}
-  else if(c.st==2){c.x+=c.vx*dt;c.k+=dt;const fr=c.x+c.face*c.hw*.9;
+  else if(c.st==2){c.x+=c.vx*dt;c.k+=dt;if(c.x<lo-2*T||c.x>hi+2*T){c.x=Math.max(lo-2*T,Math.min(hi+2*T,c.x));c.st=4;c.tm=1.1}const fr=c.x+c.face*c.hw*.9;
     if(aqSolidAt(fr,c.y,10)){if(c.guard){c.st=4;c.tm=1.2;c.x-=c.face*30;shake(3)}else aqCapHit(c,'mur')}
     else if((c.face>0&&c.x>=c.ex)||(c.face<0&&c.x<=c.ex)||c.k>2.2){c.st=4;c.tm=c.guard?1.3:1.1}}
-  else if(c.st==4){c.tm-=dt;c.x-=c.face*40*dt;if(c.tm<=0){c.st=0;c.tm=c.guard?1.4:bs.hp>=3?1.5:bs.hp==2?1.2:.9;c.side=Math.random()<.5?-1:1}}
-  else if(c.st==3){c.tm-=dt;c.rot=Math.sin(c.t*14)*.12;if(c.tm<=0){c.st=0;c.tm=1.2;c.rot=0;c.side=Math.random()<.5?-1:1}}
+  else if(c.st==4){c.tm-=dt;c.x-=c.face*40*dt;c.x=Math.max(lo-2*T,Math.min(hi+2*T,c.x));if(c.tm<=0){c.st=0;c.tm=c.guard?1.4:bs.hp>=3?1.5:bs.hp==2?1.2:.9;c.side=Math.random()<.5?-1:1}}
+  else if(c.st==3){c.tm-=dt;c.x=Math.max(lo-2*T,Math.min(hi+2*T,c.x));c.rot=Math.sin(c.t*14)*.12;if(c.tm<=0){c.st=0;c.tm=1.2;c.rot=0;c.side=Math.random()<.5?-1:1}}
   else if(c.st==6){c.tm-=dt;c.rot+=dt*.7;c.y+=60*dt;c.a=Math.max(0,c.tm/3.4);if(Math.random()<dt*6)aqBubs(c.x+(Math.random()-.5)*160,c.y,1);if(c.tm<=0){bs.cap=null}}
   if(alive&&c.st!=3&&c.st!=6&&aqHit(c))aqKill('bite','Le Capitaine ne perd pas son temps. Vous, si.')}
 function aqBossStep(dt,a,px,py,alive){const bs=a.bs;bs.t+=dt;bs.mark+=dt;const SY=a.sy;
@@ -4677,10 +4677,10 @@ function uvSpike(s,k){
   return true}
 
 /* ====== Silhouettes qui surgissent (3-6 à 3-10) ====== */
-function uvScareSnd(){if(!sound||!AC)return;try{tone(78,1.2,'sawtooth',0,.55,38);tone(83,1.2,'square',0,.35,40);tone(233,1,'sawtooth',0,.4,150);tone(247,1,'sawtooth',0,.32,160);tone(1750,.55,'sine',0,.3,820);tone(1850,.5,'triangle',.04,.2,900);noise(.7,.9,3200)}catch(e){}}
-function uvScareDraw(sc){const t=sc.t,D=1.3;if(!sc.on||t>D)return;const a=Math.max(0,Math.min(1,(D-t)/.35)),s=t<.25?.05+1.35*(t/.25)**2:1.4+Math.sin(t*28)*.02;
-  cx.save();cx.fillStyle=`rgba(0,0,0,${(.9*a).toFixed(2)})`;cx.fillRect(0,0,W,H);if(t<.1){cx.fillStyle=`rgba(255,255,255,${(.8*(1-t/.1)).toFixed(2)})`;cx.fillRect(0,0,W,H)}
-  cx.translate(W/2+(t>.25?(Math.random()-.5)*8:0),H/2+30);cx.scale(s,s);cx.globalAlpha=a;cx.lineJoin='round';
+function uvScareSnd(){if(!sound||!AC)return;try{tone(78,2,'sawtooth',0,.9,38);tone(83,2,'square',0,.6,40);tone(233,1.6,'sawtooth',0,.65,150);tone(247,1.6,'sawtooth',0,.55,160);tone(1750,.9,'sine',0,.5,820);tone(1850,.8,'triangle',.04,.35,900);tone(110,1.4,'square',.35,.5,55);tone(2400,.5,'sine',.3,.3,1200);noise(1.2,1,3200);noise(.6,.8,900)}catch(e){}}
+function uvScareDraw(sc){const t=sc.t,D=1.9;if(!sc.on||t>D)return;const a=Math.max(0,Math.min(1,(D-t)/.35)),s=t<.25?.05+1.35*(t/.25)**2:1.4+Math.sin(t*28)*.02;
+  cx.save();cx.fillStyle=`rgba(0,0,0,${(.9*a).toFixed(2)})`;cx.fillRect(0,0,W,H);if(t<.7){cx.fillStyle=`rgba(200,0,0,${(.35*(1-t/.7)*(.6+.4*Math.sin(t*50))).toFixed(2)})`;cx.fillRect(0,0,W,H)}if(t<.1){cx.fillStyle=`rgba(255,255,255,${(.8*(1-t/.1)).toFixed(2)})`;cx.fillRect(0,0,W,H)}
+  cx.translate(W/2+(t>.25?(Math.random()-.5)*22:0),H/2+30+(t>.25?(Math.random()-.5)*14:0));cx.scale(s,s);cx.globalAlpha=a;cx.lineJoin='round';
   if(sc.k=='ombre'){cx.fillStyle='#0b0b10';cx.strokeStyle='#7a1a28';cx.lineWidth=5;cx.beginPath();cx.moveTo(-210,200);cx.quadraticCurveTo(-190,-30,-60,-50);cx.lineTo(60,-50);cx.quadraticCurveTo(190,-30,210,200);cx.closePath();cx.fill();cx.stroke();
     cx.beginPath();cx.ellipse(0,-150,68,88,0,0,7);cx.fill();cx.stroke();
     for(const sd of [-1,1]){cx.beginPath();cx.moveTo(sd*190,40);cx.quadraticCurveTo(sd*260,60,sd*250,170);for(let i=0;i<4;i++){cx.lineTo(sd*(262-i*14),190+(i%2)*14)}cx.lineTo(sd*205,120);cx.closePath();cx.fill();cx.stroke()}
@@ -4696,8 +4696,8 @@ function uvScareDraw(sc){const t=sc.t,D=1.3;if(!sc.on||t>D)return;const a=Math.m
     cx.fillStyle='#b0201a';cx.beginPath();cx.arc(0,0,86,0,7);cx.fill();cx.fillStyle='#050508';cx.beginPath();cx.ellipse(0,0,16,68,0,0,7);cx.fill();cx.fillStyle='rgba(255,255,255,.85)';cx.beginPath();cx.arc(-26,-30,10,0,7);cx.fill()}
   cx.restore()}
 function uvScare(x,kind){const sc={on:0,t:0,k:kind};
-  trig(x,4,1.2,10,()=>{if(sc.on)return;sc.on=1;sc.t=0;uvScareSnd()});
-  addTick(dt=>{if(sc.on){sc.t+=dt;if(sc.t>1.3)sc.on=0}});
+  trig(x,4,1.2,10,()=>{if(sc.on)return;sc.on=1;sc.t=0;uvScareSnd();shake(9)});
+  addTick(dt=>{if(sc.on){sc.t+=dt;if(sc.t>1.9)sc.on=0}});
   const o=L.hud;L.hud=()=>{if(o)o();uvScareDraw(sc)}}
 
 /* ====== Animations de mort par cause + habillage par monde ====== */
@@ -4862,7 +4862,7 @@ function mxStep(dt){const m=L.mx;const px=P.x+P.w/2,fy=P.y+P.h;
     else if(s.mx=='snail'){const k=s.sn,on=P.alive&&P.on===s;if(on)k.occ+=dt;else k.occ=0;
       if(k.nap>0){k.nap-=dt;if(k.drop&&k.nap<2.25){const len=Math.hypot(k.bx-k.ax,k.by-k.ay)||1;if(!k.fl){k.fl=1;sfx('troll');mxBub(k,'Je tombe de sommeil !',1.4)}k.u=Math.min(1,k.u+720*dt/len);if(k.u>=1){k.nap=0;k.arr=1;k.wait=.8;shake(4);sfx('land')}}else if(k.nap<=0)mxBub(k,'…Où en étais-je ?',1.6)}
       else if(k.wait>0)k.wait-=dt;
-      else{let want=0;if(on)want=1;else if(k.occ==0&&k.u>0)want=(k.idle>3.5)?-1:0;
+      else{let want=0;if(on)want=1;else if(k.occ==0&&k.u>0&&!(k.drop&&k.fl))want=(k.idle>3.5)?-1:0;
         if(on)k.idle=0;else k.idle+=dt;
         if(want){const len=Math.hypot(k.bx-k.ax,k.by-k.ay)||1,du=want*34*dt/len;const nu=clamp(k.u+du,0,1);
           if(on&&!k.napped&&k.naps&&nu>(k.drop?.36:.45)&&k.u<=(k.drop?.36:.45)){k.napped=true;k.nap=2.6;mxBub(k,'Zzz… une petite sieste.',2.6);sfxT(180,.6,'sine',0,.03,120)}
