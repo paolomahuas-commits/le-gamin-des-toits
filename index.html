@@ -2094,7 +2094,7 @@ const LEVELS=[
    door(137,13);uvDoor('laverie');uvScare(69,'chemise');
    return[3,12]}},
  {name:'La station',d:'station',v2:true,ww:140,wh:17,surf:14,build(){
-   uvSpin('hop');
+   uvSpin('multi');L.spinK='hop';
    const hs=(x,n)=>{const s=spk(x,12,n,'up',{hidden:true});trig(x-2.1,8,1,6,()=>popSpikes(s,.07))};
    const fs=(x,n)=>{const t=spk(x,6,n,'down',{stopY:13*T});trig(x-1,5,n+1,8,()=>{t.fall=true;t.vy=175;sfx('troll')})};
    G(0,13,10);cp(8,13);lamp(4,13);
@@ -2104,7 +2104,7 @@ const LEVELS=[
    Pl(43,11,2.2);Pl(47,9.5,2.2);crumble(Pl(51,8,2.2));Pl(55.5,9.5,2.2,{move:{dx:0,dy:2,period:2.4}});Pl(54.6,4.9,2.2);bsWarp({x:55.7,gy:4.9,tx:104,tgy:13,msg:'Un passage de service derrière le quai. Le chef de gare ne l’a jamais signalé.'});
    G(61,13,14);cp(62,13);fs(66,4);roller(69,74,13,18,210,.5);
    Pl(78,11.5,2);Pl(82,10,2);crumble(Pl(86,8.5,2));Pl(90,10,2);Pl(94,11.5,2,{move:{dx:3,dy:0,period:2.4}});
-   G(102,13,38);cp(103,13);hs(108,2);cp(114.5,13);Pl(115.5,10,3);Pl(131.5,10,3);bsBoss({kind:'board',xl:119,xr:131,gy:13,tx:116,lev:[{lx:117,ly:10,bx:122.5},{lx:133,ly:10,bx:127.5}],msg:'Le tableau des départs a tout annulé, y compris vous. Deux leviers retiennent des contrepoids : lâchez-en un sous le tableau.'});
+   G(102,13,38);cp(103,13);hs(108,2);cp(114.5,13);bsRelay({kind:'relay',xl:118,xr:131,gy:13,tx:116,n:10,msg:'Le tableau a dix départs à valider. Chaque levier en lance un et réveille un des cinq mondes. Allez d’un levier à l’autre, entre les pics.'});
    door(137,13,{closed:true});uvDoor('station');uvScare(39.6,'train');
    return[3,12]}},
  {name:'Le potager',d:'potager',v2:true,ww:190,wh:17,surf:14,build(){
@@ -4680,27 +4680,29 @@ function univSolid(s,x,y,w,h){const d=L.def.d,pl=s.kind=='plat'||h<T;if(!UVB[d])
 
 /* ---- rotations des univers 3-6 à 3-10 : visuelles seulement (les touches ne changent jamais) ---- */
 function uvSpin(kind){
-  const K=AMBOFF?.4:1,TAU=Math.PI*2;
-  let w=0,tgt=0,wasG=true,since=9,dirS=1,still=0,tmr=2.5,fast=false,sgn=1,last=-1,hopA=110,hopT=.75,tilt=.09;
+  const TAU=Math.PI*2;
+  let prevK=null,snap=0,w=0,tgt=0,wasG=true,since=9,dirS=1,still=0,tmr=2.5,fast=false,sgn=1,last=-1,hopA=110,hopT=.75,tilt=.09;
   L.rot=0;L.hopY=0;
   const PAT=[.25,.25,.5,.2,1,.25,.75,.15,1,.5];
   addTick(dt=>{
     if(!P.alive)return;
+    const K=(AMBOFF?.4:1)*(L.spinI||1);
+    const kd=kind=='multi'?L.spinK:kind;if(kind=='multi'){if(kd!==prevK){prevK=kd;w=0;fast=false;tmr=2.5;since=9;still=0;tgt=0;snap=.9;L.hopY=0}if(snap>0){snap-=dt;L.rot+=(Math.round(L.rot/TAU)*TAU-L.rot)*Math.min(1,dt*4);if(kd!=='hop')L.hopY=0}}
     const jumped=wasG&&!P.ground&&P.vy<-200;wasG=P.ground;since+=dt;
-    if(kind=='perm'){L.rot=AMBOFF?Math.sin(L.t*.5)*.3:L.t*.33*Math.min(1,L.t/2)}
-    else if(kind=='jump'){
+    if(kd=='perm'){L.rot=AMBOFF?Math.sin(L.t*.5)*.3:L.t*.33*Math.min(1,L.t/2)}
+    else if(kd=='jump'){
       if(jumped){let k;do{k=Math.floor(Math.random()*PAT.length)}while(k==last);last=k;if(Math.random()<.5)dirS=-dirS;tgt=L.rot+dirS*PAT[k]*TAU*K;since=0;sfx('boing')}
       if(P.ground&&since>.55){const full=Math.round(L.rot/TAU)*TAU;tgt=Math.abs(L.rot-full)<.6?full:(Math.abs(L.rot)>TAU*.8?full:0)}
       L.rot+=(tgt-L.rot)*Math.min(1,dt*3.5);
       if(P.ground&&Math.abs(tgt-L.rot)<.02&&Math.abs(tgt)>=TAU*.9){L.rot-=tgt;tgt=0}}
-    else if(kind=='surge'){
+    else if(kd=='surge'){
       tmr-=dt;if(tmr<=0){fast=!fast;tmr=fast?1.6+Math.random()*2:2.5+Math.random()*3.5;sgn=Math.random()<.35?-sgn:sgn;if(fast)sfx('troll')}
       w+=((fast?2.1:.28)*sgn*K-w)*Math.min(1,dt*(fast?6:1.6));L.rot+=w*dt}
-    else if(kind=='still'){
+    else if(kd=='still'){
       if(P.ground&&Math.abs(P.vx)<15)still+=dt;else still=0;
       if(still>.2){w+=(3.4*K-w)*Math.min(1,dt*9);L.rot+=w*dt}
       else{w*=Math.max(0,1-dt*5);const tg=Math.round(L.rot/TAU)*TAU;L.rot+=(tg-L.rot)*Math.min(1,dt*3.2)+w*dt}}
-    else if(kind=='hop'){
+    else if(kd=='hop'){
       if(jumped){since=0;if(Math.random()<.5)dirS=-dirS;hopA=(150+Math.random()*190)*K;hopT=.7+Math.random()*.5;tilt=(.05+Math.random()*.16)*K;sfx('boing')}
       const u=Math.min(1,since/hopT),e=Math.sin(u*Math.PI);
       L.hopY=since<hopT?-hopA*e:0;L.rot=since<hopT?dirS*tilt*e:0}
@@ -5197,7 +5199,7 @@ function bsRexDraw(x,y,dir,k){cx.save();cx.translate(x,y);cx.scale(dir,1);
   cx.restore();
   if(k.armed){cx.strokeStyle='rgba(255,230,120,'+pulse+')';cx.lineWidth=2;cx.beginPath();cx.arc(40,-140,16+4*pulse,0,7);cx.stroke();glow(40,-140,34,'rgba(255,200,60,.45)')}
   cx.restore()}
-function bsBoardDraw(x,y,k){const W=390,H=104,ph=k.ph||1,cols=13,cw=W/cols-3,rows=['DÉPARTS',['À L’HEURE','RETARDÉ','SUPPRIMÉ'][ph-1],['VOIE 1','VOIE 2','VOIE 3'][ph-1]];
+function bsBoardDraw(x,y,k){const W=390,H=104,ph=k.ph||1,cols=13,cw=W/cols-3,rows=k.rows||['DÉPARTS',['À L’HEURE','RETARDÉ','SUPPRIMÉ'][ph-1],['VOIE 1','VOIE 2','VOIE 3'][ph-1]];
   cx.save();cx.translate(x,y);
   cx.strokeStyle='#2a2f38';cx.lineWidth=5;cx.beginPath();cx.moveTo(-W/2+30,-H/2);cx.lineTo(-W/2+30,-420);cx.moveTo(W/2-30,-H/2);cx.lineTo(W/2-30,-420);cx.stroke();
   cx.strokeStyle='#454b58';cx.lineWidth=2;cx.setLineDash([6,6]);cx.beginPath();cx.moveTo(-W/2+30,-H/2);cx.lineTo(-W/2+30,-420);cx.moveTo(W/2-30,-H/2);cx.lineTo(W/2-30,-420);cx.stroke();cx.setLineDash([]);
@@ -5344,11 +5346,38 @@ function bsLeap(o){const c={x:o.x*T,y:o.gy*T,hx:o.x*T,hy:o.gy*T,st:0,t:0,dir:-1,
   addDraw(()=>{if(!vis(c.x-80,c.y-110,160,140)&&c.st!=1)return;
     if(c.st==1){cx.save();cx.translate(c.tx,c.ty);cx.strokeStyle='rgba(255,40,40,'+(.5+.4*Math.sin(c.t*24))+')';cx.lineWidth=3;cx.beginPath();cx.ellipse(0,0,26,8,0,0,7);cx.moveTo(-16,-5);cx.lineTo(16,5);cx.moveTo(16,-5);cx.lineTo(-16,5);cx.stroke();cx.restore();bsWarn(c.x,c.y-70)}
     bsLeapDraw(o.kind,c.x,c.y,c.dir,c.st==4?3:c.st,c.t)})}
+/* ====== station : le relais des dix départs (remplace le combat contre le tableau) ====== */
+function bsRelay(o){const L0=o.xl*T,R0=o.xr*T,gy=o.gy*T,N=o.n||10,mid=(L0+R0)/2;
+  const MODES=[['perm','HORLOGE','l’horloge : le monde tourne sans fin.'],['jump','BOÎTE','la boîte à musique : chaque saut le fait tourner.'],['surge','NEIGE','la boule à neige : il est secoué sans prévenir.'],['still','LAVERIE','la laverie : il tourne dès que vous restez immobile.'],['hop','STATION','la station : chaque saut le fait sauter.']];
+  const CNT=[1,2,2,3,3,3,3,4,4,4];
+  const c={st:'wait',t:0,n:flags.relayN||0,side:0,sl:[],hp:3,fall:[]};L.bsb=c;c.side=c.n%2;
+  const lev=[{x:o.xl*T+T*1.2,on:false},{x:o.xr*T-T*1.2,on:false}];c.lev=lev;
+  for(let x=o.xl+3;x<=o.xr-2;x+=2){const s=spk(x,o.gy-1,1,'up',{hidden:true});c.sl.push({s,wt:0,on:false,x:x*T+T/2})}
+  const setPat=(wt)=>{const k=Math.min(N,Math.max(1,c.n)),cnt=CNT[k-1],idx=c.sl.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}const pick=new Set(idx.slice(0,cnt));
+    c.sl.forEach((q,i)=>{if(pick.has(i)){if(!q.on){q.on=true;q.wt=wt}}else{q.wt=0;if(q.on){q.on=false;tw(q.s,'out',0,.15,'out')}}})};
+  const apply=()=>{const m=MODES[(c.n-1)%5];L.spinK=m[0];L.spinI=c.n>5?1.4:1;c.mode=m};
+  if(c.n>0)apply();else{L.spinK=L.spinK||'hop'}
+  const board=()=>c.n>=N?['DÉPARTS','ARRIVÉE','VOIE 10']:['DÉPARTS','DÉPART '+c.n+'/'+N,c.n?c.mode[1]:'EN ATTENTE'];
+  let mdone=false;
+  addTick(dt=>{if(!P.alive)return;c.t+=dt;const px=P.x+P.w/2,fy=P.y+P.h;
+    if(c.st=='wait'){if(px>o.tx*T){c.st='run';c.t=0;sfx('boom');shake(5);say(o.msg,3.6);if(c.n>0)setPat(1)}return}
+    if(c.st=='done')return;
+    for(const q of c.sl){if(q.wt>0){q.wt-=dt;if(q.wt<=0){q.wt=0;tw(q.s,'out',1,.08,'out');sfx('spike')}}}
+    const li=c.n%2;const v=lev[li];
+    if(Math.abs(px-v.x)<26&&fy>gy-22&&P.ground){c.n++;flags.relayN=c.n;mdone=false;apply();sfx('boom');shake(6);L.flash=.2;
+      if(c.n>=N){c.st='done';for(const q of c.sl){q.wt=0;q.on=false;tw(q.s,'out',0,.2,'out')}L.spinK=null;const d=L.door;if(d){d.closed=false;sfx('door')}say('Dix départs validés. Le tableau affiche « ARRIVÉE ». La porte est ouverte.',3.4);return}
+      setPat(1);say('Départ '+c.n+'/'+N+' : '+c.mode[2],2.6)}
+    if(c.n>=6&&c.n<N&&!mdone){const past=li==1?px>mid:px<mid;if(past&&Math.abs(px-mid)>40){mdone=true;setPat(.8)}}});
+  addDraw(()=>{if(!vis(L0-200,gy-440,R0-L0+400,460))return;
+    cx.fillStyle='#262a34';for(const bx of[L0-110,R0+110]){cx.fillRect(bx-9,gy-56,18,56);cx.fillStyle='#a02020';cx.fillRect(bx-15,gy-62,30,8);cx.fillStyle='#262a34'}
+    bsBoardDraw(mid,gy-165,{ph:1,rows:board(),ko:false,sig:c.n>=N,armed:false});
+    for(const q of c.sl)if(q.wt>0){cx.fillStyle='rgba(255,40,30,'+(.3+.4*Math.abs(Math.sin(q.wt*18)))+')';cx.fillRect(q.x-16,gy-5,32,5);cx.strokeStyle='rgba(255,90,70,.8)';cx.lineWidth=2;cx.beginPath();cx.moveTo(q.x-8,gy-8);cx.lineTo(q.x,gy-18);cx.lineTo(q.x+8,gy-8);cx.stroke()}
+    lev.forEach((v,i)=>{const ready=c.st=='run'&&c.n<N&&c.n%2==i,pu=.6+.4*Math.sin(time*7);cx.fillStyle='#14161c';cx.fillRect(v.x-16,gy-10,32,10);cx.strokeStyle=ready?'#e8e0b0':'#555';cx.lineWidth=5;cx.beginPath();cx.moveTo(v.x,gy-10);cx.lineTo(v.x+(i?-1:1)*(ready?-14:14),gy-38);cx.stroke();cx.fillStyle=ready?'#40d060':'#c03030';cx.beginPath();cx.arc(v.x+(i?-1:1)*(ready?-14:14),gy-38,6,0,7);cx.fill();if(ready){glow(v.x,gy-30,34,'rgba(80,255,120,'+(.25+.2*pu)+')');cx.fillStyle='rgba(255,255,255,'+(.5+.4*pu)+')';cx.beginPath();cx.moveTo(v.x-7,gy-66);cx.lineTo(v.x+7,gy-66);cx.lineTo(v.x,gy-54);cx.fill()}})})}
 /* ====== portails cachés : raccourcis du volume 2 ====== */
 function bsWarp(o){const x=o.x*T,y=o.gy*T,tx=o.tx*T,ty=o.tgy*T;let cd=0,t=0,seen=false,fx=0;
   addTick(dt=>{t+=dt;if(cd>0)cd-=dt;if(fx>0)fx-=dt;if(!P.alive||cd>0)return;if(Math.hypot(P.x+P.w/2-x,P.y+P.h/2-(y-26))<26){cd=1.6;fx=.5;sfx('flip');L.flash=.3;P.x=tx-P.w/2;P.y=ty-P.h-2;P.vx=0;P.vy=0;cam.x=clamp(tx-VW/2,0,Math.max(0,(L.def.ww||140)*T-VW));cam.y=clamp(ty-VH*.7,0,Math.max(0,(L.def.wh||17)*T-VH));if(!seen){seen=true;say(o.msg||'Un raccourci. Personne ne vous a vu.',2.6)}for(let i=0;i<24;i++)parts.push({x:tx,y:ty-26,vx:(Math.random()-.5)*300,vy:-Math.random()*300,g:300,s:3,life:.8,c:'#c8a0ff'})}});
   const ring=(px,py,a)=>{cx.save();cx.translate(px,py);cx.globalAlpha=a;for(let i=0;i<3;i++){cx.strokeStyle=['#c8a0ff','#7ad0ff','#ff9ad0'][i];cx.lineWidth=2.4;cx.beginPath();cx.ellipse(0,0,14+i*2,24-i*2,t*(2+i)+i*2,0,5);cx.stroke()}glow(0,0,46,'rgba(190,150,255,.28)');cx.restore()};
-  addDraw(()=>{if(vis(x-40,y-70,80,80))ring(x,y-26,.55+.25*Math.sin(t*4));if(vis(tx-40,ty-70,80,80))ring(tx,ty-26,.3)})}
+  addDraw(()=>{const dd=Math.hypot(P.x+P.w/2-x,P.y+P.h/2-(y-26)),near=Math.max(0,Math.min(1,1-(dd-70)/90));if(vis(x-40,y-70,80,80)){if(near>0)ring(x,y-26,near*.6);if(Math.sin(t*1.7+x)>.93){cx.fillStyle='rgba(220,200,255,.55)';cx.fillRect(x+Math.sin(t*9)*10,y-30+Math.cos(t*7)*14,2,2)}}if(P.alive&&Math.hypot(P.x+P.w/2-tx,P.y+P.h/2-(ty-26))<90&&vis(tx-40,ty-70,80,80))ring(tx,ty-26,.25)})}
 
 /* ====== Animations de mort par cause + habillage par monde ====== */
 let dkS=987654321;function dkR(){dkS=(dkS*1664525+1013904223)>>>0;return dkS/4294967296}

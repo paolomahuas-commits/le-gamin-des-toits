@@ -188,13 +188,20 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
   /* 8d. fin de la station : la scène de la lanterne se déclenche à la sortie du niveau 56 */
   {const p=await page();const r=await p.evaluate(()=>{const G=__G;G.start(56);G.skip();G.god=true;for(let i=0;i<60;i++)G.step(1/120);G.finish();const o={mode:G.mode,v:G.ST&&G.ST.v};G.stSeek(5);for(let i=0;i<5;i++)G.step(1/60);return o});
    ok('Fin de la station : scène de la lanterne',r.mode=='story'&&r.v==19&&p.__e.length==0,JSON.stringify(r))}
-  /* 10. mini-boss (tableau des départs 3-10, tyrannosaure 3-15) : le robot actionne les leviers au bon moment (invincible, positions téléportées) ; sans lui le boss tue un joueur immobile */
-  for(const [n,x0] of [[56,116],[61,166]]){const p=await page();const r=await p.evaluate(([n,x0])=>{const G=__G;G.start(n);G.skip();G.god=true;for(let i=0;i<200;i++)G.step(1/120);G.P.x=x0*32;G.P.y=12*32;G.P.vx=0;G.P.vy=0;for(let i=0;i<30;i++)G.step(1/120);G.P.x=(x0+3)*32;
- let opened=false,hits=0,hp=3;const board=G.L.def.d=='station';
- for(let i=0;i<120*240;i++){const L=G.L,P=G.P,c=L.bsb;if(!L.door.closed){opened=true;break}if(c.hp<hp){hp=c.hp;hits++}
-  if(c.st!='wait'&&c.st!='intro'&&c.st!='hurt'&&c.st!='roar'){const L0=(board?119:169)*32,R0=(board?131:183.5)*32,mid=(L0+R0)/2;
-   for(const v of c.lev){if(v.st!='hang')continue;let hx;if(board){const w=[.85,1.2,1.6][3-c.hp];hx=mid+Math.sin(c.th+w*.7)*((R0-L0)/2-10)}else if(c.st=='atk'&&c.atk=='charge'&&c.s==2)hx=c.x+c.dir*34;else continue;
-    if(Math.abs(hx-v.bx)<(board?55:104)){P.x=v.lx-P.w/2;P.y=v.ly-P.h-1;P.vx=0;P.vy=0;break}}}
+  /* 10a. station (3-10) : le relais des dix départs (leviers aux deux bouts, pics, rotations enchaînées) ; un joueur non invincible meurt sur un pic levé */
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G;G.start(56);G.skip();G.god=true;for(let i=0;i<200;i++)G.step(1/120);G.P.x=117*32;G.P.y=12*32;G.P.vx=0;G.P.vy=0;for(let i=0;i<60;i++)G.step(1/120);
+   const modes=[];let last=-1;for(let i=0;i<120*200;i++){const c=G.L.bsb,P=G.P;if(c.n!=last){last=c.n;modes.push(G.L.spinK)}if(!G.L.door.closed)break;
+    if(c.st=='run'){const v=c.lev[c.n%2];if(Math.abs(P.x+P.w/2-v.x)>10){P.x=v.x-P.w/2;P.y=12*32;P.vx=0;P.vy=0}}G.step(1/120)}
+   const opened=!G.L.door.closed,n=G.L.bsb.n;
+   G.start(56);G.skip();G.god=false;for(let i=0;i<200;i++)G.step(1/120);G.P.x=117*32;G.P.y=12*32;G.P.vx=0;G.P.vy=0;for(let i=0;i<60;i++)G.step(1/120);
+   const c=G.L.bsb,v=c.lev[0];G.P.x=v.x-G.P.w/2;G.P.y=12*32;for(let i=0;i<30;i++)G.step(1/120);for(let i=0;i<150;i++)G.step(1/120);
+   const q=c.sl.find(q=>q.on);G.P.x=q.x-G.P.w/2;G.P.y=12*32;G.P.vx=0;G.P.vy=0;let died=false;for(let i=0;i<240;i++){G.step(1/120);if(!G.P.alive){died=true;break}}
+   return {opened,n,modes:modes.join(','),died}});ok('Station : dix départs, cinq rotations enchaînées, porte ouverte, pic mortel',r.opened&&r.n==10&&r.died&&p.__e.length==0,JSON.stringify(r))}
+  /* 10b. tyrannosaure (3-15) : le robot actionne les leviers au bon moment (invincible, positions téléportées) ; sans lui le boss tue un joueur immobile */
+  for(const [n,x0] of [[61,166]]){const p=await page();const r=await p.evaluate(([n,x0])=>{const G=__G;G.start(n);G.skip();G.god=true;for(let i=0;i<200;i++)G.step(1/120);G.P.x=x0*32;G.P.y=12*32;G.P.vx=0;G.P.vy=0;for(let i=0;i<30;i++)G.step(1/120);G.P.x=(x0+3)*32;
+ let opened=false;
+ for(let i=0;i<120*240;i++){const L=G.L,P=G.P,c=L.bsb;if(!L.door.closed){opened=true;break}
+  if(c.st!='wait'&&c.st!='intro'&&c.st!='hurt'&&c.st!='roar'){for(const v of c.lev){if(v.st!='hang')continue;if(c.st=='atk'&&c.atk=='charge'&&c.s==2&&Math.abs(c.x+c.dir*34-v.bx)<104){P.x=v.lx-P.w/2;P.y=v.ly-P.h-1;P.vx=0;P.vy=0;break}}}
   G.step(1/120)}
  G.start(n);G.skip();G.god=false;for(let i=0;i<200;i++)G.step(1/120);G.P.x=(x0+2)*32;G.P.y=12*32;G.P.vx=0;G.P.vy=0;for(let i=0;i<30;i++)G.step(1/120);G.P.x=(x0+9)*32;
  let died=false;for(let i=0;i<120*60;i++){G.step(1/120);if(!G.P.alive){died=true;break}}
