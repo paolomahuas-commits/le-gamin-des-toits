@@ -4,13 +4,13 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 
 ## Fichiers
 - /home/user/cube/index.html : le jeu (source de vérité). Copie publiée : /home/user/le-gamin-des-toits/index.html (dépôt GitHub paolomahuas-commits/le-gamin-des-toits, GitHub Pages).
-- tests/verif.js : vérifications automatiques (démarrage des 47 niveaux, duo, manette/souris/clavier, corde, Forain en duo). Lancer : node tests/verif.js (code 0 = tout va bien).
+- tests/verif.js : vérifications automatiques (démarrage des 51 niveaux, duo, manette/souris/clavier, corde, Forain en duo). Lancer : node tests/verif.js (code 0 = tout va bien).
 - .claude/settings.json : hook qui relance tests/verif.js après chaque modification de index.html.
 - manifest.webmanifest, sw.js, icon-*.png (dans le dépôt GitHub seulement) : installation sur téléphone et hors ligne, activés seulement sur github.io.
 
 ## Moteur
 - Pas fixe 1/120 s, écran 960x544, case T=32, zoom Z=1.4. LEVELS[] commence à 0 ; le numéro affiché est index+1 (ROM[] donne les libellés).
-- Mondes : 0-9 vieille ville, 10-19 la ville qui triche, 20-29 l'immeuble, 30-35 la foire (35 = Le Forain, boss), 36 le chantier (bonus solo, exclu du duo), 37-41 Toits-Rails, 42-46 le marais (volume 2).
+- Mondes : 0-9 vieille ville, 10-19 la ville qui triche, 20-29 l'immeuble, 30-35 la foire (35 = Le Forain, boss), 36 le chantier (bonus solo, exclu du duo), 37-41 Toits-Rails, 42-46 le marais (volume 2), 47-50 le monde aquatique (3-1 à 3-4, nage avec jauge d'air ; le niveau 51, boss voilier, est à venir).
 - Crochets de test : window.__G (start, skip, step, keys, L, P (getter : relire après start), mode, cam, god, stEnd, CO, coBegin...).
 - Entrées : clavier, souris et manette écrivent dans les mêmes touches (bloc vers la ligne 397).
 
@@ -29,3 +29,7 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - Pour chaque nouveau niveau ou suite du volume 2 : proposer d'abord bonus, malus, silhouettes, easter eggs, faux pièges, pièges mobiles et poursuivants ; les faux pièges doivent faire vraiment peur (effet de surprise).
 - Toute nouveauté doit exister en solo ET en duo.
 - Ne jamais prétendre avoir testé le son, le ressenti, une vraie manette, un vrai téléphone ou un vrai second joueur.
+
+## Monde aquatique (47-50)
+- Sources dans aqua3/ : part_a.js, part_b.js, part_c.js, ported.js, lambdas.json, levels.js ; `python3 aqua3/splice.py` réassemble index.html à partir de aqua3/index.pre_aqua.html (ne pas éditer index.html à la main pour ce monde).
+- Niveaux d:'aqua', swim:true ; nage dans aqSwim, créatures AQK, init aqInit, ajout de test __G.aqAdd, décor aqBack/aqWorldBack, HUD aqHud. CO_LAST=50.

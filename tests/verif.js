@@ -5,10 +5,10 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
 (async()=>{
   const b=await pw.chromium.launch();const fails=[];const ok=(n,c,d)=>{console.log((c?'OK     ':'ECHEC  ')+n+(d?' : '+d:''));if(!c)fails.push(n)};
   const page=async()=>{const p=await (await b.newContext({viewport:{width:960,height:544}})).newPage();p.__e=[];p.on('pageerror',e=>p.__e.push(e.message));await p.goto(URL);await p.waitForTimeout(300);return p};
-  /* 1. les 47 niveaux démarrent sans erreur */
-  {const p=await page();await p.evaluate(()=>{for(let n=0;n<47;n++){const G=__G;G.start(n);G.skip();G.god=true;for(let i=0;i<150;i++)G.step(1/120)}});ok('Démarrage des 47 niveaux',p.__e.length==0,p.__e.slice(0,2).join(' | '))}
+  /* 1. les 51 niveaux démarrent sans erreur */
+  {const p=await page();await p.evaluate(()=>{for(let n=0;n<51;n++){const G=__G;G.start(n);G.skip();G.god=true;for(let i=0;i<150;i++)G.step(1/120)}});ok('Démarrage des 51 niveaux',p.__e.length==0,p.__e.slice(0,2).join(' | '))}
   /* 2. duo : mort puis réapparition sur tous les niveaux (sauf 36, bonus solo) */
-  {const p=await page();const r=await p.evaluate(()=>{const G=__G,bad=[];G.CO.code='TEST';for(let n=0;n<=46;n++){if(n==36)continue;G.coBegin(n);G.CO.hold=false;for(let i=0;i<500;i++)G.step(1/120);G.die({t:'fall'});for(let i=0;i<120;i++)G.step(1/120);if(!(G.mode=='play'&&G.P.alive))bad.push(n)}return bad});ok('Duo : mort et réapparition (46 niveaux)',r.length==0&&p.__e.length==0,r.join(',')||p.__e[0])}
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G,bad=[];G.CO.code='TEST';for(let n=0;n<=50;n++){if(n==36)continue;G.coBegin(n);G.CO.hold=false;for(let i=0;i<500;i++)G.step(1/120);G.die({t:'fall'});for(let i=0;i<120;i++)G.step(1/120);if(!(G.mode=='play'&&G.P.alive))bad.push(n)}return bad});ok('Duo : mort et réapparition (46 niveaux)',r.length==0&&p.__e.length==0,r.join(',')||p.__e[0])}
   /* 3. duo : manette simulée, souris, clavier font avancer le joueur (L'écho, Le jumeau) */
   for(const n of [12,19])for(const mode of ['manette','souris','clavier']){
     const p=await (await b.newContext({viewport:{width:960,height:544}})).newPage();p.__e=[];p.on('pageerror',e=>p.__e.push(e.message));
@@ -83,4 +83,40 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
    ok('Événements : accusé de réception',r.n>0&&r.n2==0&&r.len<3600,JSON.stringify(r));ok('Écran de fin : tableau à deux colonnes',r.cells==12&&p.__e.length==0,r.cells+' cases')}
   {const p=await page();const r=await p.evaluate(()=>{const G=__G;G.CO.code='T';G.coBegin(9);G.CO.hold=false;G.god=true;for(let i=0;i<30;i++)G.step(1/120);const c=G.L.cps.findIndex(q=>q&&!q.fake);if(c<0)return null;G.coAdoptCp(c,true);const q=G.L.cps[c];return Math.abs(G.P.x+G.P.w/2-q.x)<2}); 
    ok('Reprise au point de sauvegarde du partenaire',r===true&&p.__e.length==0,String(r))}
+
+  /* 7. monde aquatique (niveaux 47-50) : nage, air, noyade, créatures, accessibilité de la porte */
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G,o={};G.start(47);G.skip();G.god=false;for(let i=0;i<60;i++)G.step(1/120);
+    const y0=G.P.y;G.keys.jump=true;for(let i=0;i<150;i++)G.step(1/120);G.keys.jump=false;o.monte=y0-G.P.y;
+    for(let i=0;i<120*8;i++){G.keys.jump=true;G.step(1/120)}G.keys.jump=false;o.air=G.L.aq.air;
+    G.start(47);G.skip();for(let i=0;i<30;i++)G.step(1/120);let t=0;while(G.P.alive&&t<45*120){G.step(1/120);t++}o.noye=t/120;return o});
+   ok('Nage : le saut fait monter, l’air se recharge à la surface',r.monte>60&&r.air>.95&&p.__e.length==0,Math.round(r.monte)+' px, air '+r.air.toFixed(2));
+   ok('Nage : noyade au fond après environ 28 s',r.noye>25&&r.noye<32,r.noye.toFixed(1)+' s')}
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G,out={};let HY=384;
+    const fresh=()=>{G.start(47);G.skip();G.god=false;const a=G.L.aq;a.cr.length=0;a.bu.length=0;G.L.solids.length=0;const P=G.P;P.x=20*32;P.y=384;P.vx=0;P.vy=0;G.keys.jump=G.keys.left=G.keys.right=G.keys.down=false;G.cam.x=Math.max(0,P.x-340);G.cam.y=0;HY=384;return P};
+    const run=(sec,f)=>{for(let i=0;i<sec*120;i++){if(G.P.alive){G.P.y=HY;G.P.vy=0}if(f)f(i);G.step(1/120);if(!G.P.alive)return true}return false};
+    const A=G.aqAdd,T=(nm,setup,sec,exp,f)=>{fresh();setup();out[nm]=run(sec,f)==exp};
+    T('sardine',()=>A('sardine',32,12.5,{x1:8,y1:12.5,trig:10,sp:175}),6,true);T('lune',()=>A('moon',20.6,20,{y1:5,trig:10,sp:150}),6,true);T('bouche',()=>A('bouche',27,12.5,{}),8,true);T('ballon',()=>A('ballon',27,12.5,{}),8,true);
+    T('guppy',()=>{const c=A('guppy',20.6,12.5,{});c.tm=1e9;c.tx=c.x;c.ty=c.y;c.sp=0},4,true);T('carpe',()=>{const c=A('carp',20.6,12.5,{});c.tm=1e9;c.tx=c.x;c.ty=c.y;c.sp=0},4,true);T('piranha rouge',()=>A('pir_r',29,12.5,{}),6,true);T('piranha vert',()=>{const c=A('pir_g',16,12.5,{x1:26});c.t=.396},6,true);
+    T('requin gris',()=>A('sh_g',34,12.5,{z0:10,z1:60}),10,true);T('requin marteau',()=>A('sh_h',10,12.5,{x1:32,amp:0}),8,true);T('requin noir',()=>A('sh_k',34,12.8,{x1:38,z0:10,z1:45}),8,true);
+    T('algue fouet',()=>{A('whip',20.6,15);HY=13*32},4,true);T('algue gueule',()=>{A('maw',20.6,15);HY=12.5*32},4,true);T('algue piège',()=>{A('trap',20.6,15);HY=13*32},4,true);
+    T('algue piège : on se libère en appuyant vite',()=>{A('trap',20.6,15);HY=13*32},4,false,i=>{if(i>60&&i%12==0)G.keys.jump=!G.keys.jump});
+    T('étoile suiveuse',()=>A('star_r',22,12.5,{}),8,true);T('étoile mine',()=>A('star_m',21.5,12.5,{}),5,true);T('huître piégée',()=>A('oyster',20.6,12.5,{}),3,true);
+    T('étoile mine : on peut fuir',()=>A('star_m',21.5,12.5,{}),5,false,i=>{if(i==5)G.P.x-=200});
+    {fresh();A('jel_f',20.6,12.5,{dr:0,dv:0});run(.3);out['méduse-fleur ralentit']=G.L.aq.slow>0&&G.P.alive}
+    {fresh();A('jel_e',20.6,12.5,{dr:0,dv:0});run(.3);out['méduse électrique affaiblit']=G.L.aq.weak>0&&G.P.alive}
+    {fresh();A('jel_g',20.6,12.5,{dr:0,dv:0});run(.3);out['méduse fantôme inoffensive']=G.P.alive}
+    {fresh();A('pearl',20.6,12.5,{});G.L.aq.air=.2;run(.3);out['perle recharge']=G.L.aq.air>.95}
+    {fresh();A('airb',20.6,12.5,{});G.L.aq.air=.2;run(.3);out['bulle d’air recharge']=G.L.aq.air>.5}
+    return out});
+   for(const k in r)ok('Créature : '+k,r[k]===true);ok('Créatures : aucune erreur',p.__e.length==0,p.__e.slice(0,2).join(' | '))}
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G,res={};const C=8,PW=18,PH=30;
+    for(const n of [47,48,49,50]){G.start(n);G.skip();const L=G.L,P=G.P,sol=L.solids.filter(s=>s.on&&s.kind!='bones'),W=L.ww*32,H=L.wh*32,nx=Math.floor(W/C),ny=Math.floor(H/C);
+      const free=(a,b)=>{const x=a*C,y=b*C;if(x<0||y<0||x+PW>W||y+PH>H)return false;for(const s of sol)if(x<s.x+s.w&&x+PW>s.x&&y<s.y+s.h&&y+PH>s.y)return false;return true};
+      const sx=Math.round(P.x/C),sy=Math.round(P.y/C),d=L.door,gx=Math.round((d.x+d.w/2-PW/2)/C),gy=Math.round((d.y+d.h-PH)/C),seen=new Uint8Array(nx*ny),q=[[sx,sy]];seen[sy*nx+sx]=1;let f=false;
+      while(q.length){const [x,y]=q.pop();if(Math.abs(x-gx)<=2&&Math.abs(y-gy)<=3){f=true;break}for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=nx||Y>=ny||seen[Y*nx+X]||!free(X,Y))continue;seen[Y*nx+X]=1;q.push([X,Y])}}
+      res[n]=f}
+    return res});
+   for(const n in r)ok('Aquatique : la porte du niveau '+n+' est atteignable',r[n]===true)}
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G;let nan=0;for(const n of [47,48,49,50]){G.start(n);G.skip();G.god=true;for(let i=0;i<120*40;i++){G.keys.right=i%700<500;G.keys.jump=i%90<30;G.keys.down=i%400>300;G.step(1/120);if(!isFinite(G.P.x)||!isFinite(G.P.y))nan++}G.keys.right=G.keys.jump=G.keys.down=false}return nan});
+   ok('Aquatique : 40 s de nage aléatoire par niveau sans erreur',r==0&&p.__e.length==0,p.__e.slice(0,2).join(' | '))}
   await b.close();console.log(fails.length?'\n'+fails.length+' échec(s)':'\nTout est bon');process.exit(fails.length?1:0)})();
