@@ -43,4 +43,44 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
   await idee(25,'faux ralenti',"({G,tp,st})=>{tp(60.3,14);st(80);return G.L.msg&&G.L.msg.text}",r=>/ralentit/.test(r));
   await idee(29,'avertissement qui dit vrai',"({G,tp,st})=>{tp(24.3,14);st(40);const P=G.P;P.vy=-400;P.ground=false;P.x=26*32;st(10);return G.L.spikes.some(s=>s.hidden&&s.out>.5)}",r=>r);
   await idee(39,'zone aux commandes inversées',"({G})=>G.L.zones&&G.L.zones.length",r=>r>=1);
+  await idee(13,'porte sourde ouverte par le bruit',"({G,tp,st})=>{tp(70,13);G.L.noise=35;st(30);const g=G.L.solids.find(q=>q.kind=='wall'&&Math.abs(q.x-74.4*32)<2);st(150);return !g.on}",r=>r);
+  await idee(14,'lune qui fuit',"({G,tp,st})=>{tp(10,14);st(200);return G.L.msg&&G.L.msg.text}",r=>/lune/.test(r));
+  await idee(37,'double et interrupteur',"({G,tp,st})=>{tp(106.5,14);st(600);return G.L.jets.filter(j=>j.kind=='laser'&&j.x>111*32&&j.x<121*32).every(j=>j.on==0)}",r=>r);
+  await idee(38,'rails : aller simple',"({G,tp,st})=>{tp(33.5,9);st(40);const f=G.L.solids.find(q=>q.fall&&q.fake&&Math.abs(q.x-28*32)<200);return !!f}",r=>r);
+  await idee(42,'panneau qui change d’avis',"({G,tp,st})=>{tp(135,14);st(30);return G.L.signs.some(s=>/demi-tour/.test(s.text))}",r=>r);
+  /* 7. mécaniques réservées au duo : chaque niveau est lancé en cordée avec un faux partenaire */
+  const duo=async(nom,n,host,fn,chk)=>{const p=await page();const r=await p.evaluate(([n,host,fn])=>{const G=__G;G.CO.code='T';G.CO.host=host;G.god=true;G.coBegin(n);G.CO.hold=false;
+    const gh=(x,gy,vx)=>{const q=G.CO.partner={lv:n,ph:1,x:x*32-9,y:gy*32-30,vx:vx||0,vy:0,gd:1,al:1,f:1,t:performance.now(),hd:0,nm:'Test',ds:0,pl:0};Object.assign(G.CO.G,{ok:true,al:1,init:true,x:q.x,y:q.y,vx:q.vx,vy:0,gd:1,hd:0,f:1})};
+    const me=(x,gy)=>{const P=G.P;P.x=x*32-9;P.y=gy*32-P.h;P.vx=0;P.vy=0;G.cam.x=Math.max(0,P.x-400);G.cam.y=Math.max(0,P.y-250);G.L.crush=null};
+    const st=k=>{for(let i=0;i<k;i++){G.CO.partner&&(G.CO.partner.t=performance.now());G.step(1/120)}};
+    return eval('('+fn+')')({G,gh,me,st})},[n,host,fn]);ok(`Duo ${nom}`,chk(r)&&p.__e.length==0,JSON.stringify(r).slice(0,100)+(p.__e.length?' ERREUR '+p.__e[0]:''));return p};
+  const gate=G=>G.L.solids.find(q=>q.kind=='wall'&&Math.abs(q.x-71*32)<2&&q.w<40);
+  await duo('palais : une seule plaque, la herse reste',8,true,"({G,gh,me,st})=>{gh(40,14);me(60.8,14);st(300);const g=gate(G);return g&&g.on}".replace('gate(G)','G.L.solids.find(q=>q.kind==\'wall\'&&Math.abs(q.x-71*32)<2&&q.w<40)'),r=>r);
+  await duo('palais : deux plaques, la herse s’ouvre',8,true,"({G,gh,me,st})=>{gh(65.8,14);me(60.8,14);st(500);const g=G.L.solids.find(q=>q.kind=='wall'&&Math.abs(q.x-71*32)<2&&q.w<40);return !g||!g.on}",r=>r);
+  await duo('crue : un partenaire immobile devient une marche',15,true,"({G,gh,me,st})=>{gh(6,57);me(15,50);st(260);const g=G.CO.G;return G.L.solids.some(q=>q.on&&q.kind=='plat'&&Math.abs(q.x+q.w/2-(g.x+9))<2&&Math.abs(q.y-(g.y+1))<2)}",r=>r);
+  await duo('hors champ : l’hôte voit les faux sols',18,true,"({G,gh,me,st})=>{gh(5,16);me(3,16);st(30);return G.L.duoSee}",r=>r=='solids');
+  await duo('hors champ : l’invité voit les piques',18,false,"({G,gh,me,st})=>{gh(5,16);me(3,16);st(30);return G.L.duoSee}",r=>r=='spikes');
+  await duo('étage à l’envers : bascule reçue',27,false,"({G,gh,me,st})=>{gh(60,14);me(62,14);st(30);const g0=G.L.grav;G.L.duoEv([1,'dgv',0,-1,'']);return [g0,G.L.grav]}",r=>r[0]==1&&r[1]==-1);
+  await duo('étage à l’envers : bascule émise',27,true,"({G,gh,me,st})=>{gh(60,14);me(62,14);st(30);G.L.grav=-1;st(5);return G.CO.evq.some(q=>q.e[1]=='dgv'&&q.e[3]==-1)}",r=>r);
+  await duo('salle des fêtes : échange des commandes (hôte)',28,true,"({G,gh,me,st})=>{gh(20,14);me(4,14);let mx=0,ev=false;for(let k=0;k<4100;k++){G.CO.partner.t=performance.now();G.step(1/120);G.P.x=4*32;G.P.y=14*32-G.P.h;G.P.vy=0;mx=Math.max(mx,G.L.inv||0);ev=ev||G.CO.evq.some(q=>q.e[1]=='dsw')}return [mx,ev]}",r=>r[0]>4&&r[1]);
+  await duo('salle des fêtes : échange reçu (invité)',28,false,"({G,gh,me,st})=>{gh(20,14);me(4,14);G.L.duoEv([1,'dsw',0,0,'']);let mx=0;for(let k=0;k<400;k++){G.CO.partner.t=performance.now();G.step(1/120);G.P.x=4*32;G.P.y=14*32-G.P.h;G.P.vy=0;mx=Math.max(mx,G.L.inv||0)}return mx}",r=>r>4);
+  {const p=await duo('foire : choix d’un piège envoyé',30,true,"({G,gh,me,st})=>{gh(10,14);me(3,14);st(200);return 1}",r=>r);
+   await p.keyboard.press('2');const ev=await p.evaluate(()=>__G.CO.evq.some(q=>q.e[1]=='dvt'&&q.e[3]==2));ok('Duo foire : touche 2 envoie le piège',ev&&p.__e.length==0)}
+  await duo('foire : piège reçu (pot qui tombe)',30,false,"({G,gh,me,st})=>{gh(10,14);me(3,14);st(30);const n0=G.L.spikes.length;G.L.duoEv([1,'dvt',0,2,'']);return G.L.spikes.length-n0}",r=>r==1);
+  await duo('drones : visent le joueur le plus proche',40,true,"({G,gh,me,st})=>{me(98,14);gh(92,14);st(30);const a=G.dzU({x:2900},G.P.x+9),b=G.dzU({x:3300},G.P.x+9);G.CO.G.ok=false;const c=G.dzU({x:2900},G.P.x+9);return [Math.round(a.x),Math.round(b.x),Math.round(c.x),Math.round(G.P.x+9)]}",r=>r[0]<3000&&r[1]==r[3]&&r[2]==r[3]);
+  await duo('portail : la corde se détache cinq secondes',41,true,"({G,gh,me,st})=>{gh(80,14);me(99.8,14);st(60);const a=G.L.noRope,px=G.CO.px;st(700);return [a>0,px,G.L.noRope]}",r=>r[0]&&r[1]==0&&r[2]==0);
+  /* 8. améliorations de synchronisation */
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G,C=G.CO;C.code='T';C.host=false;G.god=true;G.coBegin(30);C.hold=false;for(let i=0;i<30;i++)G.step(1/120);
+    const np={id:'zz',lv:30,ph:1,bs:0,vq:0,nt:0,wk:0,ft:0,fs:0,ev:[[5,'dvt',0,2,'']]};C.partner=np;C.pId='zz';C.pEv=0;C.pBs=0;C.pVq=0;C.pNt=0;
+    const n0=G.L.spikes.length;const ph=C.ph;C.ph=0;G.coSync(np);const buf=C.dq.length;C.ph=ph;G.coSync(np);return {buf,added:G.L.spikes.length-n0,left:C.dq.length}});
+   ok('Événement duo reçu trop tôt : mis en attente puis appliqué',r.buf==1&&r.added==1&&r.left==0&&p.__e.length==0,JSON.stringify(r))}
+
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G;G.CO.code='T';G.coBegin(5);G.CO.hold=false;const C=G.CO;
+    for(let i=0;i<14;i++)C.evq.length<20&&G.CO.evq.push({t:performance.now(),e:[++C.evn,'tg',i,i,'x'.repeat(64)]});
+    const a=G.coState(),len=JSON.stringify(a).length;C.pAk=C.evn;const b=G.coState();
+    C.partner={lv:5,ph:1,x:0,y:0,vx:0,vy:0,gd:1,al:1,f:1,t:performance.now(),hd:0,nm:'Léa',ds:3,pl:2};C.ds=2;C.ds0=0;C.pds0=0;C.pulls=1;C.p0=0;G.coEndTable();
+    return {n:a.ev.length,len,n2:b.ev.length,cells:document.getElementById('ceG').children.length}});
+   ok('Événements : accusé de réception',r.n>0&&r.n2==0&&r.len<3600,JSON.stringify(r));ok('Écran de fin : tableau à deux colonnes',r.cells==12&&p.__e.length==0,r.cells+' cases')}
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G;G.CO.code='T';G.coBegin(9);G.CO.hold=false;G.god=true;for(let i=0;i<30;i++)G.step(1/120);const c=G.L.cps.findIndex(q=>q&&!q.fake);if(c<0)return null;G.coAdoptCp(c,true);const q=G.L.cps[c];return Math.abs(G.P.x+G.P.w/2-q.x)<2}); 
+   ok('Reprise au point de sauvegarde du partenaire',r===true&&p.__e.length==0,String(r))}
   await b.close();console.log(fails.length?'\n'+fails.length+' échec(s)':'\nTout est bon');process.exit(fails.length?1:0)})();

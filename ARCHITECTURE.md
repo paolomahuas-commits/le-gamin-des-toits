@@ -15,7 +15,8 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - Entrées : clavier, souris et manette écrivent dans les mêmes touches (bloc vers la ligne 397).
 
 ## Duo (cordée)
-- CO = état du duo. Chaque joueur simule son niveau ; événements partagés via CO.evq (8 événements, 3 s). L'hôte décide des attaques du Forain (événements f***), L.t est recalé sur celui de l'hôte.
+- CO = état du duo. Chaque joueur simule son niveau ; événements partagés via CO.evq (16 événements, renvoyés jusqu'à accusé de réception `ak`, 15 s maximum ; message de présence limité à 4096 caractères). L'hôte décide des attaques du Forain (événements f***), L.t est recalé sur celui de l'hôte.
+- DUOADD (juste avant startLevel) : mécaniques réservées à la cordée, ajoutées à build() seulement quand CO.on. Événements dont le nom commence par d (dgv, dsw, dvt, dnr) traités par L.duoEv ; mis en attente (CO.dq) si le niveau n'est pas encore actif. IDEADD : surprises de gameplay valables en solo et en duo.
 - Version de protocole CO_VER : à changer quand le format des messages change.
 
 ## Routine après chaque modification
