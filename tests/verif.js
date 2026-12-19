@@ -90,7 +90,9 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
     for(let i=0;i<120*8;i++){G.keys.jump=true;G.step(1/120)}G.keys.jump=false;o.air=G.L.aq.air;
     G.start(47);G.skip();for(let i=0;i<30;i++)G.step(1/120);let t=0;while(G.P.alive&&t<45*120){G.step(1/120);t++}o.noye=t/120;return o});
    ok('Nage : le saut fait monter, l’air se recharge à la surface',r.monte>60&&r.air>.95&&p.__e.length==0,Math.round(r.monte)+' px, air '+r.air.toFixed(2));
-   ok('Nage : noyade au fond après environ 28 s',r.noye>25&&r.noye<32,r.noye.toFixed(1)+' s')}
+   ok('Nage : noyade au fond après environ 24 s',r.noye>21&&r.noye<28,r.noye.toFixed(1)+' s')}
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G;G.start(47);G.skip();G.god=false;for(let i=0;i<60;i++)G.step(1/120);let t=0;const s=G.L.aq.sy;while(G.P.alive&&t<10*120){G.P.y=s-80;G.P.vy=0;G.step(1/120);t++}return {t:t/120,alive:G.P.alive}});
+   ok('Surface : la mouette empêche de rester hors de l’eau',!r.alive&&r.t>1.8&&r.t<3,r.t.toFixed(1)+' s')}
   {const p=await page();const r=await p.evaluate(()=>{const G=__G,out={};let HY=384;
     const fresh=()=>{G.start(47);G.skip();G.god=false;const a=G.L.aq;a.cr.length=0;a.bu.length=0;G.L.solids.length=0;const P=G.P;P.x=20*32;P.y=384;P.vx=0;P.vy=0;G.keys.jump=G.keys.left=G.keys.right=G.keys.down=false;G.cam.x=Math.max(0,P.x-340);G.cam.y=0;HY=384;return P};
     const run=(sec,f)=>{for(let i=0;i<sec*120;i++){if(G.P.alive){G.P.y=HY;G.P.vy=0}if(f)f(i);G.step(1/120);if(!G.P.alive)return true}return false};
