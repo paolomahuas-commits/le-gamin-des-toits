@@ -559,11 +559,11 @@ function homeSpike(o){const HP=window.__HOMEP||[60,260,110,2.2],hs={x:o.HX*T+T/2
       const sol=(x,y)=>{for(const q of L.solids){if(!act(q)||q.fake||!(q.kind=='wall'||q.kind=='ground'||q.kind=='crate'||q.kind=='earth'))continue;if(x>q.x&&x<q.x+q.w&&y>q.y&&y<q.y+q.h)return q}return null};
       let want=Math.atan2(ty-hs.y,tx-hs.x);if(hs.gx!=null){if(Math.abs(hs.x-hs.gx)<10||ty<hs.y)hs.gx=null;else want=hs.gx>hs.x?.35:Math.PI-.35}
       let da=want-hs.ang;da=Math.atan2(Math.sin(da),Math.cos(da));hs.ang+=clamp(da,-6*dt,6*dt);
-      const v=(HP[0]+(HP[1]-HP[0])*Math.min(1,hs.t/HP[3]))*(hs.t>.35?1:.2)*o.sp,dx=Math.cos(hs.ang)*v*dt,dy=Math.sin(hs.ang)*v*dt,ca=Math.cos(hs.ang),sa=Math.sin(hs.ang);
+      const v=(HP[0]+(HP[1]-HP[0])*Math.min(1,hs.t/HP[3]))*(hs.t>.35?1:.2)*o.sp*(o.slow?o.slow():1),dx=Math.cos(hs.ang)*v*dt,dy=Math.sin(hs.ang)*v*dt,ca=Math.cos(hs.ang),sa=Math.sin(hs.ang);
       const free=(x,y)=>!sol(x,y)&&!sol(x+ca*Lh,y+sa*Lh)&&!sol(x+ca*Lh*.5,y+sa*Lh*.5);
       let blY=null;if(free(hs.x+dx,hs.y))hs.x+=dx;if(free(hs.x,hs.y+dy))hs.y+=dy;else if(dy>0)blY=sol(hs.x+ca*Lh,hs.y+dy+sa*Lh)||sol(hs.x,hs.y+dy);
       if(blY&&hs.gx==null&&ty>hs.y+T){const a1=blY.x-T*.7,a2=blY.x+blY.w+T*.7,ok1=a1>o.xmin*T,ok2=a2<o.xmax*T;hs.gx=ok1&&(!ok2||Math.abs(a1-hs.x)<=Math.abs(a2-hs.x))?a1:(ok2?a2:null)}
-      for(let k=0;k<=4;k++){const px=hs.x+ca*Lh*k/4,py=hs.y+sa*Lh*k/4;if(px>P.x+2&&px<P.x+P.w-2&&py>P.y+2&&py<P.y+P.h-2){hs.st=2;die(false,{t:'spike',s:{x:hs.x,y:hs.y,n:1,dir:'down',out:1}});return}}});
+      for(let k=0;k<=4;k++){const px=hs.x+ca*Lh*k/4,py=hs.y+sa*Lh*k/4;if(px>P.x+2&&px<P.x+P.w-2&&py>P.y+2&&py<P.y+P.h-2){hs.st=2;if(o.slow)flags.hsDeaths=(flags.hsDeaths||0)+1;die(false,{t:'spike',s:{x:hs.x,y:hs.y,n:1,dir:'down',out:1}});return}}});
     addDraw(()=>{if(hs.st==2||!vis(hs.x-60,hs.y-60,120,120))return;cx.save();cx.translate(hs.x,hs.y);cx.rotate(hs.ang-Math.PI/2);const w=T*.42,h=T*.8;cx.fillStyle=K;cx.beginPath();cx.moveTo(-w,0);cx.lineTo(w,0);cx.lineTo(0,h);cx.closePath();cx.fill();cx.restore()})}
 /* ---------- levels ---------- */
 let PAGE=0;const V2A=37;
@@ -623,7 +623,7 @@ const LEVELS=[
    S(0,31,28,3,{kind:'earth'});cp(21.5,31);water(28,31.4,6,2.6);
    const st=Pl(30.2,30.6,1.6),sty=st.y;trig(30.2,29.6,1.6,1,()=>{st.sinkV=46;say('Ça flotte. Un peu.');after(2,()=>{st.sinkV=0;st.y=sty;st.alpha=0;tw(st,'alpha',1,.4);stt.done=false;sfx('pop')})},{needGround:true});const stt=L.trigs[L.trigs.length-1];
    S(34,31,12,3,{kind:'earth'});
-   homeSpike({HX:37,row:26,th:5,tr:2.4,endT:4.5,xmin:0,xmax:100,sp:.75,say:'Celui-là aussi.',go:()=>{if(flags.sewerWall)return;flags.sewerWall=1;const w=S(33,18,1,8,{kind:'wall'});tw(w,'y',26*T,.22,'in');after(.22,()=>{sfx('crack');shake(5)});addDraw(()=>{if(!vis(w.x-10,26*T-10,w.w+20,8*T+20))return;cx.save();cx.beginPath();cx.rect(w.x,26*T,w.w,8*T);cx.clip();cx.fillStyle='#4a5470';cx.fillRect(w.x,w.y,w.w,w.h);cx.strokeStyle='rgba(20,26,40,.8)';cx.lineWidth=1.5;for(let yy=w.y+12;yy<w.y+w.h;yy+=16){cx.beginPath();cx.moveTo(w.x,yy);cx.lineTo(w.x+w.w,yy);cx.stroke()}cx.fillStyle='#c8d4f0';cx.fillRect(w.x+w.w-3,w.y,3,w.h);cx.fillStyle='rgba(255,220,120,.9)';cx.fillRect(w.x,w.y+w.h-3,w.w,3);cx.restore()});}});for(const x of [40.5,44]){const s=spk(x,26,1,'down',{stopY:31*T});trig(x-1.7,26,1,5,()=>{s.fall=true;s.vy=70;sfx('crack')})}
+   homeSpike({HX:37,row:26,th:5,tr:2.4,endT:4.5,xmin:0,xmax:100,sp:.75,slow:()=>Math.max(.4,Math.pow(.95,flags.hsDeaths||0)),say:'Celui-là aussi.',go:()=>{const w=S(33,18,1,8,{kind:'wall'});tw(w,'y',26*T,.22,'in');after(.22,()=>{sfx('crack');shake(5)});addDraw(()=>{if(!vis(w.x-10,26*T-10,w.w+20,8*T+20))return;cx.save();cx.beginPath();cx.rect(w.x,26*T,w.w,8*T);cx.clip();cx.fillStyle='#4a5470';cx.fillRect(w.x,w.y,w.w,w.h);cx.strokeStyle='rgba(20,26,40,.8)';cx.lineWidth=1.5;for(let yy=w.y+12;yy<w.y+w.h;yy+=16){cx.beginPath();cx.moveTo(w.x,yy);cx.lineTo(w.x+w.w,yy);cx.stroke()}cx.fillStyle='#c8d4f0';cx.fillRect(w.x+w.w-3,w.y,3,w.h);cx.fillStyle='rgba(255,220,120,.9)';cx.fillRect(w.x,w.y+w.h-3,w.w,3);cx.restore()});}});for(const x of [40.5,44]){const s=spk(x,26,1,'down',{stopY:31*T});trig(x-1.7,26,1,5,()=>{s.fall=true;s.vy=70;sfx('crack')})}
    water(46,31.4,10,2.6);Pl(47,30.4,3,{move:{dx:5,dy:0,period:2.9}});
    S(56,31,44,3,{kind:'earth'});cp(57.5,31);
    jet(62,26,1.5,5,{period:1.9,on:.77,phase:0});jet(68,26,1.5,5,{period:1.9,on:.77,phase:.95});
@@ -4234,7 +4234,7 @@ function aqXDraw(c,t,a){
 
 /* ---------- niveau 5 : le Capitaine et son voilier ---------- */
 const AXT=[22,44,56],AYT=11.5,BXT=34,ZN=10;
-function aqBossInit(){const a=L.aq;a.bs={an:0,ph:1,hp:3,t:0,cap:null,hk:[],sink:0,sunk:0,win:0,tf:2.5,mn:0,nt:4,fl:0,mark:0,zt:0,zs:0};
+function aqBossInit(){const a=L.aq;L.duoEv=aqBossRemote;a.bs={an:0,ph:1,hp:3,t:0,cap:null,hk:[],sink:0,sunk:0,win:0,tf:2.5,mn:0,nt:4,fl:0,mark:0,zt:0,zs:0};
   a.onCp=c=>{if(c.an&&!c.duel){const bs=a.bs;aqBossClear();bs.an=c.an;bs.zt=0;bs.zs=0;bs.tf=3;bs.nt=4;aqBossGuards(c.an);L.signs=L.signs.filter(s=>!s.boss);return}if(!c.duel)return;const bs=a.bs;aqBossClear();bs.an=3;bs.ph=2;bs.sunk=1;bs.sink=1;bs.hp=3;bs.cap=aqCapNew(Math.min(60,P.x/T+14),11,false);bs.cap.tm=2.4;bs.mn=0;bs.tf=4;L.signs=L.signs.filter(s=>!s.boss)};
   aqBossGuards(0)}
 function aqBossClear(){const a=L.aq;for(const c of a.cr)if(c.g!==undefined||c.lane)c.on=false;a.bs.hk=[];a.bs.cap=null}
@@ -4245,9 +4245,14 @@ function aqBossGuards(n){const a=L.aq,bs=a.bs;bs.hk=[];
 function aqBossCp(i,props){const a=L.aq;cpSave={lvl,i};if(CO.on)coCpSet(i)}
 function aqBossFleet(cnt,sp){const a=L.aq,bs0=a.bs;for(let i=0;i<cnt;i++){const y=bs0.an<2&&i%2==0?Math.max(5,(P.y+P.h/2)/T):5+Math.random()*10,x0=Math.min((cam.x+VW+60)/T,63);const c=aqAdd('pir_b',x0+i*2.4,y,{x1:(cam.x-320)/T,y1:y+(Math.random()-.5)*2,trig:0,sp});c.lane=1}}
 function aqCapNew(x,y,guard){return{x:x*T,y:y*T,face:-1,st:0,tm:1.4,vx:0,hw:178,hh:40,guard,ex:0,a:1,rot:0,side:Math.random()<.5?-1:1,t:0,k:0}}
+function aqBossWin(a,c,remote){const bs=a.bs;if(bs.win)return;if(CO.on&&!remote)coEv('dcw');c.st=6;c.tm=3.4;bs.win=1;bs.cin={k:'win',t:0,d:2.4,cap:aqCapNew(0,0,false)};a.pr=a.pr.filter(p=>!(p.x>=54*T&&p.x<=62*T));aqBubs(57.5*T,18*T-30,12);for(const q of a.cr)if(q.g!==undefined||q.lane)q.on=false;if(L.door)L.door.closed=false}
+function aqBossSink(bs,remote){if(bs.sink>0||bs.sunk)return;if(CO.on&&!remote)coEv('dcs');bs.an=3;bs.sink=.0001;bs.zt=0;bs.cin={k:'sink',t:0,d:2.4,cap:aqCapNew(0,0,false)}}
+function aqBossRemote(e){const a=L.aq;if(!a||!a.bs)return;const bs=a.bs;
+  if(e[1]=='dcs'){if(bs.sink==0&&!bs.sunk){aqBossClear();aqBossSink(bs,true)}}
+  else if(e[1]=='dcw'&&!bs.win){if(!bs.sunk){bs.sink=1;bs.sunk=1;bs.ph=2;bs.hp=3;aqBossClear();L.signs=L.signs.filter(s=>!s.boss)}bs.cap=bs.cap||aqCapNew(40,9,false);bs.cap.guard=false;aqBossWin(a,bs.cap,true)}}
 function aqCapHit(c,why){const a=L.aq,bs=a.bs;if(c.guard||c.st==3||c.st==6)return;bs.hp--;shake(7);L.flash=.12;sfx('boom');
   for(let i=0;i<16;i++)parts.push({x:c.x+c.face*110,y:c.y,vx:(Math.random()-.5)*300,vy:(Math.random()-.5)*300,s:2+Math.random()*3,life:.6,l:.9,g:0,c:i%2?'#ffd36a':'#fff1b0'});
-  if(bs.hp<=0){c.st=6;c.tm=3.4;bs.win=1;bs.cin={k:'win',t:0,d:2.4,cap:aqCapNew(0,0,false)};a.pr=a.pr.filter(p=>!(p.x>=54*T&&p.x<=62*T));aqBubs(57.5*T,18*T-30,12);for(const q of a.cr)if(q.g!==undefined||q.lane)q.on=false;if(L.door)L.door.closed=false;say('Le Capitaine coule. Son chapeau flotte encore. La porte s’ouvre.',3.6);return}
+  if(bs.hp<=0){c.st=6;c.tm=3.4;aqBossWin(a,c,false);say('Le Capitaine coule. Son chapeau flotte encore. La porte s’ouvre.',3.6);return}
   c.st=3;c.tm=3.4;c.x-=c.face*40;say(why=='mine'?'Une mine en pleine gueule. Un galon de moins.':'Il s’est écrasé contre le récif. Un galon de moins.',2.6);
   }
 function aqBossMine(m){const bs=L.aq.bs,c=bs&&bs.cap;if(!c||c.guard||c.st==3||c.st==6)return false;if(Math.abs(m.x-c.x)<c.hw&&Math.abs(m.y-c.y)<c.hh+16){m.on=false;aqBoom(m.x,m.y,88,'boom');aqCapHit(c,'mine');return true}return false}
@@ -4269,7 +4274,7 @@ function aqBossStep(dt,a,px,py,alive){const bs=a.bs;bs.t+=dt;bs.mark+=dt;const S
       if(bs.zt>=ZN&&Math.abs(px-ax)<34&&Math.abs(py-ay)<44){
         const i=bs.an;bs.an++;bs.zt=0;bs.zs=0;sfx('sparkle');shake(5);L.flash=.2;aqBubs(ax,ay,14);aqBossClear();
         if(bs.an<3){aqBossGuards(bs.an);aqBossCp(bs.an)}
-        else{say('Les trois ancres sont coupées. Le voilier chavire.',3);bs.sink=.0001;bs.cin={k:'sink',t:0,d:2.4,cap:aqCapNew(0,0,false)}}}}
+        else{say('Les trois ancres sont coupées. Le voilier chavire.',3);aqBossSink(bs,false)}}}
     if(bs.sink>0&&bs.sink<1){bs.sink=Math.min(1,bs.sink+dt/3.6);if(Math.random()<dt*10)aqBubs(BXT*T+(Math.random()-.5)*380,SY+30,1);
       if(bs.sink>=1){bs.sunk=1;bs.ph=2;bs.hp=3;bs.cap=bs.cap||aqCapNew(56,9,false);bs.cap.guard=false;bs.cap.st=0;bs.cap.tm=3;bs.cap.x=px>32*T?Math.max(8*T,px-14*T):Math.min(60*T,px+14*T);bs.cap.y=Math.max(SY+60,Math.min(16*T,py));L.signs=L.signs.filter(s=>!s.boss);aqBossCp(0);say('Voilier coulé : sauvegarde ici. Le Capitaine arrive.',3);after(3.1,()=>{if(L&&L.aq&&L.aq.bs&&!L.aq.bs.win)say('Faites-le s’écraser contre un mur ou une mine.',4)})}}
     for(const h of bs.hk){const len=(3.2+4.4*(.5+.5*Math.sin(bs.t*h.sp+h.ph)))*T,hx=h.x*T+Math.sin(bs.t*1.5+h.ph)*18,ty=SY+30+len;h.tx=hx;h.ty=ty;if(alive&&Math.abs(px-hx)<18&&py>ty-34&&py<ty+16)aqKill('hook','Un hameçon. L’appât, c’était vous.')}
