@@ -1336,6 +1336,7 @@ const LEVELS=[
    const plankGo=p=>{p.busy=1;p.shake=.8;sfx('crack');
      after(.8,()=>{p.fall=true;p.fake=true;p.vy=60});after(3.4,()=>{p.fall=false;p.fake=false;p.vy=0;p.y=p.y0;p.shake=0;p.alpha=0;tw(p,'alpha',1,.3);p.busy=0})};
    L.fnEv=e=>{const k=e[1];
+     if(k=='fhp'){const h=e[3]|0;if(bo.dead===null&&bo.hp>h){bo.hp=h;bo.hurt=.9;sfx('boom');shake(9);L.flash=.15;say(LINE(3-bo.hp),2.4);if(bo.hp<=0){bo.dead=0;bo.dy=-200;L.proj.forEach(o=>o.dead=1);L.bells=[]}}return}
      if(k=='ftw'){for(const t of String(e[4]).split(';')){const a=t.split('|');if(a.length<4)continue;launch(a[0],+a[2],+a[3],+a[1])}sfx('click')}
      else if(k=='fhs'){const a=String(e[4]).split(',');WR.push({x:+a[0],y:+a[1],t:0,s:null})}
      else if(k=='fpk'){const p=planks[e[3]];if(p&&!p.busy)plankGo(p)}
@@ -1388,7 +1389,7 @@ const LEVELS=[
        L.bells=L.bells.filter(b=>b.t<b.life)}
      // projectiles
      for(const q of L.proj){q.t+=dt;
-       if(q.k=='rocket'){const dx=bo.x-q.x,dy=bo.y-q.y,d=Math.hypot(dx,dy),v=520;if(d<26){q.dead=1;bo.hp--;bo.hurt=.9;sfx('boom');shake(9);L.flash=.15;say(LINE(3-bo.hp),2.4);if(bo.hp<=0){bo.dead=0;bo.dy=-200;L.proj.forEach(o=>o.dead=1);L.bells=[]}}else{q.x+=dx/d*v*dt;q.y+=dy/d*v*dt}if(Math.random()<.7)parts.push({x:q.x,y:q.y,vx:(Math.random()-.5)*60,vy:(Math.random()-.5)*60,s:2.5,life:.35,c:'#ffc978'});continue}
+       if(q.k=='rocket'){const dx=bo.x-q.x,dy=bo.y-q.y,d=Math.hypot(dx,dy),v=520;if(d<26){q.dead=1;bo.hp--;if(CO.on)coEv('fhp',0,bo.hp);bo.hurt=.9;sfx('boom');shake(9);L.flash=.15;say(LINE(3-bo.hp),2.4);if(bo.hp<=0){bo.dead=0;bo.dy=-200;L.proj.forEach(o=>o.dead=1);L.bells=[]}}else{q.x+=dx/d*v*dt;q.y+=dy/d*v*dt}if(Math.random()<.7)parts.push({x:q.x,y:q.y,vx:(Math.random()-.5)*60,vy:(Math.random()-.5)*60,s:2.5,life:.35,c:'#ffc978'});continue}
        if(q.k=='bal'){if(q.fuse<0){const tp=tpl(q.tid||0),dx=tp.x+tp.w/2-q.x,dy=tp.y-6-q.y;q.vx+=(Math.sign(dx)*85*SLOW-q.vx)*dt*1.5;q.vy+=(clamp(dy,-60*SLOW,60*SLOW)-q.vy)*dt*1.5;q.x+=q.vx*dt;q.y+=q.vy*dt;if(Math.hypot(dx,dy)<46||q.t>4/SLOW)q.fuse=.7}
          else{q.fuse-=dt;if(q.fuse<=0){q.dead=1;sfx('boom');shake(6);for(let i=0;i<16;i++)parts.push({x:q.x,y:q.y,vx:(Math.random()-.5)*420,vy:(Math.random()-.5)*420,s:3,life:.5,c:i%2?'#ffb35a':'#c9524a'});if(P.alive&&hitP(q.x,q.y,50)){die(0,{t:'bomb'});return}}}continue}
        if(q.st==0){q.vy+=(q.g||1400)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;
