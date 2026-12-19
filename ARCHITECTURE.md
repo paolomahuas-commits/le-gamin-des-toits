@@ -91,3 +91,9 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - Pics du zoo retournés (capuchon doré à la pointe), fond de la savane refait (acacias en couches, montagnes, oiseaux, herbes), girafe dessinée (corps, cou courbe tacheté, tête, ossicônes).
 - Silhouettes du monde animal : chat (niveau 58, sur le chemin), éléphant (60, sur le chemin), tyrannosaure (61, plateforme cachée hors chemin à x=97). uvScare(x,kind,y,h) accepte une zone verticale.
 - Robot de test des niveaux 57 à 61 : saute aussi au hasard (probabilité 0,012 par pas au sol).
+
+## Monde animal : bonus, malus, easter eggs et durcissement léger
+- Secrets (FIXED dans splice.py, OBJZ/REWZ, 2 choix chacun, plateforme haute presque cachée) : 57 citrouille (ressort ou lent), 58 pelote (lunettes ou brume), 59 gamelle (bouclier ou boue), 60 os (gants ou vite), 61 oeuf (porte ou grands). Dessinés par des reps dans splice.py.
+- Easter eggs : bsEgg({x,gy,k,msg}) dans bestiaire.js (coccinelle, canard, souris, chaussette, escargot), deux par niveau, message à la première approche.
+- Durcissement léger : fourmis plus serrées, abeilles à 225-230, chats plus rapides à viser, crocodiles per 2,8, ondes de choc plus fréquentes, pieds de dinosaure et boules plus rapides.
+- Vidéo des silhouettes : script /tmp/scr.js (non conservé) : rAF neutralisé, OfflineAudioContext injecté par __G.setAC, images par screenshot, ffmpeg.

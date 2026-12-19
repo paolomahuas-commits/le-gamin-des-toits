@@ -2109,16 +2109,16 @@ const LEVELS=[
    return[3,12]}},
  {name:'Le potager',d:'potager',v2:true,ww:190,wh:17,surf:14,build(){
    const hs=(x,n)=>{const s=spk(x,12,n,'up',{hidden:true});trig(x-2.1,8,1,6,()=>popSpikes(s,.07))};
-   G(0,13,13);cp(11,13);sign(1.8,6.8,'3-11 : le potager. Ici, tout est grand. Surtout les fourmis.');
+   bsEgg({x:9,gy:13,k:'coccinelle',msg:'Une coccinelle vous salue. Elle n’est pas une fourmi. Elle a des papiers.'});bsEgg({x:60.5,gy:13,k:'canard',msg:'Un canard en plastique. Personne ne sait ce qu’il fait au potager. Lui non plus.'});G(0,13,13);cp(11,13);sign(1.8,6.8,'3-11 : le potager. Ici, tout est grand. Surtout les fourmis.');
    Pl(15.5,11.5,2.5);Pl(19.5,10.5,2.5);Pl(23.5,11.5,2.5);
-   G(28,13,24);cp(29,13);bsAnts({tx:32,gy:13,x1:62,n:8,dl:1.7});hs(40,2);Pl(44,10.4,2.2);
+   G(28,13,24);cp(29,13);bsAnts({tx:32,gy:13,x1:62,n:9,dl:1.5});hs(40,2);Pl(44,10.4,2.2);Pl(46.4,7.2,2.6);
    Pl(53.5,11.5,2.2);
    G(58,13,14);cp(59,13);
    // fourmis des deux côtés : la colonne de face oblige à sauter par-dessus, celle de derrière interdit de reculer
    bsAnts({tx:62,gy:13,x1:72,front:3,fsp:140,n:5,dl:1.5,msg:'Des fourmis derrière. Et devant. Elles ont tout prévu.'});hs(66,2);
-   G(76,13,20);cp(77,13);bsWeb({x:81,y:8,w:3.2,h:5});sign(77.5,6.8,'Une toile. Marchez doucement. Très doucement.');
+   G(76,13,20);cp(77,13);bsWeb({x:81,y:8,w:3.2,h:5});hs(90,2);sign(77.5,6.8,'Une toile. Marchez doucement. Très doucement.');
    Pl(98.5,11.5,2.2);bsFly({x:102,y:12.3,r:46});
-   G(106,13,16);cp(107,13);bsBees({tx:110,gy:13,x1:134,back:12,sp:205});hs(118,2);
+   G(106,13,16);cp(107,13);bsBees({tx:110,gy:13,x1:134,back:12,sp:225});hs(118,2);
    Pl(124.5,11.5,2.2);crumble(Pl(128,10,2.2));Pl(131.5,11.5,2.2);crumble(Pl(135,10,2.2));Pl(138.5,11.5,2.2);
    G(142,13,22);cp(143,13);bsAnts({tx:146,gy:13,x1:170,n:9,dl:1.3,front:2,fsp:150});bsWeb({x:156,y:8,w:3.2,h:5});hs(162,2);
    Pl(166.5,11,2.2);
@@ -2127,12 +2127,12 @@ const LEVELS=[
    return[3,12]}},
  {name:'La maison',d:'maison',v2:true,ww:190,wh:17,surf:14,build(){
    const hs=(x,n)=>{const s=spk(x,12,n,'up',{hidden:true});trig(x-2.1,8,1,6,()=>popSpikes(s,.07))};
-   G(0,13,13);cp(11,13);sign(1.8,6.8,'3-12 : la maison. Le chat dort. Pas pour longtemps.');
+   bsEgg({x:4,gy:13,k:'souris',msg:'Une souris. Le chat ne l’a pas vue. Ne le lui dites pas.'});bsEgg({x:71,gy:13,k:'chaussette',msg:'Une chaussette orpheline. Sa jumelle est dans la machine, quelque part derrière le monde.'});G(0,13,13);cp(11,13);sign(1.8,6.8,'3-12 : la maison. Le chat dort. Pas pour longtemps.');
    Pl(15,11.5,2.5);Pl(19,10,2.5);Pl(23,11.5,2.5);
-   G(28,13,22);cp(29,13);bsCatM({x:36,gy:13,lo:31,hi:41,r:8});bsCatM({x:45,gy:13,lo:41,hi:49,r:8,aim:.75});Pl(38,10.4,2.5);
-   G(54,13,18);cp(55,13);bsDogL({x:60,gy:13,R:5});bsDogL({x:68,gy:13,R:4,sp:380});Pl(57,10.4,2.4);Pl(64,9.8,2.4);
+   G(28,13,22);cp(29,13);bsCatM({x:36,gy:13,lo:31,hi:41,r:8,aim:.75});bsCatM({x:45,gy:13,lo:41,hi:49,r:8,aim:.65});Pl(38,10.4,2.5);
+   G(54,13,18);cp(55,13);bsDogL({x:60,gy:13,R:5});bsDogL({x:68,gy:13,R:4,sp:430});Pl(57,10.4,2.4);Pl(64,9.8,2.4);Pl(67.6,6.6,2.6);
    Pl(75,11.5,2.2);
-   G(79,13,18);cp(80,13);bsPlush({x:88,gy:13,r:5,hold:1.6});uvScare(84,'chat');hs(93,2);
+   G(79,13,18);cp(80,13);bsPlush({x:88,gy:13,r:5,hold:1.9});uvScare(84,'chat');hs(93,2);
    G(100,13,22);cp(101,13);bsCatA({x:108,gy:13,r:9,h:2.4});bsCatA({x:116,gy:13,r:9,h:2.4,aim:.7});Pl(105,10.4,2.5);Pl(112,9.4,2.5);Pl(118,10.4,2.4);
    Pl(125,11.5,2.2);crumble(Pl(128.6,10,2.2));Pl(132,11.5,2.2);
    G(135,13,24);cp(136,13);bsDogRun({x0:139,x1:153,gy:13,sp:260});bsCatA({x:150,gy:13,r:9,aim:.7});Pl(143,10.2,2.4);Pl(148,10.2,2.4);hs(156,2);
@@ -2141,12 +2141,12 @@ const LEVELS=[
    return[3,12]}},
  {name:'Le zoo',d:'zoo',v2:true,ww:190,wh:17,surf:14,build(){
    const hs=(x,n)=>{const s=spk(x,12,n,'up',{hidden:true});trig(x-2.1,8,1,6,()=>popSpikes(s,.07))};
-   G(0,13,13);cp(11,13);sign(1.8,6.8,'3-13 : le zoo. Ne nourrissez pas les animaux. Ils s’en chargent.');
+   bsEgg({x:12,gy:13,k:'escargot',msg:'Un escargot en visite. Il a pris le sentier des visiteurs. Il arrive demain.'});bsEgg({x:160,gy:13,k:'canard',msg:'Le vrai canard du zoo. Il a vu pire que vous.'});G(0,13,13);cp(11,13);sign(1.8,6.8,'3-13 : le zoo. Ne nourrissez pas les animaux. Ils s’en chargent.');
    bsCroc({x:15,y:11.5,w:3.4,ph:0});bsCroc({x:20.4,y:11,w:3.4,ph:1.1});bsCroc({x:25.8,y:11.5,w:3.4,ph:2.2,per:3.4});
-   G(31,13,18);cp(32,13);bsBees({tx:35,gy:13,x1:58,back:12,sp:210});hs(42,2);
+   G(31,13,18);cp(32,13);bsBees({tx:35,gy:13,x1:58,back:12,sp:230});hs(42,2);
    bsTurtle({x:51,y:11.5,w:3,dx:4,per:8});Pl(57,10.5,2.4);bsTurtle({x:60,y:11.5,w:3,dx:4,per:9});
-   G(67,13,18);cp(68,13);bsCatA({x:75,gy:13,r:9,aim:.7});bsCatM({x:82,gy:13,lo:78,hi:84,r:9,aim:.7});Pl(72,10.2,2.5);Pl(79,10.2,2.5);
-   bsCroc({x:90,y:11.5,w:3.4,ph:.5,per:3});bsCroc({x:95.4,y:11,w:3.4,ph:1.4,per:3});bsCroc({x:100.8,y:11.5,w:3.4,ph:2.3,per:3});bsCroc({x:106.2,y:11,w:3.4,ph:3.1,per:3});
+   G(67,13,18);cp(68,13);bsCatA({x:75,gy:13,r:9,aim:.6});bsCatM({x:82,gy:13,lo:78,hi:84,r:9,aim:.7});Pl(72,10.2,2.5);Pl(79,10.2,2.5);Pl(68.2,7.2,2.6);
+   bsCroc({x:90,y:11.5,w:3.4,ph:.5,per:2.8});bsCroc({x:95.4,y:11,w:3.4,ph:1.4,per:2.8});bsCroc({x:100.8,y:11.5,w:3.4,ph:2.3,per:2.8});bsCroc({x:106.2,y:11,w:3.4,ph:3.1,per:2.8});
    G(112,13,16);cp(113,13);bsPlush({x:120,gy:13,r:5,hold:1.2,msg:'Un singe en peluche. Le vrai est derrière vous.'});hs(124,2);
    bsTurtle({x:129.5,y:11.5,w:3,dx:3.5,per:7});Pl(139,10.5,2.4);bsTurtle({x:142,y:11.5,w:3,dx:3,per:8});
    G(147,13,20);cp(148,13);bsAnts({tx:150,gy:13,x1:164,n:9,dl:1.4,front:2,fsp:150});bsBees({tx:152,gy:13,x1:170,back:10,sp:210});
@@ -2155,31 +2155,31 @@ const LEVELS=[
    return[3,12]}},
  {name:'La savane',d:'savane',v2:true,ww:190,wh:17,surf:14,build(){
    const hs=(x,n)=>{const s=spk(x,12,n,'up',{hidden:true});trig(x-2.1,8,1,6,()=>popSpikes(s,.07))};
-   G(0,13,13);cp(11,13);sign(1.8,6.8,'3-14 : la savane. Les éléphants ont toujours raison.');
+   bsEgg({x:6,gy:13,k:'souris',msg:'Une souris de la savane. Elle est très fière : elle a vu un éléphant et elle n’a pas bougé.'});bsEgg({x:166,gy:13,k:'escargot',msg:'Un escargot sur la route des éléphants. Personne ne s’inquiète pour lui. Lui non plus.'});G(0,13,13);cp(11,13);sign(1.8,6.8,'3-14 : la savane. Les éléphants ont toujours raison.');
    Pl(15,11.5,2.5);Pl(19,10.2,2.5);Pl(23,11.5,2.5);
-   G(28,13,26);cp(29,13);bsEleph({tx:31,gy:13,x1:54,dir:1});Pl(36,11.2,2);Pl(39.5,9.2,2.8);Pl(44,11.2,2);
+   G(28,13,26);cp(29,13);bsEleph({tx:31,gy:13,x1:54,dir:1});Pl(36,11.2,2);Pl(39.5,9.2,2.8);Pl(44,11.2,2);Pl(43,6.2,2.6);
    bsGiraffe({x:58.6,y:11,dy:3,per:4.4});bsGiraffe({x:64.4,y:9.5,dy:3,per:5});bsGiraffe({x:70.2,y:11,dy:3,per:4.6});
-   uvScare(67,'elephant');G(77,13,28);cp(78,13);bsHerd({tx:80,gy:13,x1:104,n:4,gap:6.5,sp:165});hs(88,2);Pl(94,10.8,2.4);
-   bsShock({x:100,gy:13,r:10,len:9});
+   uvScare(67,'elephant');G(77,13,28);cp(78,13);bsHerd({tx:80,gy:13,x1:104,n:4,gap:6,sp:185});hs(88,2);Pl(94,10.8,2.4);
+   bsShock({x:100,gy:13,r:10,len:9,gap:1.9});
    Pl(108,11.5,2.2);crumble(Pl(112,10,2.2));Pl(116,11.5,2.2);
    G(120,13,30);cp(121,13);bsEleph({tx:124,gy:13,x1:150,dir:1,sp:500,warn:1.7});bsEleph({tx:142,gy:13,x1:121,dir:-1,sp:520,warn:1.2,msg:'Un autre. Par l’autre côté. Évidemment.'});Pl(144,11.2,2);Pl(147.2,9.2,2.6);Pl(127,11,2);Pl(130.4,9.2,2.8);Pl(136.5,11.2,2);
    bsGiraffe({x:152,y:11,dy:3,per:4.2});bsGiraffe({x:158,y:9.5,dy:3,per:4.8});
-   G(164,13,26);cp(165,13);bsShock({x:176,gy:13,r:10,len:10,gap:1.8});bsHerd({tx:167,gy:13,x1:186,n:4,gap:5,sp:190});Pl(171,10.6,2.2);
+   G(164,13,26);cp(165,13);bsShock({x:176,gy:13,r:10,len:10,gap:1.6});bsHerd({tx:167,gy:13,x1:186,n:4,gap:5,sp:190});Pl(171,10.6,2.2);
    door(187,13);
    return[3,12]}},
  {name:'La vallée des géants',d:'vallee',v2:true,ww:190,wh:17,surf:14,build(){
    const hs=(x,n)=>{const s=spk(x,12,n,'up',{hidden:true});trig(x-2.1,8,1,6,()=>popSpikes(s,.07))};
-   G(0,13,13);cp(11,13);sign(1.8,6.8,'3-15 : la vallée des géants. Regardez où vous marchez. Lui regarde où vous marchez.');
+   bsEgg({x:5,gy:13,k:'chaussette',msg:'Une chaussette géante. Vous avez la taille d’un orteil, ici.'});bsEgg({x:146,gy:13,k:'canard',msg:'Un canard préhistorique. Il vous regarde avec le mépris de soixante-six millions d’années.'});G(0,13,13);cp(11,13);sign(1.8,6.8,'3-15 : la vallée des géants. Regardez où vous marchez. Lui regarde où vous marchez.');
    Pl(15.5,11.5,2.5);Pl(19.5,10.5,2.5);Pl(23.5,11.5,2.5);
-   G(28,13,22);cp(29,13);bsStomp({x0:32,x1:48,gy:13,gap:1.8,warn:.8});Pl(38,10.8,2.5);hs(46,2);
+   G(28,13,22);cp(29,13);bsStomp({x0:32,x1:48,gy:13,gap:1.6,warn:.7});Pl(38,10.8,2.5);hs(46,2);
    Pl(53,11.5,2.2);Pl(57,10,2.2);
-   G(61,13,21);cp(62,13);chaseTrap({type:'dive',tx:66,gy:13,row:6});roller(66,76,13,18,230,.6);
+   G(61,13,21);cp(62,13);chaseTrap({type:'dive',tx:66,gy:13,row:6});roller(66,76,13,18,255,.6);
    G(84,13,16);cp(85,13);bsEleph({tx:86,gy:13,x1:96,dir:1,sp:540,warn:.9});Pl(91,11.2,2);Pl(94.5,9.2,2.8);Pl(97.2,5.6,2.4);uvScare(98,'trex',2,4);
    Pl(101,11.8,2.4);Pl(104.6,10.8,2.4);crumble(Pl(108.2,10.4,2.4));Pl(111.8,11.4,2.4);
    G(116,13,26);cp(117,13);bsStomp({x0:120,x1:140,gy:13,gap:1.6,warn:.75});bsStomp({x0:122,x1:140,gy:13,gap:2.3,warn:.75});Pl(128,10.6,2.5);Pl(134,10.6,2.5);chaseTrap({type:'dive',tx:121,gy:13,row:6});
    bsShock({x:148,gy:13,r:10,len:8,gap:1.6});
-   G(144,13,24);cp(145,13);Pl(152,10.4,2.4);hs(158,2);
-   G(170,13,20);cp(171,13);bsHerd({tx:172,gy:13,x1:186,n:4,gap:4.5,sp:200});roller(174,184,13,20,250,.5);
+   G(144,13,24);cp(145,13);Pl(152,10.4,2.4);Pl(155,7.2,2.4);hs(158,2);
+   G(170,13,20);cp(171,13);bsHerd({tx:172,gy:13,x1:186,n:4,gap:4.5,sp:220});roller(174,184,13,20,250,.5);
    door(187,13);
    return[3,12]}},
 ];
@@ -2594,12 +2594,14 @@ const FIXED={"22":[{"id":"a22_hid01","x":47.2,"gy":11.5,"o":"tabouret","b":["bot
 Object.assign(FIXED,{"47":[{id:'a47_aq01',x:36,gy:16,o:'coquille',b:['palmes'],dur:1}],"48":[{id:'a48_aq01',x:80,gy:18,o:'amphore',b:['lest'],dur:1}],"49":[{id:'a49_aq01',x:87,gy:21,o:'ancre',b:['branchies','trouble'],dur:1}],"50":[{id:'a50_aq01',x:75,gy:24,o:'bouteille',b:['porte','courant'],dur:1}]});
 Object.assign(FIXED,{"52":[{id:'a52_uv01',x:135,gy:13,o:'rouage',b:['ressort'],dur:1}],"54":[{id:'a54_uv01',x:14.5,gy:13,o:'bille',b:['lent'],dur:1}],"56":[{id:'a56_uv01',x:135,gy:13,o:'valise',b:['porte'],dur:1}]});
 const OBJU=['rouage','bille','valise'],REWU=[{b:['ressort']},{b:['lent']},{b:['porte']}];
+Object.assign(FIXED,{"57":[{id:'a57_an01',x:47.6,gy:7.2,o:'citrouille',b:['ressort','lent'],dur:1}],"58":[{id:'a58_an01',x:68.9,gy:6.6,o:'pelote',b:['lunettes','brume'],dur:1}],"59":[{id:'a59_an01',x:69.4,gy:7.2,o:'gamelle',b:['bouclier','boue'],dur:1}],"60":[{id:'a60_an01',x:44.2,gy:6.2,o:'os',b:['gants','vite'],dur:1}],"61":[{id:'a61_an01',x:156.2,gy:7.2,o:'oeuf',b:['porte','grands'],dur:1}]});
+const OBJZ=['citrouille','pelote','gamelle','os','oeuf'],REWZ=[{b:['ressort','lent']},{b:['lunettes','brume']},{b:['bouclier','boue']},{b:['gants','vite']},{b:['porte','grands']}];
 const OBJA=['coquille','amphore','ancre','bouteille'],REWA=[...['palmes','branchies','lest','trouble','courant'].map(i=>({b:[i]})),{b:['palmes','lest']},{b:['branchies','trouble']},{b:['porte','courant']}];
 const OBJN=['borne','antenne','balise','batterie','minidrone','cable'],OBJM=['souche','champignon','nenuphar','fanal','grenouille','nasse'];
 const pairs=a=>{const o=[];for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)o.push({b:[a[i],a[j]]});return o};
 const REWN=[...['bouclier','gants','surcharge','brouillage'].map(i=>({b:[i]})),...pairs(['bouclier','gants','surcharge','brouillage'])],REWM=[...['waders','luciole','brume','boue'].map(i=>({b:[i]})),...pairs(['waders','luciole','brume','boue'])];
-const atlObjs=()=>{const d=LEVELS[lvl];return d&&['horloge','boite','boule','laverie','station'].includes(d.d)?OBJU:d&&d.d=='aqua'?OBJA:d&&d.v2?(d.d=='marais'?OBJM:OBJN):OBJS};
-const atlRew=()=>{const d=LEVELS[lvl];return d&&['horloge','boite','boule','laverie','station'].includes(d.d)?REWU:d&&d.d=='aqua'?REWA:d&&d.v2?(d.d=='marais'?REWM:REWN):REW};
+const atlObjs=()=>{const d=LEVELS[lvl];return d&&['potager','maison','zoo','savane','vallee'].includes(d.d)?OBJZ:d&&['horloge','boite','boule','laverie','station'].includes(d.d)?OBJU:d&&d.d=='aqua'?OBJA:d&&d.v2?(d.d=='marais'?OBJM:OBJN):OBJS};
+const atlRew=()=>{const d=LEVELS[lvl];return d&&['potager','maison','zoo','savane','vallee'].includes(d.d)?REWZ:d&&['horloge','boite','boule','laverie','station'].includes(d.d)?REWU:d&&d.d=='aqua'?REWA:d&&d.v2?(d.d=='marais'?REWM:REWN):REW};
 const OBJS=['invisible','poubelle','vase','pot','tabouret','cageot','cone','seau','plaque','tonneau','valise','carton','lanterne','cloche'];
 const REW=[{b:['bottes']},{b:['ressort']},{b:['porte']},{b:['lunettes']},{b:['bottes','ressort']},{b:['bottes','porte']},{b:['bottes','lunettes']},{b:['ressort','porte']},{b:['ressort','lunettes']},{b:['porte','lunettes']},{to:1},{to:2},{to:3},
   {b:['vite']},{b:['grands']},{b:['lent']},{b:['vite','grands']},{b:['vite','lent']},{b:['grands','lent']},{b:['bottes','lent']},{b:['ressort','grands']},{b:['porte','vite']},{b:['lunettes','lent']}];
@@ -2639,6 +2641,11 @@ function drawDetail(k,x,y,t,done){cx.save();cx.translate(x,y);cx.lineJoin='round
   else if(k=='rouage'){cx.fillStyle='#d8a838';cx.strokeStyle='#8a6414';cx.lineWidth=1.6;cx.beginPath();for(let i=0;i<16;i++){const an=i/16*6.283,r=i%2?11:15;cx.lineTo(Math.cos(an)*r,-16+Math.sin(an)*r)}cx.closePath();cx.fill();cx.stroke();cx.fillStyle='#3a2a10';cx.beginPath();cx.arc(0,-16,4.5,0,7);cx.fill()}
   else if(k=='bille'){const g=cx.createRadialGradient(-4,-18,2,0,-12,12);g.addColorStop(0,'#f4faff');g.addColorStop(.4,'#6aa8e0');g.addColorStop(1,'#1a3a6a');cx.fillStyle=g;cx.beginPath();cx.arc(0,-12,11,0,7);cx.fill();cx.strokeStyle='#e8c860';cx.lineWidth=1.4;cx.beginPath();cx.arc(0,-12,6,.4,2.6);cx.stroke()}
   else if(k=='valise'){cx.fillStyle='#8a5a2e';cx.fillRect(-15,-22,30,20);cx.strokeStyle='#4a2c12';cx.lineWidth=2;cx.strokeRect(-15,-22,30,20);cx.beginPath();cx.moveTo(-6,-22);cx.lineTo(-6,-27);cx.lineTo(6,-27);cx.lineTo(6,-22);cx.stroke();cx.fillStyle='#e6b830';cx.fillRect(-3,-14,6,4);cx.fillRect(-15,-12,30,1.6)}
+  else if(k=='citrouille'){cx.fillStyle='#e8801c';cx.beginPath();cx.ellipse(0,-12,15,12,0,0,7);cx.fill();cx.strokeStyle='#a04a0c';cx.lineWidth=1.4;for(const dx of[-8,0,8]){cx.beginPath();cx.ellipse(dx,-12,5,11,0,0,7);cx.stroke()}cx.fillStyle='#3a7a2a';cx.fillRect(-2,-26,4,6)}
+  else if(k=='pelote'){cx.fillStyle='#d8406a';cx.beginPath();cx.arc(0,-12,12,0,7);cx.fill();cx.strokeStyle='#f4a0b8';cx.lineWidth=1.4;for(let i=0;i<4;i++){cx.beginPath();cx.arc(0,-12,4+i*2.6,i,i+2.2);cx.stroke()}cx.beginPath();cx.moveTo(10,-4);cx.quadraticCurveTo(22,0,26,-3);cx.stroke()}
+  else if(k=='gamelle'){cx.fillStyle='#8a9aa8';cx.beginPath();cx.moveTo(-14,-14);cx.lineTo(14,-14);cx.lineTo(10,-2);cx.lineTo(-10,-2);cx.closePath();cx.fill();cx.fillStyle='#c06a3a';cx.beginPath();cx.ellipse(0,-14,13,3.4,0,0,7);cx.fill();cx.fillStyle='#5a3a1a';for(let i=0;i<4;i++)cx.fillRect(-9+i*5,-18,3,3)}
+  else if(k=='os'){cx.fillStyle='#f4efe0';cx.strokeStyle='#a89a78';cx.lineWidth=1.2;cx.save();cx.rotate(-.4);cx.translate(0,-12);cx.fillRect(-12,-3,24,6);cx.strokeRect(-12,-3,24,6);for(const sx of[-1,1])for(const sy of[-1,1]){cx.beginPath();cx.arc(sx*12,sy*4,4,0,7);cx.fill();cx.stroke()}cx.restore()}
+  else if(k=='oeuf'){cx.fillStyle='#d8e8b8';cx.beginPath();cx.ellipse(0,-14,10,14,0,0,7);cx.fill();cx.fillStyle='#4a8a3a';for(const [x,y] of[[-4,-18],[4,-12],[-3,-8],[3,-20]]){cx.beginPath();cx.arc(x,y,2.6,0,7);cx.fill()}cx.strokeStyle='#8aa868';cx.lineWidth=1.2;cx.beginPath();cx.ellipse(0,-14,10,14,0,0,7);cx.stroke()}
   else if(k=='coquille'){cx.fillStyle='#e8b4c4';cx.beginPath();cx.moveTo(-13,-2);cx.quadraticCurveTo(-16,-22,0,-24);cx.quadraticCurveTo(16,-22,13,-2);cx.closePath();cx.fill();cx.strokeStyle='#b8788c';cx.lineWidth=1.3;for(let i=-3;i<=3;i++){cx.beginPath();cx.moveTo(0,-3);cx.lineTo(i*4.2,-22+Math.abs(i));cx.stroke()}cx.fillStyle='#f6e6ec';cx.fillRect(-6,-4,12,3)}
   else if(k=='amphore'){cx.fillStyle='#b86a3a';cx.beginPath();cx.moveTo(-5,-36);cx.lineTo(5,-36);cx.quadraticCurveTo(14,-24,9,-10);cx.lineTo(4,0);cx.lineTo(-4,0);cx.lineTo(-9,-10);cx.quadraticCurveTo(-14,-24,-5,-36);cx.fill();cx.strokeStyle='#8a4a22';cx.lineWidth=2.2;cx.beginPath();cx.moveTo(-6,-33);cx.quadraticCurveTo(-17,-31,-11,-20);cx.moveTo(6,-33);cx.quadraticCurveTo(17,-31,11,-20);cx.stroke();cx.strokeStyle='#e0a070';cx.lineWidth=1.3;cx.beginPath();cx.moveTo(-9,-22);cx.lineTo(9,-22);cx.stroke()}
   else if(k=='ancre'){cx.strokeStyle='#6f8090';cx.lineWidth=3.2;cx.beginPath();cx.moveTo(0,-34);cx.lineTo(0,-2);cx.moveTo(-8,-26);cx.lineTo(8,-26);cx.moveTo(-14,-10);cx.quadraticCurveTo(-12,-1,0,-2);cx.quadraticCurveTo(12,-1,14,-10);cx.stroke();cx.beginPath();cx.arc(0,-38,4,0,7);cx.stroke();cx.fillStyle='#3f8a52';cx.beginPath();cx.ellipse(-8,-6,3,6,.4,0,7);cx.fill()}
@@ -5150,6 +5157,18 @@ uvScareDraw=function(sc){if(sc.k!='chat'&&sc.k!='elephant'&&sc.k!='trex')return 
     cx.fillStyle='#fff';for(let i=0;i<9;i++){const x=-190+i*40;cx.beginPath();cx.moveTo(x,-12-i*1.5);cx.lineTo(x+10,30);cx.lineTo(x+20,-14-i*1.5);cx.fill();cx.beginPath();cx.moveTo(x+14,6);cx.lineTo(x+22,-30);cx.lineTo(x+32,4);cx.fill()}
     cx.fillStyle='#f0c020';cx.beginPath();cx.ellipse(-40,-110,34,22,.2,0,7);cx.fill();cx.fillStyle='#050508';cx.beginPath();cx.ellipse(-40,-110,5,20,0,0,7);cx.fill();cx.fillStyle='#050508';cx.beginPath();cx.arc(190,-80,6,0,7);cx.fill()}
   cx.restore()};
+
+/* ====== easter eggs du monde animal : petits clins d'oeil cachés ====== */
+function bsEgg(o){let seen=false,t=0;const x=o.x*T,y=o.gy*T;
+  trig(o.x-1,o.gy-3,2.4,3.4,()=>{if(seen)return;seen=true;sfx('pop');say(o.msg,3.4)});
+  addTick(dt=>{t+=dt});
+  addDraw(()=>{if(!vis(x-30,y-50,60,56))return;cx.save();cx.translate(x,y);const k=o.k,b=Math.sin(t*3)*1.5;
+    if(k=='canard'){cx.fillStyle='#ffd21f';cx.beginPath();cx.ellipse(0,-9,12,8,0,0,7);cx.fill();cx.beginPath();cx.arc(8,-18+b*.3,6.4,0,7);cx.fill();cx.fillStyle='#ff8a1a';cx.beginPath();cx.moveTo(13,-18);cx.lineTo(20,-16);cx.lineTo(13,-14);cx.fill();cx.fillStyle='#000';cx.fillRect(9,-20,2,2)}
+    else if(k=='coccinelle'){cx.fillStyle='#d01818';cx.beginPath();cx.arc(0,-7,8,Math.PI,0);cx.fill();cx.fillStyle='#111';cx.beginPath();cx.arc(-8,-7,4,0,7);cx.fill();cx.fillRect(-1,-15,2,8);for(const [px,py] of[[-4,-11],[3,-10],[-1,-8]]){cx.beginPath();cx.arc(px,py,1.4,0,7);cx.fill()}}
+    else if(k=='souris'){cx.fillStyle='#b8b0a8';cx.beginPath();cx.ellipse(0,-7,10,6,0,0,7);cx.fill();cx.beginPath();cx.arc(8,-10,5,0,7);cx.fill();cx.fillStyle='#f0a8b0';cx.beginPath();cx.arc(6,-15,3,0,7);cx.fill();cx.strokeStyle='#e8a0a8';cx.lineWidth=1.6;cx.beginPath();cx.moveTo(-10,-6);cx.quadraticCurveTo(-18,-2+b,-22,-8);cx.stroke();cx.fillStyle='#000';cx.fillRect(10,-11,1.6,1.6)}
+    else if(k=='chaussette'){cx.fillStyle='#e8e8f0';cx.strokeStyle='#8a8aa0';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(-5,-22);cx.lineTo(5,-22);cx.lineTo(5,-8);cx.quadraticCurveTo(14,-6,13,-1);cx.lineTo(-6,-1);cx.lineTo(-5,-22);cx.fill();cx.stroke();cx.fillStyle='#d04060';cx.fillRect(-5,-22,10,4)}
+    else{cx.fillStyle='#b8905a';cx.beginPath();cx.ellipse(-3,-6,12,6,0,0,7);cx.fill();cx.fillStyle='#e8c88a';cx.beginPath();cx.arc(-1,-12,8,0,7);cx.fill();cx.strokeStyle='#8a5a2a';cx.lineWidth=1.4;cx.beginPath();cx.arc(-1,-12,5,0,4.5);cx.stroke();cx.strokeStyle='#4a3a2a';cx.beginPath();cx.moveTo(8,-8);cx.lineTo(12,-16);cx.moveTo(11,-7);cx.lineTo(16,-14);cx.stroke()}
+    cx.restore()})}
 
 /* ====== Animations de mort par cause + habillage par monde ====== */
 let dkS=987654321;function dkR(){dkS=(dkS*1664525+1013904223)>>>0;return dkS/4294967296}
