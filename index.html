@@ -3258,6 +3258,7 @@ function drawSpikes0(s){if(s.inv)return;if(s.out<=0&&vis(s.x,s.y,s.n*T,T)){if(s.
   if(s.style=='chand'){const w=s.n*T;cx.strokeStyle=K;cx.lineWidth=1.6;cx.setLineDash([5,3]);cx.beginPath();cx.moveTo(s.x+w/2,s.top!==undefined?s.top:s.y-3*T);cx.lineTo(s.x+w/2,s.y-10);cx.stroke();cx.setLineDash([]);
     cx.fillStyle=K;cx.beginPath();cx.moveTo(s.x+w/2,s.y-12);cx.lineTo(s.x+4,s.y);cx.lineTo(s.x+w-4,s.y);cx.fill();cx.fillRect(s.x,s.y-2,w,5);
     for(let i=0;i<4;i++){const px=s.x+6+i*(w-12)/3;cx.fillStyle=K;cx.fillRect(px-2,s.y-12,4,10);cx.fillStyle='#ffd08a';cx.fillRect(px-1,s.y-16,2,4)}}
+  if(UVN.includes(L.def.d)&&(s.dir=='up'||s.dir=='down')&&uvSpike(s,k))return;
   if(L.def.d=='neo'&&(s.dir=='up'||s.dir=='down')){drawPlasma(s.x,s.dir=='up'?s.y+T:s.y,s.n,s.dir,k*(s.tall||1));return}
   if(L.def.d=='marais'&&(s.dir=='up'||s.dir=='down')){drawThorns(s.x,s.dir=='up'?s.y+T:s.y,s.n,s.dir,k*(s.tall||1));return}
   cx.fillStyle=K;cx.strokeStyle=RIM;cx.lineWidth=1.2;
@@ -4606,6 +4607,20 @@ function uvDoor(kind){
           if(u>.78&&hit(34,8))kill()}}}
   })
 }
+
+/* ---- pics thématiques des univers 3-6 à 3-10 (dessinés dans un carré unité : x de -0,5 à 0,5, y de 0 à 1 vers la pointe) ---- */
+const UVSP={
+  horloge(g){const gr=g.createLinearGradient(-.5,0,.5,0);gr.addColorStop(0,'#8a6a2a');gr.addColorStop(.5,'#ffe08a');gr.addColorStop(1,'#9c7a32');g.fillStyle=gr;g.beginPath();g.moveTo(-.2,0);g.lineTo(-.2,.35);g.lineTo(-.5,.5);g.lineTo(0,1);g.lineTo(.5,.5);g.lineTo(.2,.35);g.lineTo(.2,0);g.fill();g.fillStyle='#3a2a0a';g.beginPath();g.arc(0,.48,.09,0,7);g.fill()},
+  boite(g){g.fillStyle='#ffd24a';g.beginPath();g.ellipse(-.2,.15,.3,.15,-.35,0,7);g.fill();g.beginPath();g.moveTo(.05,.15);g.lineTo(.16,.15);g.lineTo(.12,1);g.closePath();g.fill();g.beginPath();g.moveTo(.12,1);g.quadraticCurveTo(.62,.86,.5,.5);g.quadraticCurveTo(.42,.72,.1,.74);g.closePath();g.fill()},
+  boule(g){for(const [dx,h,tw] of [[-.3,.62,-.06],[0,1,.06],[.3,.52,.1]]){g.fillStyle='rgba(210,235,255,.6)';g.beginPath();g.moveTo(dx-.32,0);g.lineTo(dx+tw,h);g.lineTo(dx+.32,0);g.closePath();g.fill();g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=.035;g.stroke();g.beginPath();g.moveTo(dx,0);g.lineTo(dx+tw,h);g.stroke()}},
+  laverie(g){const gr=g.createLinearGradient(-.5,0,.5,0);gr.addColorStop(0,'#aab4c4');gr.addColorStop(1,'#f2f6fb');g.fillStyle=gr;g.beginPath();g.moveTo(-.46,0);g.lineTo(-.16,0);g.lineTo(.14,1);g.closePath();g.fill();g.beginPath();g.moveTo(.46,0);g.lineTo(.16,0);g.lineTo(-.14,1);g.closePath();g.fill();g.fillStyle='#e0467c';g.beginPath();g.arc(0,.28,.1,0,7);g.fill();g.fillStyle='#222';g.beginPath();g.arc(0,.28,.04,0,7);g.fill()},
+  station(g){g.fillStyle='#6b7280';g.fillRect(-.1,0,.2,.16);for(let i=0;i<4;i++){const w=.46-i*.08;g.fillStyle=i%2?'#e9d7b4':'#f6ead2';g.beginPath();g.roundRect(-w,.12+i*.17,w*2,.14,.06);g.fill()}g.fillStyle='#cfd5de';g.beginPath();g.moveTo(-.1,.8);g.lineTo(0,1);g.lineTo(.1,.8);g.fill();if(Math.sin(time*18)>-.2){g.strokeStyle='#8fe3ff';g.lineWidth=.05;g.beginPath();g.moveTo(0,1);g.lineTo(-.14,1.08);g.lineTo(-.02,1.12);g.lineTo(-.18,1.24);g.stroke()}}
+};
+function uvSpike(s,k){
+  const f=UVSP[L.def.d];if(!f)return false;
+  const up=s.dir=='up',base=up?s.y+T:s.y,H=T*.82*k,W=T*.92;
+  for(let i=0;i<s.n;i++){cx.save();cx.translate(s.x+(i+.5)*T,base);cx.scale(W,up?-H:H);f(cx);cx.restore()}
+  return true}
 
 /* ====== Marais : mécaniques (lianes, spores, lucioles, nénuphars, escargot, crapaud, taupe, Jardinier) ====== */
 function MXO(){return L.mx||(L.mx={vn:[],sp:[],dk:[],ly:[],sn:[],td:[],ml:[],bs:null,vc:0,da:0,att:null,hist:0})}
