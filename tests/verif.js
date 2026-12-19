@@ -8,7 +8,7 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
   /* 1. les 66 niveaux démarrent sans erreur */
   {const p=await page();await p.evaluate(()=>{for(let n=0;n<66;n++){const G=__G;G.start(n);G.skip();G.god=true;for(let i=0;i<150;i++)G.step(1/120)}});ok('Démarrage des 66 niveaux',p.__e.length==0,p.__e.slice(0,2).join(' | '))}
   /* 2. duo : mort puis réapparition sur tous les niveaux (sauf 36, bonus solo) */
-  {const p=await page();const r=await p.evaluate(()=>{const G=__G,bad=[];G.CO.code='TEST';for(let n=0;n<=65;n++){if(n==36)continue;G.coBegin(n);G.CO.hold=false;for(let i=0;i<500;i++)G.step(1/120);G.die({t:'fall'});for(let i=0;i<240;i++)G.step(1/120);if(!(G.mode=='play'&&G.P.alive))bad.push(n)}return bad});ok('Duo : mort et réapparition (46 niveaux)',r.length==0&&p.__e.length==0,r.join(',')||p.__e[0])}
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G,bad=[];G.CO.code='TEST';for(let n=0;n<=65;n++){if(n==36)continue;G.coBegin(n);G.CO.hold=false;for(let i=0;i<500;i++)G.step(1/120);G.CO.hold=false;G.CO.rw=false;G.die({t:'fall'});for(let i=0;i<240;i++)G.step(1/120);if(!(G.mode=='play'&&G.P.alive))bad.push(n)}return bad});ok('Duo : mort et réapparition (46 niveaux)',r.length==0&&p.__e.length==0,r.join(',')||p.__e[0])}
   /* 3. duo : manette simulée, souris, clavier font avancer le joueur (L'écho, Le jumeau) */
   for(const n of [12,19])for(const mode of ['manette','souris','clavier']){
     const p=await (await b.newContext({viewport:{width:960,height:544}})).newPage();p.__e=[];p.on('pageerror',e=>p.__e.push(e.message));
@@ -230,7 +230,7 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
   /* 11. duo des niveaux 56 et 61 : deux pages qui s'échangent présence et événements ; mêmes compteurs, mêmes motifs, mêmes œufs */
   {const duo=async(LV,fn)=>{const mk=async h=>{const p=await page();await p.evaluate(([h,n])=>{const G=__G;G.CO.code='T';G.CO.host=h;G.god=true;G.coBegin(n);G.CO.hold=false;G.CO.partner={lv:n,ph:1,x:0,y:0,vx:0,vy:0,gd:1,al:1,f:1,t:performance.now(),hd:0,nm:'X',ds:0,pl:0}},[h,LV]);return p};
     const A=await mk(true),B=await mk(false);
-    const sx=async(f,t)=>{const r=await f.evaluate(()=>({s:__G.coState(),ev:__G.CO.evq.map(q=>q.e)}));await t.evaluate(r=>{const G=__G,s=r.s;G.CO.partner={lv:s.lv,ph:1,x:s.x,y:s.y,vx:s.vx,vy:s.vy,gd:s.gd,al:s.al,f:s.f,t:performance.now(),hd:0,nm:'X',ds:0,pl:0,bb:s.bb||'',rt:s.rt||0,hy:s.hy||0};window.__seen=window.__seen||0;for(const e of r.ev)if(e[0]>window.__seen){window.__seen=e[0];if(G.L.duoEv)G.L.duoEv(e)}},r)};
+    const sx=async(f,t)=>{const r=await f.evaluate(()=>({s:__G.coState(),ev:__G.CO.evq.map(q=>q.e)}));await t.evaluate(r=>{const G=__G,s=r.s;G.CO.partner={lv:s.lv,ph:1,x:s.x,y:s.y,vx:s.vx,vy:s.vy,gd:s.gd,al:s.al,f:s.f,t:performance.now(),hd:0,nm:'X',ds:0,pl:0,bb:s.bb||'',rt:s.rt||0,hy:s.hy||0,rs:s.rs||0};window.__seen=window.__seen||0;for(const e of r.ev)if(e[0]>window.__seen){window.__seen=e[0];if(G.L.duoEv)G.L.duoEv(e)}},r)};
     const st=(p,n)=>p.evaluate(n=>{for(let i=0;i<n;i++)__G.step(1/120)},n);
     const tp=(p,x,y)=>p.evaluate(([x,y])=>{const G=__G;G.P.x=x*32;G.P.y=y*32;G.P.vx=0;G.P.vy=0},[x,y]);
     const run=async n=>{for(let k=0;k<n;k++){await st(A,6);await sx(A,B);await st(B,6);await sx(B,A)}};
@@ -245,7 +245,20 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
     await tp(B,182.5,12);await run(20);await tp(B,167.5,12);await run(30);const a1=await inf(A),b1=await inf(B);
     await tp(A,182.5,12);await run(20);await tp(A,167.5,12);await run(30);await tp(B,182.5,12);await run(20);await tp(B,167.5,12);await run(60);const a2=await inf(A),b2=await inf(B);
     return{a0,b0,a1,b1,a2,b2}});
-    ok('Duo 3-15 : le boss démarre pour les deux, les œufs sont comptés en commun, la porte s’ouvre pour les deux',r.a0.st!='wait'&&r.b0.st!='wait'&&r.a1.eg==1&&r.b1.eg==1&&r.a1.hp==2&&r.b1.hp==2&&r.a2.st=='dead'&&r.b2.st=='dead'&&r.a2.cl===false&&r.b2.cl===false&&e==0,JSON.stringify(r).slice(0,200)+' erreurs='+e)}}
+    ok('Duo 3-15 : le boss démarre pour les deux, les œufs sont comptés en commun, la porte s’ouvre pour les deux',r.a0.st!='wait'&&r.b0.st!='wait'&&r.a1.eg==1&&r.b1.eg==1&&r.a1.hp==2&&r.b1.hp==2&&r.a2.st=='dead'&&r.b2.st=='dead'&&r.a2.cl===false&&r.b2.cl===false&&e==0,JSON.stringify(r).slice(0,200)+' erreurs='+e)}
+  {const [r,e]=await duo(5,async({A,B,run})=>{
+    for(const p of [A,B])await p.evaluate(()=>{__G.god=false});
+    const st=(p,n)=>p.evaluate(n=>{for(let i=0;i<n;i++)__G.step(1/120)},n);
+    const inf=p=>p.evaluate(()=>({al:__G.P.alive,hold:!!__G.CO.hold,rw:!!__G.CO.rw,rs:__G.CO.rs|0,x:Math.round(__G.P.x),y:Math.round(__G.P.y)}));
+    await run(60);
+    await A.evaluate(()=>__G.die({t:'fall'}));await run(6);
+    await B.evaluate(()=>__G.coPartnerDied());                 /* B apprend la mort de A avec du retard */
+    await st(A,200);const a1=await inf(A);await st(A,120);const a2=await inf(A);   /* A réapparaît seul : il doit attendre, sans bouger */
+    await run(70);const a3=await inf(A),b3=await inf(B);
+    return{a1,a2,a3,b3}});
+    const okw=r.a1.al&&r.a1.hold&&r.a1.rw&&r.a1.x==r.a2.x&&r.a2.hold;
+    const okr=r.a3.al&&r.b3.al&&!r.a3.hold&&!r.b3.hold&&r.a3.rs==1&&r.b3.rs==1&&Math.abs(r.a3.x-r.b3.x)<60;
+    ok('Duo : celui qui réapparaît le premier attend, puis les deux repartent ensemble',okw&&okr&&e==0,JSON.stringify(r)+' erreurs='+e)}}
   /* 12. niveaux à copies (3-16 à 3-19) : le robot (un seul jeu de touches pour toutes les copies) termine chaque niveau ; un piège de n'importe quel écran tue */
   for(const n of [62,63,64,65]){const p=await page();const r=await p.evaluate(n=>{const G=__G,T=32;G.start(n);G.skip();G.god=false;for(let i=0;i<200;i++)G.step(1/120);
     const res={won:false,died:false,t:0,lanes:G.L.lanes};let jh=0;
@@ -260,7 +273,7 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
       if(jh>0){jh--;G.keys.jump=true}else{G.keys.jump=false;if(want&&P.ground){G.jump();G.keys.jump=true;jh=95}}
       G.step(1/120);res.t=Math.round(i/12)/10}
     /* un piège d'un seul écran tue aussi : joueur placé sur un pic, sans mode dieu */
-    G.start(n);G.skip();G.god=false;for(let i=0;i<200;i++)G.step(1/120);const sp=G.L.spikes.find(s=>s.dir=='up'&&!s.hidden&&!s.pa&&!s.pu);G.P.x=sp.x+6;G.P.y=13*T-G.P.h-.5;G.P.vx=0;G.P.vy=0;for(let i=0;i<30;i++)G.step(1/120);res.spikeKills=!G.P.alive;
+    G.start(n);G.skip();G.god=false;for(let i=0;i<200;i++)G.step(1/120);const sp=G.L.spikes.find(s=>s.dir=='up'&&!s.hidden&&!s.pa&&!s.pu&&!s.fake);G.P.x=sp.x+6;G.P.y=13*T-G.P.h-.5;G.P.vx=0;G.P.vy=0;for(let i=0;i<30;i++)G.step(1/120);res.spikeKills=!G.P.alive;
     return res},n);
     ok(`Niveau à copies 3-${n-46} : ${r.lanes} écrans, terminé par le robot, un pic tue`,r.won&&!r.died&&r.spikeKills&&p.__e.length==0,JSON.stringify(r)+' '+p.__e.slice(0,2).join('|'))
     /* variété des mécaniques : pics suspendus (qui tombent puis se posent), pic qui patrouille, pics à battement, pics cachés, rouleaux */
@@ -272,4 +285,8 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
       const pu=sp.find(s=>s.pu),os=[];for(let i=0;i<400;i++){G.step(1/120);os.push(pu.out)}k.beats=Math.max(...os)>.9&&Math.min(...os)<.1;
       return k},n);
       ok(`Niveau à copies 3-${n-46} : variété (pics suspendus, patrouille, battement, cachés, rouleaux)`,m.fall>0&&m.patrol>0&&m.pulse>0&&m.hid>0&&m.fallsOk&&m.moves&&m.beats&&q.__e.length==0,JSON.stringify(m)+' '+q.__e.slice(0,2).join('|'))}}
+  /* 13. duo : la deuxième vie d'aide fonctionne (le joueur est sauvé, le partenaire n'est pas touché) */
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G;G.CO.code='T';G.coBegin(5);G.CO.hold=false;G.god=false;for(let i=0;i<300;i++)G.step(1/120);G.flags.help=1;G.respawn();G.CO.hold=false;G.CO.rw=false;for(let i=0;i<200;i++)G.step(1/120);
+    const had=G.L.life2,ds0=G.CO.ds;G.die({t:'spike'});const alive=G.P.alive,used=!G.L.life2;return{had,alive,used,ds:G.CO.ds-ds0}});
+    ok('Duo : la deuxième vie fonctionne (le joueur est sauvé, le partenaire n’est pas touché)',r.had&&r.alive&&r.used&&r.ds==0&&p.__e.length==0,JSON.stringify(r)+' '+p.__e.slice(0,2).join('|'))}
   await b.close();console.log(fails.length?'\n'+fails.length+' échec(s)':'\nTout est bon');process.exit(fails.length?1:0)})();
