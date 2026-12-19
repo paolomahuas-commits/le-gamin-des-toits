@@ -1953,7 +1953,7 @@ function fakeTrap(o){const f={...o,st:0,t:0,x:o.x*T,y:o.gy*T,ox:o.x*T,n:0,said:0
   addTick(dt=>{f.t+=dt;if(!P.alive)return;const px=P.x+P.w/2;
     if(o.type=='shy'){if(f.st==0&&near(3.4)){f.st=1;sfx('boing')}if(f.st==1){const d=Math.sign(f.x-px)||1;if(Math.abs(px-f.x)<3.6*T0){f.x+=d*190*dt;f.n+=190*dt}if(f.n>(o.flee||10)*T0){f.st=2;f.t=0;trD.puff(f.x,f.y-10,12);sfx('pop');note('Il avait juste peur de vous.')}}}
     else if(o.type=='roll'){if(f.st==0&&near(o.r||8)){f.st=1;f.dir=o.from||-1;f.x=px+(-f.dir)*9*T0;f.rot=0;f.hit=0;sfx(o.snd||'whoosh');if(o.snd=='honk')after(.15,()=>sfx('honk'))}
-      if(f.st==1){f.x+=f.dir*(o.sp||210)*dt;f.rot+=dt*f.dir*9;if(!f.hit&&Math.abs(f.x-px)<(o.rad||18)){f.hit=1;f.fake=1;sfx('boing');note(o.msg)}if(f.hit&&Math.abs(f.x-px)>2.5*T0){f.st=2;f.t=0;trD.puff(f.x,f.y-14,14);sfx('pop')}}}
+      if(f.st==1){f.x+=f.dir*((o.freeze&&f.hit)?70:(o.sp||210))*dt;if(o.freeze&&f.hit&&P.alive)L.frz=.2;f.rot+=dt*f.dir*9;if(!f.hit&&Math.abs(f.x-px)<(o.rad||18)){f.hit=1;f.fake=1;sfx('boing');note(o.msg)}if(f.hit&&Math.abs(f.x-px)>2.5*T0){f.st=2;f.t=0;trD.puff(f.x,f.y-14,14);sfx('pop');if(o.end){L.frz=0;say(o.end,2.6)}}}}
     else if(o.type=='crab'){if(f.st==0){f.x=f.ox+Math.sin(f.t*.9)*3*T0;f.dirv=Math.cos(f.t*.9)>0?1:-1;if(Math.abs(px-f.x)<1.1*T0&&Math.abs(P.y+P.h-f.y)<T0){f.st=1;f.t=0;sfx('boing');note('Un crabe. Pas un piège.')}}else if(f.st==1&&f.t>1.6){f.st=0;f.t=0}}
     else if(o.type=='lance'){if(f.st==0&&near(3.2)){f.st=1;f.t=0;sfx('whoosh')}if(f.st==1){f.len=f.t<.18?f.t/.18:f.t<.9?1:Math.max(0,1-(f.t-.9)/.4);f.drp=clamp((f.t-.25)/.35,0,1);if(f.t>.3&&!f.said){note('En carton, la lance.');sfx('boing')}if(f.t>1.3){f.st=2}}}
     else if(o.type=='mirror'){f.on=Math.abs(px-f.ox)<4.2*T0&&Math.abs(P.y+P.h-f.y)<3*T0;if(f.on){f.x=clamp(2*f.ox-px,f.ox-2.8*T0,f.ox+2.8*T0);if(!f.said&&Math.abs(px-f.ox)>1.6*T0&&Math.abs(px-f.ox)<2.4*T0)note('Le reflet ne mord pas.')}}
@@ -1972,7 +1972,7 @@ function fakeTrap(o){const f={...o,st:0,t:0,x:o.x*T,y:o.gy*T,ox:o.x*T,n:0,said:0
 function chaseTrap(o){const c={st:0,t:0,x:0,y:0,n:0,...o},gyp=o.gy*T,tx0=o.tx*T;
   (window.__TR=window.__TR||[]).push(c);trig(o.tx,o.row||(o.gy-6),1,9,()=>{if(c.st==0){c.st=1;c.t=0;c.n=0;const px=P.x+P.w/2;if(o.type=='hook'){c.x=px+3*T;c.y=gyp-8*T}if(o.type=='ember'){c.x=px-(o.back||11)*T;c.y=gyp-20}if(o.type=='orb'){c.x=px-8*T;c.y=gyp-4*T;c.vx=0;c.vy=0}if(o.type=='dive'){c.x=px+4*T;c.y=gyp-9*T;c.ph=0}if(o.type=='cloud'){c.x=px-9*T;c.y=gyp-26}sfx('beep');c.warn=.75}});
   addTick(dt=>{if(c.st!=1||!P.alive)return;c.t+=dt;const px=P.x+P.w/2,py=P.y+P.h/2;if(c.warn>0){c.warn-=dt;if(o.type=='hook'||o.type=='dive'||c.warn>0&&o.type!='hook'&&o.type!='dive')return}
-    if(o.type=='hook'){c.ph=c.ph||0;c.pt=(c.pt||0)+dt;if(c.ph==0){c.x+=clamp(px-c.x,-1,1)*Math.min(Math.abs(px-c.x)/dt,150)*dt;c.y=gyp-8*T;if(c.pt>1.3){c.ph=1;c.pt=0;sfx('beep');c.wr=.7}}else if(c.ph==1){c.wr-=dt;if(c.wr<=0){c.ph=2;c.pt=0;sfx('whoosh')}}else if(c.ph==2){c.y+=900*dt;if(c.y>=gyp-4){c.y=gyp-4;c.ph=3;c.pt=0;shake(4);sfx('land')}if(c.y>gyp-30-10&&Math.abs(px-c.x)<14&&P.y+P.h>c.y-30){trKill(c.x,c.y);if(!P.alive)return}}else if(c.ph==3){if(Math.abs(px-c.x)<12&&P.y+P.h>c.y-30){trKill(c.x,c.y);if(!P.alive)return}if(c.pt>.5){c.ph=4;c.pt=0}}else if(c.ph==4){c.y-=330*dt;if(c.y<=gyp-8*T){c.n++;c.ph=c.n>=3?5:0;c.pt=0;if(c.n>=3)c.st=2}}}
+    if(o.type=='hook'){c.ph=c.ph||0;c.pt=(c.pt||0)+dt;if(c.ph==0){{const tg=px+(P.vx||0)*1.0;c.x+=clamp(tg-c.x,-1,1)*Math.min(Math.abs(tg-c.x)/dt,300)*dt}c.y=gyp-8*T;if(c.pt>1.3){c.ph=1;c.pt=0;sfx('beep');c.wr=.7}}else if(c.ph==1){c.wr-=dt;if(c.wr<=0){c.ph=2;c.pt=0;sfx('whoosh')}}else if(c.ph==2){c.y+=900*dt;if(c.y>=gyp-4){c.y=gyp-4;c.ph=3;c.pt=0;shake(4);sfx('land')}if(c.y>gyp-30-10&&Math.abs(px-c.x)<14&&P.y+P.h>c.y-30){trKill(c.x,c.y);if(!P.alive)return}}else if(c.ph==3){if(Math.abs(px-c.x)<12&&P.y+P.h>c.y-30){trKill(c.x,c.y);if(!P.alive)return}if(c.pt>.5){c.ph=4;c.pt=0}}else if(c.ph==4){c.y-=330*dt;if(c.y<=gyp-8*T){c.n++;c.ph=c.n>=3?5:0;c.pt=0;if(c.n>=3)c.st=2}}}
     if(o.type=='dive'){c.pt=(c.pt||0)+dt;if(c.ph==0){c.x+=clamp(px-c.x,-1,1)*Math.min(Math.abs(px-c.x)/dt,130)*dt;if(c.pt>2){c.ph=1;c.pt=0;sfx('beep');c.wr=.8}}else if(c.ph==1){c.wr-=dt;if(c.wr<=0){c.ph=2;sfx('whoosh')}}else if(c.ph==2){c.y+=1000*dt;if(c.y>=gyp-16){c.y=gyp-16;c.ph=3;c.pt=0;shake(5);sfx('land');if(Math.abs(px-c.x)<30&&P.y+P.h>gyp-30){trKill(c.x,gyp-10);if(!P.alive)return}}}else if(c.ph==3){if(c.pt>.7){c.ph=4;c.pt=0}}else if(c.ph==4){c.y-=380*dt;if(c.y<=gyp-9*T){c.n++;c.ph=0;c.pt=0;if(c.n>=3)c.st=2}}}
     if(o.type=='ember'){const a=Math.atan2(py-c.y,px-c.x),sp=(o.sp||95);c.x+=Math.cos(a)*sp*dt;c.y+=Math.sin(a)*sp*dt;if(trHit(c.x,c.y,11)){trKill(c.x,c.y);if(!P.alive)return}if(c.t>10)c.st=2}
     if(o.type=='orb'){const ax=(px-c.x)*1.6,ay=(py-c.y)*1.6;c.vx=((c.vx||0)+ax*dt)*Math.pow(.18,dt);c.vy=((c.vy||0)+ay*dt)*Math.pow(.18,dt);const v=Math.hypot(c.vx,c.vy),m=125;if(v>m){c.vx*=m/v;c.vy*=m/v}c.x+=c.vx*dt;c.y+=c.vy*dt;if(trHit(c.x,c.y,13)){trKill(c.x,c.y);if(!P.alive)return}if(c.t>11)c.st=2}
@@ -1988,8 +1988,7 @@ const TRAPADD={
  0:()=>fakeTrap({type:'shy',x:20,gy:14,flee:3.4}),
  1:()=>fakeTrap({type:'roll',kind:'saw',x:46,gy:14,r:7,from:-1,R:20,sp:200,msg:'Une scie en carton.'}),
  4:()=>{fakeTrap({type:'crab',x:28,gy:14});chaseTrap({type:'hook',tx:54,gy:14,row:6})},
- 6:()=>fakeTrap({type:'roll',kind:'rock',x:90,gy:23,r:8,from:1,R:26,sp:230,msg:'Un rocher en papier mâché.'}),
- 8:()=>fakeTrap({type:'lance',x:10,gy:14}),
+ 6:()=>fakeTrap({type:'roll',kind:'rock',x:90,gy:23,r:8,from:1,R:26,rad:30,sp:230,freeze:1,msg:'Un rocher en papier mâché.',end:'Du papier mâché. Vous pouvez remettre votre colère au vestiaire.'}),
  14:()=>fakeTrap({type:'mirror',x:26,gy:14}),
  20:()=>fakeTrap({type:'rat',x:58,gy:14}),
  25:()=>chaseTrap({type:'ember',tx:43.2,gy:14,row:6,sp:95}),
@@ -2462,7 +2461,7 @@ function update(dt){
   const KK=lk();
   if(L.statues.length){const dn=keys.down,ed=TOUCH?dn!==L.prevDn:dn&&!L.prevDn;L.prevDn=dn;if(L.swapCd>0)L.swapCd-=dt;if(ed&&!(L.swapCd>0))swapStatue()}
   if(bonOn('brouillage')&&P.alive){flags.broT=(flags.broT||0)+dt;if(flags.broT>11){flags.broT=0;L.inv=Math.max(L.inv||0,2.5);sfx('troll');say('Brouillage ! Les commandes se croisent.',1.8)}}
-  let dir=(KK.right?1:0)-(KK.left?1:0);if(L.starHold&&L.inv>0&&dir===0&&P.alive){L.stillT=(L.stillT||0)+dt;if(L.stillT>=1)L.inv+=dt*3}else{L.stillT=0;if(L.starHold&&!(L.inv>0))L.starHold=0}if(L.inv>0){L.inv-=dt;dir=-dir}if(L.def.upinv&&L.grav<0)dir=-dir;if(L.crp)dir=0
+  let dir=(KK.right?1:0)-(KK.left?1:0);if(L.frz>0){L.frz-=dt;dir=0;jumpPressed=false;P.buf=0}if(L.starHold&&L.inv>0&&dir===0&&P.alive){L.stillT=(L.stillT||0)+dt;if(L.stillT>=1)L.inv+=dt*3}else{L.stillT=0;if(L.starHold&&!(L.inv>0))L.starHold=0}if(L.inv>0){L.inv-=dt;dir=-dir}if(L.def.upinv&&L.grav<0)dir=-dir;if(L.crp)dir=0
   if(L.camO&&L.camO.mode=='pan'){dir=0;jumpPressed=false;P.buf=0}
   if(L.lock>0&&(P.ground||L.lockAir)){L.lock-=dt;dir=0;jumpPressed=false;P.buf=0;if(P.ground&&!L.lockAir)P.vx=0}if(!(L.lock>0))L.lockAir=false;
   if(P.att){const c=P.att;c.ch=Math.min(1,c.ch+dt);if(dir)P.face=dir;c.dn=P.face;const h=slingHead(c);P.vx=0;P.vy=0;P.x=h.x-P.w/2;P.y=h.y+10;P.ground=false;
