@@ -34,3 +34,4 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - Sources dans aqua3/ : part_a.js, part_b.js, part_c.js, ported.js, lambdas.json, levels.js ; `python3 aqua3/splice.py` réassemble index.html à partir de aqua3/index.pre_aqua.html (ne pas éditer index.html à la main pour ce monde).
 - Niveaux d:'aqua', swim:true ; nage dans aqSwim, créatures AQK, init aqInit, ajout de test __G.aqAdd, décor aqBack/aqWorldBack, HUD aqHud. CO_LAST=50.
 - Silhouettes : aqSil(type,x,opts) dans levels.js (2 par niveau, dessinées dans aqWorldBack). Bonus et malus : palmes, branchies, lest, trouble, courant (ajoutés à BONUSES par splice.py) ; secrets FIXED[47..50] : coquille, amphore, ancre, bouteille.
+- Poissons de couloir (aqStep, a.lane) : rester 3 s au fond ou en haut déclenche une alerte puis 2 piranhas noirs en travers. Désactivables dans un test par G.L.aq.lane=false.

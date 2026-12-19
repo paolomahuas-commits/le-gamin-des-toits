@@ -85,14 +85,20 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
    ok('Reprise au point de sauvegarde du partenaire',r===true&&p.__e.length==0,String(r))}
 
   /* 7. monde aquatique (niveaux 47-50) : nage, air, noyade, créatures, accessibilité de la porte */
-  {const p=await page();const r=await p.evaluate(()=>{const G=__G,o={};G.start(47);G.skip();G.god=false;for(let i=0;i<60;i++)G.step(1/120);
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G,o={};G.start(47);G.skip();G.god=false;G.L.aq.lane=false;for(let i=0;i<60;i++)G.step(1/120);
     const y0=G.P.y;G.keys.jump=true;for(let i=0;i<150;i++)G.step(1/120);G.keys.jump=false;o.monte=y0-G.P.y;
     for(let i=0;i<120*8;i++){G.keys.jump=true;G.step(1/120)}G.keys.jump=false;o.air=G.L.aq.air;
-    G.start(47);G.skip();for(let i=0;i<30;i++)G.step(1/120);let t=0;while(G.P.alive&&t<45*120){G.step(1/120);t++}o.noye=t/120;return o});
+    G.start(47);G.skip();G.L.aq.lane=false;for(let i=0;i<30;i++)G.step(1/120);let t=0;while(G.P.alive&&t<45*120){G.step(1/120);t++}o.noye=t/120;return o});
    ok('Nage : le saut fait monter, l’air se recharge à la surface',r.monte>60&&r.air>.95&&p.__e.length==0,Math.round(r.monte)+' px, air '+r.air.toFixed(2));
    ok('Nage : noyade au fond après environ 24 s',r.noye>21&&r.noye<28,r.noye.toFixed(1)+' s')}
   {const p=await page();const r=await p.evaluate(()=>{const G=__G;G.start(47);G.skip();G.god=false;for(let i=0;i<60;i++)G.step(1/120);let t=0;const s=G.L.aq.sy;while(G.P.alive&&t<10*120){G.P.y=s-80;G.P.vy=0;G.step(1/120);t++}return {t:t/120,alive:G.P.alive}});
    ok('Surface : la mouette empêche de rester hors de l’eau',!r.alive&&r.t>1.8&&r.t<3,r.t.toFixed(1)+' s')}
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G;let o={};for(const [n,band] of [[47,'b'],[47,'h'],[48,'b'],[50,'h']]){G.start(n);G.skip();G.god=true;for(let i=0;i<30;i++)G.step(1/120);let seen=0;const gy=G.L.aq;
+      G.P.x=8*32;G.P.y=(band=='b'?15:4.2)*32;
+      for(let i=0;i<120*9;i++){G.P.vx=0;G.P.vy=0;if(band=='b')G.P.y=15.4*32-G.P.h;else G.P.y=4.5*32;G.step(1/120);if(G.L.aq.cr.some(c=>c.lane))seen=1}
+      o[n+band]=seen}
+    return o});
+   ok('Couloirs gardés : des poissons surgissent si l’on reste au fond ou en haut',Object.values(r).every(x=>x),JSON.stringify(r))}
   {const p=await page();const r=await p.evaluate(()=>{const G=__G,o=[];const it={47:[36,16],48:[80,18],49:[87,21],50:[75,24]};
     for(const n of [47,48,49,50]){G.start(n);G.skip();G.god=true;for(let i=0;i<30;i++)G.step(1/120);const [x,gy]=it[n];let m=null;
       for(let k=0;k<400&&!m;k++){G.P.x=x*32-9;G.P.y=gy*32-G.P.h-2;G.P.vx=0;G.P.vy=0;G.step(1/120);if(G.mode=='choose')m=1}
