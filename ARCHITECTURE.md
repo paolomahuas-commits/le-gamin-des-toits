@@ -50,6 +50,10 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 ## Son
 - Volume général : MASTERV=.75 (25 % plus bas que l'origine). Musiques d'ambiance du volume 2 (vNote, vKind, VBPM dans index.pre_aqua.html) : 0 néon (2-1 à 2-5), 1 marais (2-6 à 2-10), 2 aquatique (3-1 à 3-5), 3 univers (3-6 à 3-10) ; compositions originales synthétisées, gain de piste 1,125. Jamais écoutées par Claude (seulement rendues hors ligne : pas d'erreur, pas d'écrêtage).
 
+## Animations de mort
+- aqua3/death.js (inséré par splice.py) : une animation par cause, via DKK (table cause -> type) : chute 'stretch' (s'étire vers le bas, sort par le bas de l'écran), pics 'puff' (embroché puis dégonflé ; en néon et station : 'pixel'), obstacles 'slice' (tranches de pain : door, roll, boulder, crush, statue, flatroll), poisson 'gulp' (gueule qui se referme), mine/bombe/drone/boss 'launch' (propulsé hors écran), brûlure 'inflate' (rougit, gonfle, s'envole), eau 'float' (flotte face en haut), électricité 'pixel' (clignote et se désintègre en carrés), fumée 'mush' (champignon), lames/ciseaux/hameçon (t:'hook') 'cut' (coupé en deux), porte tueuse des univers (t:'book') 'book' (claquée comme un livre). Les gags (toad, mole, toast, cement, tool, sack, pot, pile) restent 'flat'.
+- Habillage par monde (dkWorld, DK_SK, dkShape) : poussière, carton, plumes, confettis, feuilles, bulles, engrenages, notes, flocons, mousse, étincelles. Hooks dans splice.py : deathFx (dkInit), dkStep (dkStepX), drawDeath (dkDrawX), boucle des particules (p.sh). death.js a son propre générateur dkR pour ne pas perturber le hasard fixé des tests. Test : « Animations de mort » dans tests/verif.js. Captures : mondes/dk.js (boucle rAF pilotée à la main) et mondes/sheet.py. Jamais jugées au ressenti.
+
 ## Lianes du marais
 - Vitesse tangentielle maximale d'une liane : VNW=450 (avant : 900). Portée maximale d'atterrissage depuis l'ancre : environ 297 px (avant : 586 px). En dessous de 350, la traversée 42A (11,7 cases de vide) devient impossible. Le test « Lianes » rejoue 8 traversées (42A à 46A) ; setVNW(v) est exposé dans __G pour mesurer.
 
