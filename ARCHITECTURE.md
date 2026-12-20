@@ -221,3 +221,8 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - Univers : horloge et autres : la rotation est conservée après une mort (flags.uvLast) ; laverie : le tambour tourne quand on avance (plus à l'arrêt).
 - Monde animal : taunts adaptés (éléphant, pied de géant) ; crocodiles du zoo plus lents (per 4,4). Parking du volume 1 : toutes les voitures ont leur fonction à chaque essai (wild=true).
 - Non vérifié : fond de la scène de l'œuf (la scène a bien un fond en solo), iguane (supposé : crocodiles du zoo), 10 s d'attente avant le duel du Capitaine.
+
+## Retouches suivantes (20/12, soir)
+- Scènes d'objets (niveaux 41, 46, 51, 56, 61, 66) jouées aussi en duo : finishWin ne court-circuite plus vers coFinish pour ces niveaux ; stEnd (ST.v>=15) appelle coFinish() si CO.on.
+- Niveau 2-7 : l'ombre qui suit le joueur est retirée (IDEADD 43 vide). Crocodiles du zoo : valeurs d'origine rétablies (l'« iguane » de Paolo est le singe en peluche, à laisser tel quel).
+- Faux pics mobiles (lanes.js lnFakeMv, option fk, défaut 3 par niveau ; zap.js option fakeMv, 5 positions) : un pic inoffensif (fake) qui change d'écran toutes les 2,4 à 4 s ; lane mise à jour dans lnPitTick. Le robot de test ignore les pics fake.
