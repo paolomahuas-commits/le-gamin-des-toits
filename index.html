@@ -2306,7 +2306,7 @@ function build(n){tweens=[];timers=[];newL(LEVELS[n]);L.bornT=levelTime;L.tr=[];
 function respawn(){if(CO.on&&CO.dw){CO.dw=false;CO.rs=(CO.rs|0)+1;CO.hold=true;CO.holdT=0;CO.rw=true;CO.G.init=false;CO.G.ok=false}build(lvl);if(cpSave&&cpSave.lvl==lvl){const c=L.cps[cpSave.i];P.x=c.x-P.w/2;P.y=c.y-P.h;L.cps.forEach((k,j)=>{if(j<=cpSave.i&&!k.fake)k.lit=true});if(c.mirror){L.mirror=true;L.mdoors.forEach(m=>{if(m.x<c.x)m.used=true})}
     if(L.flood&&c.flood!==undefined){L.flood.y=c.flood*T;L.flood.d=1.2;if(c.fv)L.flood.v=c.fv;L.flood.stop=undefined}if(L.smoke){L.smoke.x=c.x-(c.sg||9)*T;L.smoke.d=1}if(L.def.scarf&&c.jumps!==undefined)L.jumps=c.jumps;if(c.face)P.face=c.face;if(L.aq&&L.aq.onCp)L.aq.onCp(c);if(L.crush){L.crush.x=c.x-(c.cb||4)*T;L.crush.d=1.2}}
   initGhosts();
-  if(Q){Q.x=P.x;Q.y=3*T;Q.vy=0}snapCam();L.life2=!!flags.help&&helpOk();L.life3=!!flags.help3&&helpOk();if(flags.helpMsg3){flags.helpMsg3=0;flags.helpMsg=0;sfx('win');after(.4,()=>say('Encore plus d’aide : voici une troisième vie.',3));after(3.5,()=>say('Comme la deuxième, elle revient à chaque départ et disparaît à la fin du niveau.',3.5))}if(flags.helpMsg){flags.helpMsg=0;sfx('win');after(.4,()=>say('Bonus d’aide : vous souffrez, voici une deuxième vie.',3));after(3.5,()=>say('Elle revient à chaque départ et disparaît à la fin du niveau.',3.5))}}
+  if(Q){Q.x=P.x;Q.y=3*T;Q.vy=0}snapCam();L.life2=!!flags.help&&helpOk();L.life3=!!flags.help3&&helpOk();if(flags.helpMsg3){flags.helpMsg3=0;flags.helpMsg=0;after(.4,()=>{sfx('bonwin');say('Encore plus d’aide : voici une troisième vie.',6)});after(6.6,()=>say('Comme la deuxième, elle revient à chaque départ et disparaît à la fin du niveau.',7))}if(flags.helpMsg){flags.helpMsg=0;after(.4,()=>{sfx('bonwin');say('Bonus d’aide : vous souffrez, voici une deuxième vie.',6)});after(6.6,()=>say('Elle revient à chaque départ et disparaît à la fin du niveau.',7))}}
 function initGhosts(){if(!L.def.ghost)return;const c=cpSave&&cpSave.lvl==lvl?cpSave.i:-1;L.recCp=c;L.ghosts=(flags.gh||[]).filter(g=>g.cp==c).slice(-2).map(g=>({p:g.p}))}
 /* ---------- faux pièges qui bougent et pièges qui poursuivent ---------- */
 const trD={
@@ -2736,7 +2736,8 @@ function die(manual,info){if(!P.alive||GOD)return;if(!manual)rumble(320,.9);
   if(!manual&&bonOn('porte')&&!flags.luckUsed&&!L.fx&&saveLife(true)){flags.luckUsed=1;say('L’écharpe porte-bonheur vous a sauvé. Une fois par niveau.',2.6);sfx('sparkle');return}
   if(!manual&&(L.life2||L.life3)&&!L.fx&&!L.smoke&&!L.flood){if(saveLife(true)){if(L.life2){L.life2=false;say(L.life3?'Deuxième vie utilisée ! Il vous reste la troisième.':'Deuxième vie utilisée ! Elle revient au prochain départ.',2.4)}else{L.life3=false;say('Troisième vie utilisée ! Elle revient au prochain départ.',2.4)}return}}
   P.alive=false;deaths++;levelDeaths++;if(BON&&BONUSES[BON.id].bad){BON.dd=(BON.dd||0)+1;if(BON.dd>=10)bonEnd('Dix essais, c’est assez : le malus est levé.')}if(CO.on){if(!CO.fromPartner)CO.myD=(CO.myD||0)+1;coDied(manual,info)}   /* compteur individuel : seulement celui qui meurt en premier */
-  if(!flags.help&&helpOk()&&(levelDeaths>=20||levelTime>=300)){flags.help=1;flags.helpMsg=1;if(BON&&BONUSES[BON.id].bad)bonEnd('Une deuxième vie vous est accordée : le malus est levé.')}if(!flags.help3&&helpOk()&&(levelDeaths>=30||levelTime>=480)){flags.help=1;flags.help3=1;flags.helpMsg3=1}try{localStorage.setItem('gamin.deaths',deaths)}catch(e){}
+  const ldM=Math.max(levelDeaths,CO.on&&CO.partner&&CO.partner.lv==lvl?CO.partner.ld|0:0);
+  if(!flags.help&&helpOk()&&(ldM>=20||levelTime>=300)){flags.help=1;flags.helpMsg=1;if(BON&&BONUSES[BON.id].bad)bonEnd('Une deuxième vie vous est accordée : le malus est levé.')}if(!flags.help3&&helpOk()&&(ldM>=30||levelTime>=480)){flags.help=1;flags.help3=1;flags.helpMsg3=1}try{localStorage.setItem('gamin.deaths',deaths)}catch(e){}
   if(!manual)try{blRecord(info)}catch(e){}
   sfx('die');shake(6);deathFx(info,manual);
   deadT=info&&info.t=='rat'?2.8:1.2;lastTaunt=manual?'Recommencer, c’est aussi une stratégie.':TAUNTS[(deaths*7)%TAUNTS.length];
@@ -3040,7 +3041,7 @@ function update(dt){
   if(Q&&!keys.jump&&Q.vy>260)Q.vy*=.5;
   if(!KK.jump&&P.vy*g<-260&&!P.full)P.vy*=.5;if(P.full&&P.vy*g>=0)P.full=false;
   P.vy=clamp(P.vy+2200*g*dt*(P.vy*g>0?TN.chute:1),P.tb?-1350:-950,950);if(P.tb&&P.vy*g>=0)P.tb=false;
-  if(CO.on)coPull(dt);
+  if(CO.on){if(CO.pdPend)coPartnerDied();coPull(dt)}
   // x axis
   P.x+=(P.vx+CO.px)*dt;
   for(const s of L.solids){if(!act(s)||s.soft)continue;const bx={x:P.x,y:P.y+(g>0?0:6),w:P.w,h:P.h-6};
@@ -8181,7 +8182,7 @@ function drawSpook(k,x,y,sc,a){if(a<=0)return;cx.save();cx.globalAlpha=a;cx.tran
 /* Deux joueurs, deux navigateurs, une corde. Aucune autre liaison que la « salle » de la page (présence). */
 const CO_RELAY='mqtt';
 const COOP_URL='https://claude.ai/artifact/UqB5REo7a4RWpezuFC3wFX';
-const CO_LEN=6*T,CO_K=3.2,CO_MAXP=240,CO_LAST=66,CO_VER='2026-12-19a';
+const CO_LEN=6*T,CO_K=3.2,CO_MAXP=240,CO_LAST=66,CO_VER='2026-12-20b';
 const coLen=()=>CO_LEN*(1.15+(bonOn('corde')?.35:bonOn('cordec')?-.35:0))*(lvl==35?2:1);
 const CO_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const CO={on:false,room:null,named:false,code:'',id:Math.random().toString(36).slice(2,10),nm:'',host:false,
@@ -8356,7 +8357,7 @@ async function coRtcFinish(R,answerText){
 function coState(){
   const inL=CO.on&&P&&CO.ph>=1&&CO.ph<=3;
   return{g:1,c:CO.code,id:CO.id,nm:CO.nm,h:CO.host?1:0,ph:CO.ph,lv:CO.lv,ds:CO.ds,cp:CO.cp,go:CO.go,gl:CO.gl,pd:CO.pd,ht:HAT,sf:SCF,ft:CO.host&&inL&&lvl==35?Math.round(L.t*20):0,fs:lvl==35?(flags.seg|0):0,tk:Math.floor(performance.now()/1000)%1000,
-    x:inL?Math.round(P.x):0,y:inL?Math.round(P.y):0,vx:inL?Math.round(P.vx):0,vy:inL?Math.round(P.vy):0,f:inL&&P.face<0?-1:1,gd:inL&&P.ground?1:0,al:inL&&!P.alive?0:1,hd:inL&&P.hid?1:0,qy:inL&&Q?Math.round(Q.y):-999,bb:inL&&CO.host&&L.bsb&&L.bsb.snap?L.bsb.snap():'',rt:inL&&CO.host&&L.rot?Math.round(L.rot*100)/100:0,hy:inL&&CO.host&&L.hopY?Math.round(L.hopY):0,v:CO_VER,vq:CO.vq,nt:Math.round(CO.nOut*10)/10,wk:CO.wk,bs:CO.bs,bi:CO.bi,ak:CO.pEv|0,pl:CO.pulls|0,rs:CO.rs|0,em:inL&&P.em?(P.em.k=='grim'?1:2):0,ev:CO.evq.filter(q=>q.e[0]>(CO.pAk|0)&&performance.now()-q.t<15000).slice(-16).map(q=>q.e)}}
+    x:inL?Math.round(P.x):0,y:inL?Math.round(P.y):0,vx:inL?Math.round(P.vx):0,vy:inL?Math.round(P.vy):0,f:inL&&P.face<0?-1:1,gd:inL&&P.ground?1:0,al:inL&&!P.alive?0:1,hd:inL&&P.hid?1:0,qy:inL&&Q?Math.round(Q.y):-999,bb:inL&&CO.host&&L.bsb&&L.bsb.snap?L.bsb.snap():'',rt:inL&&CO.host&&L.rot?Math.round(L.rot*100)/100:0,hy:inL&&CO.host&&L.hopY?Math.round(L.hopY):0,v:CO_VER,vq:CO.vq,nt:Math.round(CO.nOut*10)/10,wk:CO.wk,bs:CO.bs,bi:CO.bi,ak:CO.pEv|0,pl:CO.pulls|0,rs:CO.rs|0,ld:levelDeaths|0,em:inL&&P.em?(P.em.k=='grim'?1:2):0,ev:CO.evq.filter(q=>q.e[0]>(CO.pAk|0)&&performance.now()-q.t<15000).slice(-16).map(q=>q.e)}}
 function coEv(k,x,i,sx){CO.evq.push({t:performance.now(),e:[++CO.evn,k,Math.round(x||0),i||0,sx==null?'':String(sx)]});if(CO.evq.length>16)CO.evq.shift()}
 const coInView=(x,y)=>{const mx=VW*.75,my=VH*.75;return Math.abs(x-(cam.x+VW/2))<mx&&(y==null||Math.abs(y-(cam.y+VH/2))<my)};
 function coSend(){
@@ -8379,7 +8380,7 @@ function coPeers(ev){
   const np={id:String(cand.id).slice(0,16),nm:coClean(cand.nm),ph:coNum(cand.ph,0,9)|0,lv:coNum(cand.lv,-1,60)|0,ds:coNum(cand.ds,0,1e6)|0,cp:coNum(cand.cp,-1,200)|0,go:coNum(cand.go,0,1e6)|0,gl:coNum(cand.gl,0,60)|0,
     x:coNum(cand.x,-1e5,1e5),y:coNum(cand.y,-1e5,1e5),vx:coNum(cand.vx,-3000,3000),vy:coNum(cand.vy,-3000,3000),f:cand.f<0?-1:1,gd:cand.gd?1:0,al:cand.al===0?0:1,hd:cand.hd?1:0,
     bb:String(cand.bb||'').slice(0,1800),rt:coNum(cand.rt,-1e4,1e4),hy:coNum(cand.hy,-1e4,1e4),vq:coNum(cand.vq,0,1e6)|0,qy:cand.qy>-900?coNum(cand.qy,-1e5,1e5):-999,v:String(cand.v||'').slice(0,14),nt:coNum(cand.nt,0,1e8),wk:coNum(cand.wk,0,1e6)|0,ft:coNum(cand.ft,0,1e7)|0,fs:coNum(cand.fs,0,60)|0,bs:coNum(cand.bs,0,1e6)|0,bi:BONUSES[cand.bi]?cand.bi:'',
-    ak:coNum(cand.ak,0,1e9)|0,pl:coNum(cand.pl,0,1e6)|0,rs:coNum(cand.rs,0,1e6)|0,ev:Array.isArray(cand.ev)?cand.ev.slice(0,24).filter(Array.isArray).map(e=>[coNum(e[0],0,1e9)|0,String(e[1]||'').slice(0,4),coNum(e[2],-1e6,1e6),coNum(e[3],-1e6,1e6),String(e[4]==null?'':e[4]).slice(0,64)]):[],
+    ak:coNum(cand.ak,0,1e9)|0,pl:coNum(cand.pl,0,1e6)|0,rs:coNum(cand.rs,0,1e6)|0,ld:coNum(cand.ld,0,1e6)|0,ev:Array.isArray(cand.ev)?cand.ev.slice(0,24).filter(Array.isArray).map(e=>[coNum(e[0],0,1e9)|0,String(e[1]||'').slice(0,4),coNum(e[2],-1e6,1e6),coNum(e[3],-1e6,1e6),String(e[4]==null?'':e[4]).slice(0,64)]):[],
     ht:HATS.some(h=>h.id==cand.ht)?cand.ht:'bonnet',sf:SCARVES.some(q=>q.id==cand.sf)?cand.sf:'orange',tk:cand.tk,t:performance.now()};
   CO.lostAt=0;if(CO.lost&&np.ph!=9){CO.lost=false;if(CO.on)coMenuHide()}
   const prevDs=old&&old.id==np.id?old.ds:np.ds;
@@ -8431,7 +8432,7 @@ function coWatch(){
 /* --- départ et enchaînement des niveaux --- */
 function coBegin(n){
   if(!CO.on){CO.on=true;CO.deaths0=deaths;CO.falls=0;CO.myD=0;CO.t0=performance.now();CO.ds0=CO.ds;CO.pds0=CO.partner?CO.partner.ds:0;CO.pulls=0;CO.p0=CO.partner?CO.partner.pl|0:0}
-  DUOVT=null;CO.dq=CO.dq.filter(q=>q[0]==n);
+  DUOVT=null;CO.dq=CO.dq.filter(q=>q[0]==n);CO.pdPend=false;
   document.body.classList.add('co');
   DRM=null;PAGE=LEVELS[n].v2?1:0;BEX=null;if(n!==lvl)APPSEEN={};coEndHide();bones=[];flags={};jumpPressed=false;keys.left=keys.right=keys.jump=keys.down=false;
   lvl=n;levelDeaths=0;levelTime=0;cpSave=null;CO.cp=-1;CO.rs=0;CO.dw=false;CO.rw=false;
@@ -8467,7 +8468,7 @@ function coFreeze(dt){
   if(!CO.hold)return false;
   jumpPressed=false;CO.holdT+=dt;
   const p=CO.partner;
-  if(CO.rw){if((p&&p.lv==lvl&&p.ph==1&&p.al&&(p.rs|0)>=(CO.rs|0)&&CO.holdT>.25)||CO.holdT>3.5){CO.hold=false;CO.rw=false;CO.G.init=false}}
+  if(CO.rw){if((p&&p.lv==lvl&&p.ph==1&&p.al&&(p.rs|0)>=(CO.rs|0)&&CO.holdT>.25)||CO.holdT>8){CO.hold=false;CO.rw=false;CO.G.init=false}}
   else if(p&&p.lv==lvl&&p.ph==1&&CO.holdT>.5)CO.hold=false;
   else if(CO.holdT>7)CO.hold=false;
   coGhost(dt);return CO.hold}
@@ -8501,8 +8502,10 @@ function coDied(manual,info){
   if(CO.fromPartner)return;
   CO.ds++;coSend()}
 function coPartnerDied(){
-  if(!CO.on||mode!='play'||!P.alive||L.fx||L.enter||CO.ph!=1||CO.hold)return;
-  CO.fromPartner=true;
+  if(!CO.on){CO.pdPend=false;return}
+  if(CO.ph!=1||CO.hold||!P.alive){CO.pdPend=false;return}      /* déjà mort, en attente de réapparition ou niveau fini : rien à faire */
+  if(mode!='play'||L.fx||L.enter){CO.pdPend=true;return}      /* pas applicable maintenant : on réessaie à chaque image */
+  CO.pdPend=false;CO.fromPartner=true;
   try{die(true,{t:'rope'})}finally{CO.fromPartner=false}
   if(!P.alive)lastTaunt=coLabel()+' a chuté. La corde vous a entraîné.'}
 function coPartnerLeft(){
@@ -8753,7 +8756,7 @@ coInit();
 requestAnimationFrame(loop);
 /* installation sur l'écran d'accueil et hors ligne : seulement sur la copie GitHub Pages */
 try{if(location.protocol=='https:'&&/\.github\.io$/.test(location.hostname)){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}}catch(e){}
-window.__G={get cpSave(){return cpSave},setVNW:v=>{VNW=v},finishWin,aqAdd,tutoEnd,closeHelp,cAct,HP,get BIND(){return BIND},hpClick,hpAdd,hpPick,hpMenuOpen,setMode:m=>{mode=m},CO,dzU,coSync,coState,coEndTable,coAdoptCp,get DUOVT(){return DUOVT},coInit,duoShow,coBegin,coFinish,coNext,coLeave,act,ov,get DR(){return DRM},get BON(){return BON},story:v=>{stBegin(v);ST.test=true},stFrame,stPick,tick:d=>{time+=d},get ST(){return ST},stSeek:t=>{ST.t=t},stEnd,stScoreInit,stScore,stVoice,sfx,setAC:a=>{AC=a},get BL(){return BL},mus:{MUS,mNote,vNote,VBPM,getAC:()=>AC,setAC:a=>{AC=a;NB=null}},get L(){return L},get P(){return P},get mode(){return mode},start:n=>startLevel(n),keys,jump:()=>{jumpPressed=true},get cam(){return cam},get Z(){return Z},set vibe(v){VIBE=v},step:dt=>update(dt),skip:()=>{if(mode=='trailer'){trlEnd();mode='play';introT=2;return}if(mode=='world'||mode=='tuto'){mode='play';introT=2}},set god(v){GOD=v},set hat(v){HAT=v},set scf(v){SCF=v},hatEarn,get HATGOT(){return HATGOT},get RC(){return RC},finish:()=>finishWin(),rb:()=>build(lvl),get flags(){return flags},get deaths(){return deaths},get taunt(){return lastTaunt},setMode:m=>{mode=m},get bones(){return bones},fw:()=>finishWin(),outro:()=>outBegin(),get OUT(){return OUT},die:i=>die(0,i),respawn,coPartnerDied,door:(x,y,o)=>door(x,y,o)};
+window.__G={get cpSave(){return cpSave},setVNW:v=>{VNW=v},finishWin,coPartnerDied,aqAdd,tutoEnd,closeHelp,cAct,HP,get BIND(){return BIND},hpClick,hpAdd,hpPick,hpMenuOpen,setMode:m=>{mode=m},CO,dzU,coSync,coState,coEndTable,coAdoptCp,get DUOVT(){return DUOVT},coInit,duoShow,coBegin,coFinish,coNext,coLeave,act,ov,get DR(){return DRM},get BON(){return BON},story:v=>{stBegin(v);ST.test=true},stFrame,stPick,tick:d=>{time+=d},get ST(){return ST},stSeek:t=>{ST.t=t},stEnd,stScoreInit,stScore,stVoice,sfx,setAC:a=>{AC=a},get BL(){return BL},mus:{MUS,mNote,vNote,VBPM,getAC:()=>AC,setAC:a=>{AC=a;NB=null}},get L(){return L},get P(){return P},get mode(){return mode},start:n=>startLevel(n),keys,jump:()=>{jumpPressed=true},get cam(){return cam},get Z(){return Z},set vibe(v){VIBE=v},step:dt=>update(dt),skip:()=>{if(mode=='trailer'){trlEnd();mode='play';introT=2;return}if(mode=='world'||mode=='tuto'){mode='play';introT=2}},set god(v){GOD=v},set hat(v){HAT=v},set scf(v){SCF=v},hatEarn,get HATGOT(){return HATGOT},get RC(){return RC},finish:()=>finishWin(),rb:()=>build(lvl),get flags(){return flags},get deaths(){return deaths},get taunt(){return lastTaunt},setMode:m=>{mode=m},get bones(){return bones},fw:()=>finishWin(),outro:()=>outBegin(),get OUT(){return OUT},die:i=>die(0,i),respawn,coPartnerDied,door:(x,y,o)=>door(x,y,o)};
 }
 </script>
 </body>

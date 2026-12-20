@@ -301,6 +301,12 @@ const zones=()=>{const z=[];for(const s of G.L.spikes){if(s.dir!=='up')continue;
     G.coBegin(0);o.t=G.mode;
     return o});
     ok('Duo : récapitulatif de fin de monde, attente du partenaire après un niveau, présentation au niveau 1',r.w=='recap'&&r.s=='story'&&r.n=='coWait'&&r.t=='tuto'&&p.__e.length==0,JSON.stringify(r)+' '+p.__e.slice(0,2).join('|'))}
+  /* 16. duo : la mort du partenaire est appliquée même si elle arrive pendant un effet ; message de vie plus long ; note sans superposition */
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G,o={};G.CO.code='T';G.coBegin(5);G.CO.hold=false;G.god=false;for(let i=0;i<300;i++)G.step(1/120);
+    G.L.fx={type:'x'};G.coPartnerDied();o.a=G.P.alive;o.pend=G.CO.pdPend;G.L.fx=null;for(let i=0;i<5;i++)G.step(1/120);o.dead=!G.P.alive;
+    G.flags.helpMsg=1;G.flags.help=1;G.respawn();G.CO.hold=false;G.CO.rw=false;for(let i=0;i<60;i++)G.step(1/120);o.t=G.L.msg?G.L.msg.d:0;
+    return o});
+    ok('Duo : mort du partenaire reportée puis appliquée, message de vie de 6 s',r.a&&r.pend&&r.dead&&r.t>=6&&p.__e.length==0,JSON.stringify(r)+' '+p.__e.slice(0,2).join('|'))}
   /* 14. écran Commandes : liste d'actions, cases clavier ou manette, sauvegarde automatique, actions et animations */
   {const p=await page();const r=await p.evaluate(()=>{const G=__G,o={},T=32;
     localStorage.setItem('gamin.touches',JSON.stringify({padx:[{l:'x',a:'jump',b:2}]}));

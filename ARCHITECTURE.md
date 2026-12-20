@@ -206,3 +206,8 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - coBegin(0) : mode 'tuto' (livre de 4 pages, puis « Comment jouer » via tutoEnd) sans cinématique ni exercice ; tutoKey appelle tutoEnd si CO.on.
 - CO.note dessinée à y=112 quand un texte de niveau (L.msg) est affiché (superposition au niveau 10).
 - Tests : bloc 15. Non vérifié : vies d'aide en duo réel (symptôme non reproduit en simulation : flags.help apparaît bien après 20 morts), durée d'attente du partenaire pendant le bêtisier.
+
+## Duo : mort partagée robuste, vies partagées (20/12)
+- coPartnerDied : si la mort du partenaire ne peut pas s'appliquer tout de suite (effet L.fx, entrée, mode autre que play), CO.pdPend la garde et update() réessaie à chaque image ; ignorée si déjà mort, en attente (CO.hold) ou niveau fini. Attente de réapparition ensemble : 8 s au lieu de 3,5 s (évite d'avancer seul et d'être tiré par la corde).
+- Présence : champ ld (morts du niveau) ; le seuil des vies d'aide (20 / 30 morts) utilise le maximum des deux joueurs, donc les deux reçoivent la vie en même temps. CO_VER 2026-12-20b.
+- Message de vie (2e et 3e) : 6 s puis 7 s, jingle bonwin au moment du texte. Note de duo à y=112 si un texte de niveau est affiché. Test bloc 16.
