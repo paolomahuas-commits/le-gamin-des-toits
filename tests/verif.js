@@ -249,7 +249,7 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
   {const [r,e]=await duo(5,async({A,B,run})=>{
     for(const p of [A,B])await p.evaluate(()=>{__G.god=false});
     const st=(p,n)=>p.evaluate(n=>{for(let i=0;i<n;i++)__G.step(1/120)},n);
-    const inf=p=>p.evaluate(()=>({al:__G.P.alive,hold:!!__G.CO.hold,rw:!!__G.CO.rw,rs:__G.CO.rs|0,x:Math.round(__G.P.x),y:Math.round(__G.P.y)}));
+    const inf=p=>p.evaluate(()=>({al:__G.P.alive,hold:!!__G.CO.hold,rw:!!__G.CO.rw,rs:__G.CO.rs|0,myD:__G.CO.myD|0,fl:__G.CO.falls|0,x:Math.round(__G.P.x),y:Math.round(__G.P.y)}));
     await run(60);
     await A.evaluate(()=>__G.die({t:'fall'}));await run(6);
     await B.evaluate(()=>__G.coPartnerDied());                 /* B apprend la mort de A avec du retard */
@@ -257,8 +257,9 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
     await run(70);const a3=await inf(A),b3=await inf(B);
     return{a1,a2,a3,b3}});
     const okw=r.a1.al&&r.a1.hold&&r.a1.rw&&r.a1.x==r.a2.x&&r.a2.hold;
+    const okc=r.a3.myD==1&&r.b3.myD==0&&r.a3.fl==1&&r.b3.fl==1;   /* compteur individuel : seul celui qui meurt en premier le monte ; le total monte pour les deux */
     const okr=r.a3.al&&r.b3.al&&!r.a3.hold&&!r.b3.hold&&r.a3.rs==1&&r.b3.rs==1&&Math.abs(r.a3.x-r.b3.x)<60;
-    ok('Duo : celui qui réapparaît le premier attend, puis les deux repartent ensemble',okw&&okr&&e==0,JSON.stringify(r)+' erreurs='+e)}}
+    ok('Duo : celui qui réapparaît le premier attend, puis les deux repartent ensemble',okw&&okr&&okc&&e==0,JSON.stringify(r)+' erreurs='+e)}}
   /* 12. niveaux à copies (3-16 à 3-19) : le robot (un seul jeu de touches pour toutes les copies) termine chaque niveau ; un piège de n'importe quel écran tue */
   for(const n of [62,63,64,65]){const p=await page();const r=await p.evaluate(n=>{const G=__G,T=32;G.start(n);G.skip();G.god=false;for(let i=0;i<200;i++)G.step(1/120);
     const res={won:false,died:false,t:0,lanes:G.L.lanes};let jh=0;
