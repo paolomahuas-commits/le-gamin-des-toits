@@ -2306,8 +2306,8 @@ function duoAid(){
   addTick(dt=>{
     const g=CO.G,ok=g.ok&&g.al&&g.gd&&Math.abs(g.vx)<8&&CO.partner&&CO.partner.lv==lvl&&!CO.hold&&L.grav>0;
     if(bp.on&&P.on===bp)used=true;
-    if(ok){still+=dt;grace=.4;if(keep>0){keep=-1;still=Math.max(still,1.01)}}
-    else{grace-=dt;if(grace<=0){if(bp.on&&used&&keep<0)keep=1.5;else if(keep<0)still=0}}
+    if(ok){still+=dt;grace=.15}
+    else{grace-=dt;if(bp.on&&used&&keep<0)keep=1.5;else if(grace<=0&&keep<0)still=0}
     if(keep>0){keep-=dt;if(keep<=0){hide();if(P.on===bp)P.on=null}}
     const bx=g.x+9-bp.w/2,by=g.y-10,inside=P.on!==bp&&P.x+P.w>bx&&P.x<bx+bp.w&&P.y+P.h>by+4&&P.y<by+bp.h+8;
     if(bp.on&&keep>0){/* le partenaire est parti : la marche reste sur place */}

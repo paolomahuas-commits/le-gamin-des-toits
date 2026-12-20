@@ -247,3 +247,7 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - duoAid : largeur 2,025 cases (64,8 px, +25 %), posée 10 px AU-DESSUS de la tête du partenaire (y = g.y-10). Si le joueur a posé le pied dessus (used), la marche reste 1,5 s sur place après le départ du partenaire (keep) ; sinon elle disparaît aussitôt. Si le partenaire se réimmobilise pendant ce délai, elle le suit de nouveau. « La crue » utilise désormais le même module (entrée DUOADD supprimée).
 - Entraînement 2 : mêmes règles (T2.MW=65, T2.MH=46). Le partenaire de démonstration part dès que le joueur est resté 0,5 s sur la marche ; elle reste 1,5 s ; il revient si le joueur retombe sans avoir atteint le rebord.
 - Tests : blocs 18 (jeu réel : hauteur, persistance, pas de persistance sans saut) et 19 (entraînement) de tests/verif.js ; test « crue » adapté (g.y-10).
+
+## Marche : correction du maintien (pas de téléportation)
+- Pendant le maintien de 1,5 s (keep), la marche reste gelée sur place : si le partenaire se réimmobilise ailleurs, elle ne le suit plus (elle emportait le joueur avec elle). Le délai démarre dès que le partenaire n'est plus immobile ; tolérance de bougé réduite à 0,15 s. Après expiration, il faut de nouveau 1 s d'immobilité.
+- Vidéo récapitulative : entraide-possible-impossible.mp4 (deux fenêtres reliées, niveau La criée avec un rebord ajouté pour la démonstration).
