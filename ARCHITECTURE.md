@@ -181,3 +181,4 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - Bande-annonce : le plan de mort sur le pic (DS) est remplacé par un plan noir ; l'impact sonore est conservé.
 - Fin du tutoriel : tutoEnd() ouvre « Comment jouer » (HP.afterTuto) ; closeHelp() repart ensuite en jeu. Un point d'exclamation et une bulle « Cliquez à droite pour régler les touches et la manette » s'affichent sur la page 1 tant que la page Commandes n'a pas été ouverte (localStorage gamin.cmdseen).
 - En attente de précision (Paolo) : « le streamer à gauche quand on prend la porte » (écharpe ? ruban ?).
+- La criée : la marionnette (APPS[5], pantin) apparaît désormais à 3,4 cases derrière le joueur (fd:3.4, al .8) au lieu de 6,5, pour ne plus être coupée au bord gauche de l'écran.
