@@ -2298,12 +2298,7 @@ const DG={
    addDraw(()=>{cx.strokeStyle=K;cx.lineWidth=3;cx.beginPath();cx.moveTo(cxp+14,cy+24);cx.lineTo(d.x+14,d.y+24);cx.stroke();cx.fillStyle=K;cx.beginPath();cx.arc(cxp+14,cy+24,6,0,7);cx.fill();cx.fillRect(cxp+11,cy+24,6,14*T-cy-24)})},
  35(){addTick(dt=>{const d=L.door;if(d&&!d.sal){d.sal=1;d.pre=()=>{if(d.ok)return false;if(!d.go){d.go=1;L.lock=1.3;L.lockAir=true;P.vx=0;sfx('win');tw(d,'rot',-.35,.35,'out');tw(d,'rot',0,.4,'back',.6);for(let i=0;i<50;i++)parts.push({x:d.x+14,y:d.y,vx:(Math.random()-.5)*480,vy:-Math.random()*460,s:2+Math.random()*3,life:1.3,c:BULB[i%4]});say('La porte vous salue. Bravo !',2);after(1.2,()=>{d.ok=1})}return true}}})}
 };
-/* Entraide en duo, tous niveaux : marche (partenaire immobile), courte échelle (saut renforcé depuis la marche), rattrapage (la corde retient une chute, une fois toutes les 25 s). */
-function duoRescue(){
-  if(!CO.on||!P.alive||L.noRope>0||L.smoke||L.flood||L.noAid||mode!='play')return false;
-  const G=CO.G;if(!G.ok||!G.al||!G.gd||!CO.partner||CO.partner.lv!=lvl||time<(L.rescT||0))return false;
-  L.rescT=time+25;P.x=G.x;P.y=G.y-P.h-6;P.vx=0;P.vy=-300;P.ground=false;P.on=null;P.coy=0;
-  L.flash=.12;sfx('boing');shake(2);say('Votre partenaire vous rattrape par la corde. Une fois toutes les 25 secondes.',3.2);return true}
+/* Entraide en duo, tous niveaux : marche (partenaire immobile) et courte échelle (saut renforcé depuis la marche). Expliquées dans l'Entraînement 2. */
 function duoAid(){
   const bp=Pl(0,0,1.62,{kind:'plat'});bp.on=false;let still=0,grace=0,wasOn=false,said=false,hint=false;
   addTick(dt=>{
@@ -3129,7 +3124,7 @@ function update(dt){
   for(const j of L.jets){const ph=(L.t+j.phase)%j.period;if(ph<j.on&&ov(hb,j.hz?{x:j.x+4,y:j.y+j.h/2-5,w:j.w-8,h:10}:{x:j.x+4,y:j.y,w:j.w-8,h:j.h})){die(0,{t:'jet'});return}}
   for(const w of L.waters){if(ov({x:P.x+3,y:P.y+(g>0?10:0),w:P.w-6,h:P.h-10},w)){die(0,{t:'water',w});return}}
   for(const r of L.rollers){if(!r.on||r.wait>0)continue;const rr=r.r*SZF(),ry=r.y+r.r-rr,nx=clamp(r.x,hb.x,hb.x+hb.w),ny=clamp(ry,hb.y,hb.y+hb.h);if(Math.hypot(r.x-nx,ry-ny)<rr-2){die(0,{t:'roll'});return}}
-  if(g>0&&P.y>L.wh*T+40){if(duoRescue())return;die(0,{t:'fall'});return}
+  if(g>0&&P.y>L.wh*T+40){die(0,{t:'fall'});return}
   if(g<0&&P.y<-120){die(0,{t:'fall'});return}
   const d=L.door;
   if(d&&!d.closed&&!d.hide&&!d.ghost&&(P.ground||L.def.swim)&&!tweens.some(w=>w.o===d)&&ov({x:P.x+3,y:P.y,w:P.w-6,h:P.h},{x:d.x+6,y:d.y+(d.flip?0:10),w:d.w-12,h:d.h-10})){if(!(d.pre&&d.pre()))win()}
@@ -8129,7 +8124,7 @@ function trlBoss(lt,dt){const B=BGC[35],Sb=TRL.bs&&lt>=.02?TRL.bs:(TRL.bs={bm:{}
 const TU={ph:'book',pg:0,t:0,ev:{}};
 function tutoEnd(){jumpPressed=false;HP.afterTuto=true;HP.pg=0;mode='help'}
 function tutoKey(e){const k=(e.key||'').toLowerCase();if(k=='escape')return;
-  if(TU.ph=='book'){if(k=='arrowleft'||k=='q'){if(TU.pg>0){TU.pg--;TU.t=0;sfx('click')}return}TU.pg++;TU.t=0;sfx('click');if(TU.pg>3){if(CO.on){TU.pg=3;tutoEnd()}else tryInit()}}else tutoEnd()}
+  if(TU.ph=='book'){if(k=='arrowleft'||k=='q'){if(TU.pg>0){TU.pg--;TU.t=0;sfx('click')}return}TU.pg++;TU.t=0;sfx('click');if(TU.pg>3)tryInit()}else tutoEnd()}
 function tKey(x,y,l,on){const w=Math.max(36,l.length*10+18);cx.fillStyle=on?'#2a2620':'#f6f1e3';cx.strokeStyle='#2a2620';cx.lineWidth=1.5;cx.beginPath();cx.roundRect(x-w/2,y-16,w,32,6);cx.fill();cx.stroke();text(l,x,y+1,`600 15px ${FONT}`,on?'#f6f1e3':'#2a2620')}
 function kidAt(x,y,face,pose,s=.9){drawKid(x,y,{face,flip:false,s,sx:1,sy:1,pose,ph:time*11,spd:pose=='run'?1:0,t:time,blink:false,mad:false,vy:pose=='jump'?-.3:0})}
 function drawTuto(){const t=TU.t;
@@ -8154,12 +8149,13 @@ function drawTuto(){const t=TU.t;
     if(Math.sin(time*4)>-.4)text(TOUCH?'Touchez l’écran pour tourner la page':(TU.pg<3?'Espace : suivante · ← : précédente':'Espace : essayer'),W/2,by+bh+28,`400 13px ${FONT}`,'#9aa5c0');return}
   drawTry()}
 const TY={GY:400};
-function tryInit(){Object.assign(TU,{ph:'try',t:0,x:80,y:400,vx:0,vy:0,on:true,f:1,lit:false,pop:0,door:905,fled:false,dead:0,cap:'',capT:0,end:0,jumped:false,stage:0,hold:0});jumpPressed=false;keys.left=keys.right=keys.jump=false;document.body.dataset.mode='tutotry'}
+function tryInit(){Object.assign(TU,{ph:'try',t2:0,t:0,x:80,y:400,vx:0,vy:0,on:true,f:1,lit:false,pop:0,door:905,fled:false,dead:0,cap:'',capT:0,end:0,jumped:false,stage:0,hold:0});jumpPressed=false;keys.left=keys.right=keys.jump=false;document.body.dataset.mode='tutotry'}
 function tSay(c,d=0){TU.cap=c;TU.capT=d}
 function tryKill(){if(TU.dead>0)return;TU.dead=.8;sfx('die');for(let i=0;i<14;i++)parts.push({x:TU.x,y:TU.y-14,vx:(Math.random()-.5)*300,vy:-Math.random()*300,s:2+Math.random()*3,life:.6,c:i%2?K:SCARF})}
 function tryUpdate(dt){const U=TU,GY=TY.GY;
+  if(U.t2){try2Update(dt);return}
   if(U.dead>0){U.dead-=dt;if(U.dead<=0){U.x=U.lit?600:80;U.y=GY;U.vx=U.vy=0;U.pop=0;tSay(U.lit?'Raté ! Vous repartez de la lanterne allumée.':'Raté ! Vous repartez du début.',2.2)}return}
-  if(U.end>0){U.end+=dt;if(U.end>1.6)tutoEnd();return}
+  if(U.end>0){U.end+=dt;if(U.end>1.6){if(CO.on)try2Init();else tutoEnd()}return}
   const dir=(keys.right?1:0)-(keys.left?1:0);U.vx=dir*230;if(dir)U.f=dir;
   if(jumpPressed&&U.on){U.vy=-560;U.on=false;U.jumped=true;sfx('jump')}jumpPressed=false;
   if(!keys.jump&&U.vy<-200)U.vy=-200;
@@ -8178,7 +8174,54 @@ function tryUpdate(dt){const U=TU,GY=TY.GY;
   if(U.capT>0){U.capT-=dt;if(U.capT<=0)U.cap=''}
   if(!U.cap){U.cap=U.x<330&&!U.jumped?(TOUCH?'Avancez avec les boutons ◀ ▶.':'Avancez avec ← → (ou Q et D).'):U.x<440?(TOUCH?'Sautez au-dessus du vide avec ▲.':'Sautez au-dessus du vide : Espace (maintenez pour sauter plus haut).'):!U.lit?'Touchez la lanterne pour l’allumer.':U.x<840?'Continuez vers la porte.':''}
   for(const p of parts){p.vy+=(p.g??1400)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}parts=parts.filter(p=>p.life>0)}
+/* Entraînement 2 (duo seulement) : un partenaire de démonstration devient une marche ; courte échelle jusqu'à une porte placée en hauteur. */
+function try2Init(){Object.assign(TU,{t2:1,t2t:0,x:60,y:TY.GY,vx:0,vy:0,on:true,f:1,dead:0,end:0,px:150,pst:0,mOn:false,onM:false,reached:false,boost:false});jumpPressed=false;keys.left=keys.right=keys.jump=false;sfx('win')}
+const T2={PX:330,LX:440,LW:320,DX:720,SX:630};
+function try2Update(dt){const U=TU,GY=TY.GY,LT=GY-165,mx=T2.PX-26,my=GY-36;U.t2t+=dt;
+  if(U.dead>0){U.dead-=dt;if(U.dead<=0){U.x=U.reached?T2.LX+40:60;U.y=U.reached?LT:GY;U.vx=U.vy=0;U.on=true;U.onM=false}return}
+  if(U.end>0){U.end+=dt;if(U.end>2){CO.aidSaid=1;CO.aidHint=1;tutoEnd()}return}
+  if(U.px<T2.PX){U.px=Math.min(T2.PX,U.px+70*dt);U.pst=0}else U.pst+=dt;U.mOn=U.pst>1;
+  const dir=(keys.right?1:0)-(keys.left?1:0);U.vx=dir*230;if(dir)U.f=dir;
+  if(jumpPressed&&U.on){U.vy=-560;U.on=false;sfx('jump');if(U.onM){U.vy*=1.3;U.boost=true;sfx('boing')}}jumpPressed=false;
+  if(!keys.jump&&U.vy<-200)U.vy=-200;
+  U.vy+=1500*dt;U.x=Math.max(14,Math.min(W-14,U.x+U.vx*dt));const py=U.y;U.y+=U.vy*dt;
+  let land=null;
+  if(U.vy>=0){const c=[GY];if(U.mOn&&U.x>mx-8&&U.x<mx+60)c.push(my);if(U.x>T2.LX-8&&U.x<T2.LX+T2.LW+8)c.push(LT);
+    for(const y of c)if(py<=y+2&&U.y>=y&&(land===null||y<land))land=y}
+  if(land!==null){U.y=land;U.vy=0;U.on=true;U.onM=land==my;if(land==LT)U.reached=true}else{U.on=false;U.onM=false}
+  if(U.y>H+40){tryKill();return}
+  if(U.reached&&U.y>=LT-1&&U.y<=LT+1&&U.x>T2.SX-6&&U.x<T2.SX+38){tryKill();return}
+  if(U.reached&&U.on&&U.y<=LT+1&&U.x>=T2.DX-8){U.end=.001;sfx('win')}
+  for(const q of parts){q.vy+=(q.g??1400)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt}parts=parts.filter(q=>q.life>0)}
+function try2Cap(){const U=TU;
+  if(U.end>0)return 'Bien joué. En jeu, la marche apparaît dès que votre partenaire reste immobile 1 seconde.';
+  if(U.t2t<3)return 'Voici votre partenaire de démonstration. Quand il reste immobile 1 seconde, il devient une marche.';
+  if(U.reached)return 'Évitez le piquant, puis atteignez la porte.';
+  if(U.onM)return TOUCH?'Courte échelle : sautez depuis la marche avec ▲. Maintenez-le : le saut est renforcé.':'Courte échelle : sautez depuis la marche. Maintenez la touche : le saut est renforcé.';
+  if(!U.mOn)return 'Patientez : il doit rester immobile 1 seconde pour devenir une marche.';
+  return U.x>400?'Ce rebord est trop haut seul. Montez sur la marche, puis sautez.':'Une marche est apparue. Sautez dessus depuis le côté, puis sautez encore.'}
+function drawTry2(){const U=TU,GY=TY.GY,LT=GY-165,mx=T2.PX-26,my=GY-36;
+  if(!TBG){TBG={sky:makeSky('vieille'),far:makeLayer('vieille','far',W+40,9),mid:makeLayer('vieille','mid',W+40,23)}}
+  cx.drawImage(TBG.sky,0,0);const sw=Math.sin(time*.2)*6;cx.drawImage(TBG.far,-20+sw*.3,GY+30-TBG.far.height);cx.drawImage(TBG.mid,-20+sw*.6,GY+44-TBG.mid.height);
+  const sv={x:cam.x,y:cam.y};cam.x=0;cam.y=0;
+  drawSolid({x:0,y:GY,w:W,h:H-GY,kind:'ground',on:1,alpha:1});
+  drawSolid({x:T2.LX,y:LT,w:T2.LW,h:16,kind:'plat',on:1,alpha:1});
+  {const bx=T2.SX,by=LT;glow(bx+16,by-10,50,'rgba(255,120,100,.3)');cx.fillStyle='#0b0e16';cx.beginPath();for(let i=0;i<3;i++){const x0=bx+i*(T/3);cx.moveTo(x0,by);cx.lineTo(x0+T/6,by-(T-2));cx.lineTo(x0+T/3,by)}cx.fill();cx.strokeStyle='#d6def0';cx.lineWidth=1.6;cx.beginPath();for(let i=0;i<3;i++){const x0=bx+i*(T/3);cx.moveTo(x0,by);cx.lineTo(x0+T/6,by-(T-2));cx.lineTo(x0+T/3,by)}cx.stroke()}
+  drawDoor({x:T2.DX-16,y:LT-64,w:32,h:64});
+  /* partenaire de démonstration */
+  cx.save();cx.globalAlpha=.85;drawKid(U.px,GY,{face:1,flip:false,s:.8,sx:1,sy:1,pose:U.px<T2.PX?'run':'idle',ph:time*11,spd:U.px<T2.PX?1:0,t:time,blink:false,mad:false,vy:0});cx.restore();
+  cx.fillStyle='rgba(8,11,22,.7)';cx.beginPath();cx.roundRect(U.px-42,GY-92,84,20,8);cx.fill();text('Partenaire',U.px,GY-82,`600 12px ${FONT}`,'#7fe9d4');
+  if(U.mOn){const pu=.5+.5*Math.sin(time*6);glow(T2.PX,my,46+6*pu,'rgba(127,233,212,.55)');cx.fillStyle='rgba(160,255,236,.9)';cx.fillRect(mx,my-3,52,5);cx.fillStyle='rgba(127,233,212,.35)';cx.fillRect(mx,my+2,52,5);
+    if(!U.onM){cx.strokeStyle='rgba(200,255,244,'+(.55+.4*pu)+')';cx.lineWidth=2.5;cx.lineCap='round';const yy=my-14-4*pu;cx.beginPath();cx.moveTo(T2.PX-7,yy+5);cx.lineTo(T2.PX,yy-2);cx.lineTo(T2.PX+7,yy+5);cx.stroke()}}
+  cam.x=sv.x;cam.y=sv.y;
+  cx.fillStyle='rgba(8,11,22,.55)';cx.beginPath();cx.roundRect(W/2-90,18,180,34,10);cx.fill();text('Entraînement 2',W/2,40,`600 20px ${FONT}`,PALE);
+  if(U.dead<=0)drawKid(U.x,U.y,{face:U.f,flip:false,s:.8,sx:1,sy:1,pose:!U.on?'jump':U.vx?'run':'idle',ph:time*11,spd:U.vx?1:0,t:time,blink:false,mad:false,vy:U.on?0:U.vy/600});
+  for(const q of parts){cx.fillStyle=q.c;cx.fillRect(q.x-q.s/2,q.y-q.s/2,q.s,q.s)}
+  {const c=try2Cap(),n=c.length>62?c.lastIndexOf(' ',Math.floor(c.length/2)+8):-1,l=n>0?[c.slice(0,n),c.slice(n+1)]:[c];cx.fillStyle='rgba(4,6,12,.66)';cx.fillRect(0,432,W,64);l.forEach((t,i)=>text(t,W/2,l.length>1?456+i*26:466,`500 19px ${FONT}`,PALE))}
+  if(U.t2t<1.8){cx.fillStyle=`rgba(4,6,12,${Math.max(0,.8-U.t2t*.45).toFixed(2)})`;cx.fillRect(0,0,W,H);text('Entraînement 2',W/2,H/2-10,`600 34px ${FONT}`,`rgba(236,229,210,${Math.max(0,1-U.t2t*.5).toFixed(2)})`);text('Votre partenaire immobile devient une marche',W/2,H/2+26,`400 17px ${FONT}`,`rgba(159,176,200,${Math.max(0,1-U.t2t*.5).toFixed(2)})`)}
+  if(U.end>0){cx.fillStyle=`rgba(4,6,12,${Math.min(.5,U.end*.4).toFixed(2)})`;cx.fillRect(0,0,W,H)}}
 function drawTry(){const U=TU,GY=TY.GY;
+  if(U.t2){drawTry2();return}
   if(!TBG){TBG={sky:makeSky('vieille'),far:makeLayer('vieille','far',W+40,9),mid:makeLayer('vieille','mid',W+40,23)}}
   cx.drawImage(TBG.sky,0,0);const sw=Math.sin(time*.2)*6;cx.drawImage(TBG.far,-20+sw*.3,GY+30-TBG.far.height);cx.drawImage(TBG.mid,-20+sw*.6,GY+44-TBG.mid.height);
   for(let i=0;i<4;i++){const x=((time*(8+i*3)+i*290)%(W+260))-130,y=70+i*40;cx.fillStyle='rgba(150,165,200,.07)';cx.beginPath();cx.ellipse(x,y,110,16,0,0,7);cx.ellipse(x+50,y-10,70,14,0,0,7);cx.fill()}
@@ -8785,7 +8828,7 @@ coInit();
 requestAnimationFrame(loop);
 /* installation sur l'écran d'accueil et hors ligne : seulement sur la copie GitHub Pages */
 try{if(location.protocol=='https:'&&/\.github\.io$/.test(location.hostname)){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}}catch(e){}
-window.__G={get cpSave(){return cpSave},setVNW:v=>{VNW=v},finishWin,coPartnerDied,stBegin,scEarnLv,aqAdd,tutoEnd,closeHelp,cAct,HP,get BIND(){return BIND},hpClick,hpAdd,hpPick,hpMenuOpen,setMode:m=>{mode=m},CO,dzU,coSync,coState,coEndTable,coAdoptCp,get DUOVT(){return DUOVT},coInit,duoShow,coBegin,coFinish,coNext,coLeave,act,ov,get DR(){return DRM},get BON(){return BON},story:v=>{stBegin(v);ST.test=true},stFrame,stPick,tick:d=>{time+=d},get ST(){return ST},stSeek:t=>{ST.t=t},stEnd,stScoreInit,stScore,stVoice,sfx,setAC:a=>{AC=a},get BL(){return BL},mus:{MUS,mNote,vNote,VBPM,getAC:()=>AC,setAC:a=>{AC=a;NB=null}},get L(){return L},get P(){return P},get mode(){return mode},start:n=>startLevel(n),keys,jump:()=>{jumpPressed=true},get cam(){return cam},get Z(){return Z},set vibe(v){VIBE=v},step:dt=>update(dt),skip:()=>{if(mode=='trailer'){trlEnd();mode='play';introT=2;return}if(mode=='world'||mode=='tuto'){mode='play';introT=2}},set god(v){GOD=v},set hat(v){HAT=v},set scf(v){SCF=v},hatEarn,get HATGOT(){return HATGOT},get RC(){return RC},finish:()=>finishWin(),rb:()=>build(lvl),get flags(){return flags},get deaths(){return deaths},get taunt(){return lastTaunt},setMode:m=>{mode=m},get bones(){return bones},fw:()=>finishWin(),outro:()=>outBegin(),get OUT(){return OUT},die:i=>die(0,i),respawn,coPartnerDied,door:(x,y,o)=>door(x,y,o)};
+window.__G={TU,try2Init,try2Update,tryInit,get cpSave(){return cpSave},setVNW:v=>{VNW=v},finishWin,coPartnerDied,stBegin,scEarnLv,aqAdd,tutoEnd,closeHelp,cAct,HP,get BIND(){return BIND},hpClick,hpAdd,hpPick,hpMenuOpen,setMode:m=>{mode=m},CO,dzU,coSync,coState,coEndTable,coAdoptCp,get DUOVT(){return DUOVT},coInit,duoShow,coBegin,coFinish,coNext,coLeave,act,ov,get DR(){return DRM},get BON(){return BON},story:v=>{stBegin(v);ST.test=true},stFrame,stPick,tick:d=>{time+=d},get ST(){return ST},stSeek:t=>{ST.t=t},stEnd,stScoreInit,stScore,stVoice,sfx,setAC:a=>{AC=a},get BL(){return BL},mus:{MUS,mNote,vNote,VBPM,getAC:()=>AC,setAC:a=>{AC=a;NB=null}},get L(){return L},get P(){return P},get mode(){return mode},start:n=>startLevel(n),keys,jump:()=>{jumpPressed=true},get cam(){return cam},get Z(){return Z},set vibe(v){VIBE=v},step:dt=>update(dt),skip:()=>{if(mode=='trailer'){trlEnd();mode='play';introT=2;return}if(mode=='world'||mode=='tuto'){mode='play';introT=2}},set god(v){GOD=v},set hat(v){HAT=v},set scf(v){SCF=v},hatEarn,get HATGOT(){return HATGOT},get RC(){return RC},finish:()=>finishWin(),rb:()=>build(lvl),get flags(){return flags},get deaths(){return deaths},get taunt(){return lastTaunt},setMode:m=>{mode=m},get bones(){return bones},fw:()=>finishWin(),outro:()=>outBegin(),get OUT(){return OUT},die:i=>die(0,i),respawn,coPartnerDied,door:(x,y,o)=>door(x,y,o)};
 }
 </script>
 </body>

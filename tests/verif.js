@@ -318,10 +318,14 @@ const zones=()=>{const z=[];for(const s of G.L.spikes){if(s.dir!=='up'||s.fake)c
     const mkp=()=>({lv:5,ph:1,al:true,gd:true,x:G.P.x+160,y:G.P.y,vx:0,vy:0,f:1,hd:0,em:0,t:performance.now()});
     G.CO.partner=mkp();for(let i=0;i<260;i++){G.CO.partner.t=performance.now();G.step(1/120)}
     const py=G.CO.partner.y;o.step=G.L.solids.some(q=>q.kind=='plat'&&q.on&&Math.abs(q.y-(py+1))<2);
-    G.P.y=G.L.wh*32+60;G.P.vy=200;G.CO.partner.t=performance.now();G.step(1/120);o.res=G.P.alive&&G.P.y<G.L.wh*32;
-    G.P.y=G.L.wh*32+60;G.step(1/120);o.cool=!G.P.alive;
     return o});
-    ok('Duo : marche sur le partenaire immobile, rattrapage unique par la corde',r.step&&r.res&&r.cool&&p.__e.length==0,JSON.stringify(r)+' '+p.__e.slice(0,2).join('|'))}
+    ok('Duo : marche sur le partenaire immobile (tous niveaux)',r.step&&p.__e.length==0,JSON.stringify(r)+' '+p.__e.slice(0,2).join('|'))}
+  /* 19. duo : livre, Entraînement puis Entraînement 2 (partenaire de démonstration, marche, porte en hauteur), puis Comment jouer */
+  {const p=await page();const r=await p.evaluate(async()=>{const G=__G,o={};G.CO.code='T';G.coBegin(0);G.CO.hold=false;o.m0=G.mode+':'+G.TU.ph;
+    G.TU.pg=3;window.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true,cancelable:true}));o.try1=G.TU.ph;
+    G.try2Init();o.t2=G.TU.t2;for(let i=0;i<300;i++)G.try2Update(1/60);o.mOn=G.TU.mOn;o.px=Math.round(G.TU.px);
+    G.TU.reached=true;G.TU.end=.001;for(let i=0;i<150;i++)G.try2Update(1/60);o.fin=G.mode;return o});
+    ok('Duo : livre, Entraînement, Entraînement 2 (marche du partenaire de démonstration), puis Comment jouer',r.m0=='tuto:book'&&r.try1=='try'&&r.t2==1&&r.mOn&&r.px==330&&r.fin=='help'&&p.__e.length==0,JSON.stringify(r)+' '+p.__e.slice(0,2).join('|'))}
   /* 14. écran Commandes : liste d'actions, cases clavier ou manette, sauvegarde automatique, actions et animations */
   {const p=await page();const r=await p.evaluate(()=>{const G=__G,o={},T=32;
     localStorage.setItem('gamin.touches',JSON.stringify({padx:[{l:'x',a:'jump',b:2}]}));

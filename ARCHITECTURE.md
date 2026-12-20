@@ -236,3 +236,9 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - La marche (duoAid et La crue) mesure 1,62 case de large (+35 %), avec halo pulsant, bord lumineux et chevron au-dessus quand le joueur n'est pas dessus.
 - Explication au bon moment (une seule fois par partie) : à l'apparition de la marche si le partenaire est à moins de 260 px (« Partenaire immobile : une marche. Montez dessus. »), puis quand le joueur monte dessus (« Courte échelle : sautez, le saut est renforcé. », CO.aidHint). La courte échelle est donc expliquée avec la marche.
 - Vidéo de démonstration : entraide-en-duo.mp4 (scripts jetables dans /tmp/vid, non conservés).
+
+## Entraînement 2 (duo) ; rattrapage retiré
+- Le rattrapage par la corde (duoRescue) est retiré : il ne reste que la marche et la courte échelle (duoAid).
+- En duo, le livre (4 pages) mène maintenant à l'Entraînement habituel (tryInit), puis, après la porte qui s'enfuit, à l'Entraînement 2 (try2Init / try2Update / drawTry2 / try2Cap), puis à « Comment jouer » (tutoEnd). En solo, rien ne change.
+- Entraînement 2 : un partenaire de démonstration (mannequin, x=150 vers 330, 70 px/s) s'arrête ; après 1 s, une marche (52 px) apparaît à hauteur de sa tête (GY-36). Rebord à GY-165 (x 440-760), hors de portée seul (saut 104 px), atteignable depuis la marche avec le saut renforcé x1,3 (177 px). Sur le rebord : un piquant (x 630) puis la porte (x 720). Légende en bas de l'écran selon l'étape (try2Cap). À la fin, CO.aidSaid=CO.aidHint=1 (plus de rappel en jeu).
+- Export de test : __G.TU, try2Init, try2Update, tryInit. Test 19 de tests/verif.js.
