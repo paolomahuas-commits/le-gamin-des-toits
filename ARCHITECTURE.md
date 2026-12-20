@@ -188,3 +188,10 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - lnLevel : après la phase commune (o.start), chaque créneau est « solo » (24 % : un seul écran, deux au-delà de six, a le piège, genre au choix y compris rouleau), « versus » (22 %) ou normal ; PABS relevé (0,4 et 0,3).
 - zap.js : palier à 1 écran : enchaînements (deuxième piège 6 à 7 cases après le premier) et rouleaux seuls ; palier à 5 écrans : écrans vides (22 %) et créneaux versus (32 %) ; palier à 2 écrans : créneaux versus (40 %) en plus des rouleaux.
 - Robot de test (bloc 12) : passe toujours les cinq niveaux 62 à 66. Non vérifié : difficulté ressentie.
+
+## Niveaux à caméras : fosses et plateformes (20/12)
+- Solides par écran : un solide porte `lane` (BUILDLANE) ; solide partout, dessiné seulement dans son écran (drawSolid ignore si lane!==CURLANE). Rep dans splice.py.
+- lnPit(p,pi,N,rn) (lanes.js) : option `pits:[{x,w,t}]` de lnLevel/zap.js (remplace `gaps`). 't:ghost' : pierres de 2 cases, la pierre i visible dans l'écran (i+pi)%N, celle du milieu mobile, la dernière s'effrite (L.crumb). 't:move' : deux plateformes mobiles de 3 cases, un seul pic passager chacune (L.riders). lnPitTick(dt) dans L.tick.
+- `hard:true` : patrouilles et battements plus rapides ; créneaux gap 10-11.
+- Robot de test (bloc 12) : calibre le saut (table CAL), recalcule les zones de pics à chaque image, choisit la durée de maintien exacte (off-by-one = double coupure de vy). Passe 62 à 66.
+- Non fait : mécanique « lune ». Non vérifié : difficulté ressentie, fosses en duo réel, lisibilité sur 8 écrans.

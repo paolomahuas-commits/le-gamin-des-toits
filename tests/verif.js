@@ -262,17 +262,20 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
     ok('Duo : celui qui réapparaît le premier attend, puis les deux repartent ensemble',okw&&okr&&okc&&e==0,JSON.stringify(r)+' erreurs='+e)}}
   /* 12. niveaux à copies (3-16 à 3-19) : le robot (un seul jeu de touches pour toutes les copies) termine chaque niveau ; un piège de n'importe quel écran tue */
   for(const n of [62,63,64,65,66]){const p=await page();const r=await p.evaluate(n=>{const G=__G,T=32;G.start(n);G.skip();G.god=false;for(let i=0;i<200;i++)G.step(1/120);
-    const res={won:false,died:false,t:0,lanes:G.L.lanes,seq:[]};let jh=0,ls='';
-    const zones=()=>{const z=[];for(const s of G.L.spikes){if(s.dir!=='up')continue;const x0=s.pa?s.pa.x0:s.x;z.push([x0,x0+s.n*T+(s.zw||0)])}z.sort((a,b)=>a[0]-b[0]);const m=[];for(const q of z){const l=m[m.length-1];if(l&&q[0]<=l[1]+10)l[1]=Math.max(l[1],q[1]);else m.push([...q])}
-      const gr=G.L.solids.filter(s=>s.kind=='ground').map(s=>[s.x,s.x+s.w]).sort((a,b)=>a[0]-b[0]);for(let i=0;i<gr.length-1;i++)if(gr[i+1][0]-gr[i][1]>20)m.push([gr[i][1]-6,gr[i+1][0]]);m.sort((a,b)=>a[0]-b[0]);return m};
-    const Z=zones();
-    for(let i=0;i<120*80;i++){const P=G.P;if(!P.alive){res.died=true;break}if(G.mode!='play'||G.L.enter){res.won=true;break}
-      G.keys.right=true;const fx=P.x+P.w;let want=false;
-      for(const [a,b] of Z){if(P.x<b&&fx<b+2*T&&a-fx<.7*T&&fx>a-4.4*T)want=true}
-      for(const r of G.L.rollers){if(r.on&&r.wait<=0){const g=r.x-(P.x+P.w);if(g>-.5*T&&g<2.4*T)want=true}}
-      if(P.ground&&G.L.spikes.some(s=>s.wk>0||(s.fall&&s.out>.5)))G.keys.right=false;   /* des pics tombent : on attend qu'ils se posent */
-      if(jh>0){jh--;G.keys.jump=true}else{G.keys.jump=false;if(want&&P.ground){G.jump();G.keys.jump=true;jh=95}}
-      G.step(1/120);res.t=Math.round(i/12)/10;if(n==66){const c=G.L.lanes+'/'+(G.L.offN|0);if(c!=ls){ls=c;res.seq.push(G.L.lanes+(G.L.offN?'o':''))}}}
+    const res={won:false,died:false,t:0,lanes:G.L.lanes,seq:[]};let ls='';
+    let jh=0;const CAL=[];{for(let h=0;h<=32;h+=2){G.keys.right=false;G.keys.jump=false;G.start(n);G.skip();G.god=true;for(let i=0;i<200;i++)G.step(1/120);G.keys.right=true;for(let i=0;i<40;i++)G.step(1/120);const x0=G.P.x;G.jump();G.keys.jump=true;let k=0;while(!G.P.ground||k<3){if(k>=h)G.keys.jump=false;G.step(1/120);k++;if(k>400)break}CAL.push([h,(G.P.x-x0)/T,k])}G.keys.right=false;G.keys.jump=false;G.start(n);G.skip();G.god=false;for(let i=0;i<200;i++)G.step(1/120)}
+    const qx=(q,dt)=>q.move?q.ax+q.move.dx*T*(.5-.5*Math.cos(2*Math.PI*(G.L.t+dt)/q.move.period+(q.move.phase||0))):q.x;
+    let pitH=-1;
+const zones=()=>{const z=[];for(const s of G.L.spikes){if(s.dir!=='up')continue;const x0=s.pa?s.pa.x0:s.x;z.push([x0,x0+s.n*T+(s.zw||0)])}z.sort((a,b)=>a[0]-b[0]);const m=[];for(const q of z){const l=m[m.length-1];if(l&&q[0]<=l[1]+10)l[1]=Math.max(l[1],q[1]);else m.push([...q])}
+      const gr=G.L.solids.filter(s=>s.kind=='ground').map(s=>[s.x,s.x+s.w]).sort((a,b)=>a[0]-b[0]);for(let i=0;i<gr.length-1;i++)if(gr[i+1][0]-gr[i][1]>20&&gr[i+1][0]-gr[i][1]<200)m.push([gr[i][1]-6,gr[i+1][0]]);m.sort((a,b)=>a[0]-b[0]);return m};
+ for(let i=0;i<120*80;i++){const P=G.P;if(!P.alive){res.died=true;res.x=Math.round(P.x/T);break}if(G.mode!='play'||G.L.enter){res.won=true;break}
+  const Z=zones();G.keys.right=true;const fx=P.x+P.w;let want=false;const onMv=P.ground&&P.on&&P.on.move;if(P.ground){const sup=G.L.solids.filter(q=>q.on&&q.alpha>0&&!q.fake&&Math.abs(q.y-13*T)<10&&!q.fall&&!(onMv&&q===P.on));const under=!onMv&&sup.some(q=>q.x<=fx+.5*T&&q.x+q.w>fx+.5*T);if(!under){let best=null;for(const q of sup)for(const [h,d,k] of CAL){const lf=fx+d*T,cb=lf-.28*T,x=qx(q,k/120),mg=q.move?.75*T:.35*T;if(cb>x+mg&&cb<x+q.w-mg&&!(G.L.riders||[]).some(r=>r.p===q&&Math.abs(qx(q,k/120)+r.off*T+.5*T-cb)<1.05*T)&&(!best||lf>best.lf))best={lf,h,q}}if(best){want=true;pitH=best.h}else G.keys.right=false}}
+  if(!onMv)for(const [a,bb] of Z){if(P.x<bb&&fx<bb+2*T&&a-fx<.7*T&&fx>a-4.4*T)want=true}
+  for(const r of G.L.rollers){if(r.on&&r.wait<=0){const g=r.x-(P.x+P.w);if(g>-.5*T&&g<2.4*T)want=true}}
+  if(P.ground&&G.L.spikes.some(s=>s.wk>0||(s.fall&&s.out>.5)))G.keys.right=false;
+  if(jh>0){jh--;G.keys.jump=true}else{G.keys.jump=false;if(want&&P.ground){G.jump();if(pitH>=0){G.keys.jump=pitH>0;jh=Math.max(0,pitH-1);pitH=-1}else{G.keys.jump=true;jh=95}}}
+  G.step(1/120);res.t=Math.round(i/12)/10;if(n==66){const c=G.L.lanes+'/'+(G.L.offN|0);if(c!=ls){ls=c;res.seq.push(G.L.lanes+(G.L.offN?'o':''))}}}
+
     /* un piège d'un seul écran tue aussi : joueur placé sur un pic, sans mode dieu */
     G.start(n);G.skip();G.god=false;for(let i=0;i<200;i++)G.step(1/120);const sp=G.L.spikes.find(s=>s.dir=='up'&&!s.hidden&&!s.pa&&!s.pu&&!s.fake);G.P.x=sp.x+6;G.P.y=13*T-G.P.h-.5;G.P.vx=0;G.P.vy=0;for(let i=0;i<30;i++)G.step(1/120);res.spikeKills=!G.P.alive;
     return res},n);
