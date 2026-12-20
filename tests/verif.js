@@ -277,10 +277,10 @@ const zones=()=>{const z=[];for(const s of G.L.spikes){if(s.dir!=='up')continue;
   G.step(1/120);res.t=Math.round(i/12)/10;if(n==66){const c=G.L.lanes+'/'+(G.L.offN|0);if(c!=ls){ls=c;res.seq.push(G.L.lanes+(G.L.offN?'o':''))}}}
 
     /* un piège d'un seul écran tue aussi : joueur placé sur un pic, sans mode dieu */
-    G.start(n);G.skip();G.god=false;for(let i=0;i<200;i++)G.step(1/120);const sp=G.L.spikes.find(s=>s.dir=='up'&&!s.hidden&&!s.pa&&!s.pu&&!s.fake);G.P.x=sp.x+6;G.P.y=13*T-G.P.h-.5;G.P.vx=0;G.P.vy=0;for(let i=0;i<30;i++)G.step(1/120);res.spikeKills=!G.P.alive;
+    G.start(n);G.skip();G.god=false;for(let i=0;i<200;i++)G.step(1/120);const sp=G.L.spikes.find(s=>s.dir=='up'&&!s.hidden&&!s.pa&&!s.pu&&!s.fake);G.P.x=sp.x+6;G.P.y=13*T-G.P.h-.5;G.P.vx=0;G.P.vy=0;for(let i=0;i<30;i++)G.step(1/120);res.spikeKills=!G.P.alive;{G.start(n);G.skip();G.god=true;for(let i=0;i<200;i++)G.step(1/120);const dc=G.L.solids.find(q=>q.fake&&q.lane!=null&&Math.abs(q.y-13*T)<10);if(dc){G.P.x=dc.x+.5*T;G.P.y=13*T-G.P.h-30;G.P.vx=0;G.P.vy=0;for(let i=0;i<120;i++)G.step(1/120);res.decoy=G.P.y>13*T;}else res.decoy=true}
     return res},n);
     const seqOk=n!=66||(r.seq.filter((v,i,a)=>!/o/.test(v)&&v!=a[i-1]).join(',')=='1,5,2,8,1'&&r.seq.some(v=>/o/.test(v)));
-    ok(`Niveau à copies 3-${n-46} : ${r.lanes} écrans, terminé par le robot, un pic tue`,r.won&&!r.died&&r.spikeKills&&seqOk&&p.__e.length==0,JSON.stringify(r)+' '+p.__e.slice(0,2).join('|'))
+    ok(`Niveau à copies 3-${n-46} : ${r.lanes} écrans, terminé par le robot, un pic tue`,r.won&&!r.died&&r.spikeKills&&r.decoy&&seqOk&&p.__e.length==0,JSON.stringify(r)+' '+p.__e.slice(0,2).join('|'))
     /* variété des mécaniques : pics suspendus (qui tombent puis se posent), pic qui patrouille, pics à battement, pics cachés, rouleaux */
     if(n<66){const q=await page();const m=await q.evaluate(n=>{const G=__G,T=32;G.start(n);G.skip();G.god=true;for(let i=0;i<200;i++)G.step(1/120);const L=G.L,sp=L.spikes;
       const k={fall:sp.filter(s=>s.stopY).length,patrol:sp.filter(s=>s.pa).length,pulse:sp.filter(s=>s.pu).length,hid:sp.filter(s=>s.hidden&&!s.pu).length,roll:L.rollers.length};

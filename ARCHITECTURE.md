@@ -195,3 +195,8 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - `hard:true` : patrouilles et battements plus rapides ; créneaux gap 10-11.
 - Robot de test (bloc 12) : calibre le saut (table CAL), recalcule les zones de pics à chaque image, choisit la durée de maintien exacte (off-by-one = double coupure de vy). Passe 62 à 66.
 - Non fait : mécanique « lune ». Non vérifié : difficulté ressentie, fosses en duo réel, lisibilité sur 8 écrans.
+
+## Fausses pierres et zapping allongé (20/12)
+- Règle : si le personnage est sur une pierre visible dans un seul écran, il est dans le vide dans les autres : il tombe. lnPit 'ghost' : pierres réelles communes à tous les écrans (une mobile, la dernière s'effrite) + fausses pierres (`fake:true`, lane) visibles dans un seul écran, qu'on traverse (nécessite N>=2 ; en N=1 il n'y a que les pierres réelles). Test bloc 12 : res.decoy.
+- 3-20 : ww 570, paliers 1 (0-108) / 5 (108-240) / 2 (240-350) / 8 (350-440) / transition / 1 zoom (480-571, mode solo, stop:22 pour laisser la porte libre), 9 fosses (ghost, move, ghost 17 cases), gap 10-11. zap.js : option de palier `stop` (marge avant la fin).
+- Non vérifié : difficulté ressentie, lisibilité des fausses pierres sur 8 écrans.
