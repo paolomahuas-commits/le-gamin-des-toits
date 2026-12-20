@@ -226,3 +226,8 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - Scènes d'objets (niveaux 41, 46, 51, 56, 61, 66) jouées aussi en duo : finishWin ne court-circuite plus vers coFinish pour ces niveaux ; stEnd (ST.v>=15) appelle coFinish() si CO.on.
 - Niveau 2-7 : l'ombre qui suit le joueur est retirée (IDEADD 43 vide). Crocodiles du zoo : valeurs d'origine rétablies (l'« iguane » de Paolo est le singe en peluche, à laisser tel quel).
 - Faux pics mobiles (lanes.js lnFakeMv, option fk, défaut 3 par niveau ; zap.js option fakeMv, 5 positions) : un pic inoffensif (fake) qui change d'écran toutes les 2,4 à 4 s ; lane mise à jour dans lnPitTick. Le robot de test ignore les pics fake.
+
+## Entraide en duo (tous niveaux)
+- duoAid() (index.pre_aqua.html, appelée dans build() quand CO.on, sauf « La crue » qui a sa propre marche) : un partenaire immobile au sol pendant 1 s devient une marche (plateforme à hauteur de sa tête, masquée si le joueur est en train de la chevaucher, pour éviter un écrasement). Depuis cette marche, le saut est renforcé (vy x1,3, une fois par saut : courte échelle).
+- duoRescue() : une chute dans le vide est rattrapée par la corde (le joueur est replacé au-dessus du partenaire) si le partenaire est au sol ; une fois toutes les 25 s (L.rescT) ; inactif si L.noRope, L.smoke, L.flood, L.noAid.
+- Test : bloc 18 de tests/verif.js. Message d'explication affiché une seule fois par partie (CO.aidSaid).

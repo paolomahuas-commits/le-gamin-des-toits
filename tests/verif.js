@@ -313,6 +313,15 @@ const zones=()=>{const z=[];for(const s of G.L.spikes){if(s.dir!=='up'||s.fake)c
     G.start(52);G.skip();G.god=false;for(let i=0;i<600;i++)G.step(1/120);const r0=G.L.rot;G.die({t:'spike'});for(let i=0;i<200;i++)G.step(1/120);G.respawn();for(let i=0;i<30;i++)G.step(1/120);o.rotKeep=Math.abs(G.L.rot-r0)<1.2&&r0>.3;
     return o});
     ok('Écharpes (sept, tous les 10 niveaux), rotation de l’horloge conservée après une mort',r.sc&&r.sc.every(Boolean)&&r.rotKeep,JSON.stringify(r)+' '+p.__e.slice(0,2).join('|'))}
+  /* 18. duo : marche sur le partenaire immobile (tous niveaux), rattrapage d'une chute */
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G,o={};G.CO.code='T';G.coBegin(5);G.CO.hold=false;G.god=false;for(let i=0;i<300;i++)G.step(1/120);
+    const mkp=()=>({lv:5,ph:1,al:true,gd:true,x:G.P.x+160,y:G.P.y,vx:0,vy:0,f:1,hd:0,em:0,t:performance.now()});
+    G.CO.partner=mkp();for(let i=0;i<260;i++){G.CO.partner.t=performance.now();G.step(1/120)}
+    const py=G.CO.partner.y;o.step=G.L.solids.some(q=>q.kind=='plat'&&q.on&&Math.abs(q.y-(py+1))<2);
+    G.P.y=G.L.wh*32+60;G.P.vy=200;G.CO.partner.t=performance.now();G.step(1/120);o.res=G.P.alive&&G.P.y<G.L.wh*32;
+    G.P.y=G.L.wh*32+60;G.step(1/120);o.cool=!G.P.alive;
+    return o});
+    ok('Duo : marche sur le partenaire immobile, rattrapage unique par la corde',r.step&&r.res&&r.cool&&p.__e.length==0,JSON.stringify(r)+' '+p.__e.slice(0,2).join('|'))}
   /* 14. écran Commandes : liste d'actions, cases clavier ou manette, sauvegarde automatique, actions et animations */
   {const p=await page();const r=await p.evaluate(()=>{const G=__G,o={},T=32;
     localStorage.setItem('gamin.touches',JSON.stringify({padx:[{l:'x',a:'jump',b:2}]}));
