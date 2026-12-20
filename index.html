@@ -5823,6 +5823,14 @@ function ecSolid(s,x,y,w,h,pl){const q=ltn();
 UVSP.ecrans=function(g){const q=ltn();g.fillStyle=q.spk;g.beginPath();g.moveTo(-.48,0);g.lineTo(0,1);g.lineTo(.48,0);g.closePath();g.fill();g.strokeStyle=q.edge;g.lineWidth=.07;g.stroke()};
 
 /* ---- constructeur de niveau à copies ---- */
+/* créneau « versus » : un écran a un piège au sol, un autre écran a un rouleau (la boule) qui arrive plus tard ; les autres écrans restent vides */
+function lnVersus(x,la,lb,ty,rn){
+  BUILDLANE=la;const xx=x-4,n=1+Math.floor(rn()*2);
+  if(ty=='hs'){const s=spk(xx,12,n,'up',{hidden:true});trig(xx-2.1,8,1,6,()=>popSpikes(s,.07))}
+  else if(ty=='pulse')spk(xx,12,2,'up',{hidden:true,pu:{p:2.4,ph:rn()*2.4}});
+  else spk(xx,12,n,'up');
+  BUILDLANE=lb;const r=roller(x+14,x-3,13,18,-190,99,false);BUILDLANE=null;
+  trig(x-8,8,.6,6,()=>{r.on=true;r.wait=0;r.x=r.x0});return r}
 function lnLevel(o){
   const N=o.n;L.lanes=N;
   const OFFS=[0,1,-1,.5,-.5,1.5,-1.5,.25];
@@ -5838,9 +5846,9 @@ function lnLevel(o){
      pics à battement (pulse), rouleau (roll). La largeur totale d'un créneau (union des écrans) reste inférieure ou égale à 4 cases. */
   const nearGap=x=>gaps.some(g=>x>g-12&&x<g+10);
   const pick=r=>r<.26?'spk':r<.40?'hs':r<.56?'fall':r<.72?'patrol':r<.88?'pulse':'roll';
-  const POOL=['spk','hs','fall','patrol','pulse'],PCH=o.pch??(N<=4?.7:.4),PABS=o.pabs??(N<=4?.3:.22);
+  const POOL=['spk','hs','fall','patrol','pulse'],PCH=o.pch??(N<=4?.7:.4),PABS=o.pabs??(N<=4?.4:.3);
   let x=o.first||24;const slots=[];
-  while(x<o.ww-26){if(!nearGap(x)){let type=pick(rn());const n=1+Math.floor(rn()*o.nmax);if(type=='roll'&&gaps.some(g=>x>g-20&&x<g+20))type='spk';slots.push({x,type,n});x+=o.gap+rn()*o.jit}else x+=3}
+  while(x<o.ww-26){if(!nearGap(x)){let type=pick(rn());const n=1+Math.floor(rn()*o.nmax);if(type=='roll'&&gaps.some(g=>x>g-20&&x<g+20))type='spk';let md='';if(x>=o.start&&N>=2&&type!='roll'&&!gaps.some(g=>x>g-20&&x<g+20)){const q=rn();md=q<.24?'solo':q<.46?'vs':''}slots.push({x,type,n,md});x+=o.gap+rn()*o.jit+(md=='vs'?6:0)}else x+=3}
   const NM=o.nmax;
   /* hauteur des pics suspendus : assez bas pour rester visibles dans les petits écrans ; le déclencheur est placé pour que, sans réagir, on arrive sous les pics au moment où ils tombent */
   const FY=N<=2?9:N<=4?8:6,tS=Math.sqrt(2*(342-FY*32)/1600),tE=Math.sqrt(2*(396-FY*32)/1600),FTX=(.35+(tS+tE)/2)*260/32;
@@ -5849,8 +5857,11 @@ function lnLevel(o){
     const roll=(l)=>{const a=sl.x-5,b=sl.x+5,BUILDLANE=l;rolls.push(roller(b,a,13,18,-190,99,false))};
     const armRolls=()=>{if(rolls.length){BUILDLANE=null;trig(sl.x-9,8,.6,6,()=>{for(const r of rolls){r.on=true;r.wait=0;r.x=r.x0}})}};   /* le rouleau part de loin quand on approche, et vient vers vous */
     if(sl.type=='roll'&&!div){for(let l=0;l<N;l++)roll(l);armRolls();BUILDLANE=null;return}
+    if(sl.md=='vs'){const la=Math.floor(rn()*N),lb=(la+1+Math.floor(rn()*(N-1)))%N;lnVersus(sl.x,la,lb,['spk','hs','pulse'][Math.floor(rn()*3)],rn);BUILDLANE=null;return}
+    if(sl.md=='solo'){sl.ls=[Math.floor(rn()*N)];if(N>=6){const b=Math.floor(rn()*N);if(b!=sl.ls[0])sl.ls.push(b)}}
     for(let l=0;l<N;l++){BUILDLANE=l;
-      if(div&&l!=si%N&&rn()<PABS)continue;                                  /* après la phase commune, certains écrans n'ont pas ce piège */
+      if(sl.md=='solo'&&!sl.ls.includes(l))continue;                           /* créneau « solo » : un seul écran (deux au-delà de six) a ce piège */
+      if(div&&sl.md!='solo'&&l!=si%N&&rn()<PABS)continue;                                  /* après la phase commune, certains écrans n'ont pas ce piège */
       let ty=sl.type;if(div&&sl.type!='roll'&&rn()<PCH)ty=POOL[Math.floor(rn()*POOL.length)];  /* ... ou un autre genre de piège */
       if(ty=='roll'){roll(l);continue}
       const xx=sl.x+off(l,sl.x),n=div?1+Math.floor(rn()*NM):sl.n,nn=Math.min(n,NM);
@@ -5866,7 +5877,7 @@ function lnLevel(o){
         after(.35,()=>{for(const s of falls){s.wk=0;s.x=s.bx;s.fall=true;s.vy=0}})})}});
   BUILDLANE=null;
   /* easter eggs fondus dans la masse : faux pics (inoffensifs, identiques aux vrais, dans certains écrans seulement) et petites réactions cachées */
-  const freeX=(want,w)=>{for(let d=0;d<70;d++)for(const sg of [1,-1]){const x=Math.round(want+sg*d);if(x<14||x>o.ww-16||nearGap(x)||nearGap(x+w))continue;if(slots.every(sl=>Math.abs(sl.x-x)>(sl.type=='roll'?11:9)))return x}return Math.round(want)};
+  const freeX=(want,w)=>{for(let d=0;d<70;d++)for(const sg of [1,-1]){const x=Math.round(want+sg*d);if(x<14||x>o.ww-16||nearGap(x)||nearGap(x+w))continue;if(slots.every(sl=>Math.abs(sl.x-x)>(sl.type=='roll'||sl.md=='vs'?11:9)))return x}return Math.round(want)};
   const EG=[];(o.eggs||[]).forEach((e,ei)=>{const key='eg'+ei;
     if(e.k=='fake'){const n=e.n||1,x=freeX(e.x,n+2);for(const l of (e.lanes||[N-1])){BUILDLANE=l;spk(x,12,n,'up',{fake:true})}BUILDLANE=null;
       trig(x-.3,10,n+.6,3.2,()=>{if(flags[key])return;flags[key]=1;say(e.msg,3.4)})}
@@ -5906,23 +5917,26 @@ function lnZap(o){
     while(x<end){if(nearGap(x)){x+=3;continue}
       const falls=[],rolls=[];let isRoll=false;
       const off=(l)=>pl.amp?Math.round(OFFS[l]*pl.amp*2)/2:0;
-      const baseR=rn();
+      const baseR=rn();let chain=false,vsl=false;const farGap=!gaps.some(g=>x>g-20&&x<g+20);
       if(pl.mode=='mix'&&baseR>.86&&!gaps.some(g=>x>g-20&&x<g+20)){isRoll=true;
         for(let l=0;l<pl.n;l++){if(rn()<.2)continue;BUILDLANE=l;rolls.push(roller(x+5,x-5,13,18,-190,99,false))}
         BUILDLANE=null;if(rolls.length)trig(x-9,8,.6,6,()=>{for(const r of rolls){r.on=true;r.wait=0;r.x=r.x0}})}
+      else if((pl.mode=='mix'||pl.mode=='four')&&baseR>(pl.mode=='mix'?.6:.68)&&farGap){isRoll=true;const la=Math.floor(rn()*pl.n),lb=(la+1+Math.floor(rn()*(pl.n-1)))%pl.n;vsl=true;lnVersus(x,la,lb,['spk','hs','pulse'][Math.floor(rn()*3)],rn);BUILDLANE=null}
+      else if(pl.mode=='solo'&&baseR>.78&&farGap){isRoll=true;BUILDLANE=0;const r=roller(x+5,x-5,13,18,-190,99,false);BUILDLANE=null;trig(x-9,8,.6,6,()=>{r.on=true;r.wait=0;r.x=r.x0})}
       else for(let l=0;l<pl.n;l++){BUILDLANE=l;
+        if(pl.mode=='four'&&rn()<.22&&l!=si%pl.n)continue;
         let ty,n=1+Math.floor(rn()*pl.nmax);
         if(pl.mode=='solo')ty=['spk','hs','pulse','fall'][(si+Math.floor(rn()*2))%4];
         else if(pl.mode=='four')ty=FOUR[(l+si)%4];
         else if(pl.mode=='mix'){if(l!=si%pl.n&&rn()<.3){continue}ty=rn()<.75?['spk','hs','fall','patrol','pulse'][Math.floor(rn()*5)]:'spk'}
         else{if(l!=si%pl.n&&rn()<.22)continue;ty=['spk','hs','pulse'][Math.floor(rn()*3)]}
-        mkTrap(ty,x+off(l),Math.min(n,pl.nmax),l,pl,falls)}
+        mkTrap(ty,x+off(l),Math.min(n,pl.nmax),l,pl,falls);if(pl.mode=='solo'&&ty!='fall'&&baseR>.4&&farGap){chain=true;BUILDLANE=l;mkTrap(['spk','hs','pulse'][Math.floor(rn()*3)],x+6+Math.floor(rn()*2),1+Math.floor(rn()*2),l,pl,falls)}}
       BUILDLANE=null;
       if(falls.length){const x1=Math.min(...falls.map(s=>s.x/T)),x2=Math.max(...falls.map(s=>s.x/T+s.n));
         Pl(x1-1,fy-.5,x2-x1+2,{fake:true});
         trig(x-FT,8,.6,6,()=>{sfx('crack');for(const s of falls)s.wk=.35;after(.35,()=>{for(const s of falls){s.wk=0;s.x=s.bx;s.fall=true;s.vy=0}})})}
       allSlots.push({x,type:isRoll?'roll':'x'});
-      x+=pl.gap+rn()*pl.jit;si++}}
+      x+=pl.gap+rn()*pl.jit+(chain?6:0)+(vsl?6:0);si++}}
   /* petits secrets et faux pièges fondus dans la masse */
   const freeX=(want,w)=>{for(let d=0;d<70;d++)for(const sg of [1,-1]){const x=Math.round(want+sg*d);if(x<14||x>o.ww-16||nearGap(x)||nearGap(x+w))continue;if(PALS.some(p=>Math.abs(x-p.x0)<10))continue;if(allSlots.every(sl=>Math.abs(sl.x-x)>(sl.type=='roll'?11:9)))return x}return Math.round(want)};
   const EG=[];(o.eggs||[]).forEach((e,ei)=>{const key='eg'+ei;

@@ -182,3 +182,9 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - Fin du tutoriel : tutoEnd() ouvre « Comment jouer » (HP.afterTuto) ; closeHelp() repart ensuite en jeu. Un point d'exclamation et une bulle « Cliquez à droite pour régler les touches et la manette » s'affichent sur la page 1 tant que la page Commandes n'a pas été ouverte (localStorage gamin.cmdseen).
 - En attente de précision (Paolo) : « le streamer à gauche quand on prend la porte » (écharpe ? ruban ?).
 - La criée : la marionnette (APPS[5], pantin) apparaît désormais à 3,4 cases derrière le joueur (fd:3.4, al .8) au lieu de 6,5, pour ne plus être coupée au bord gauche de l'écran.
+
+## Niveaux à copies et zapping : plus de complexité (20/12)
+- lnVersus(x,la,lb,ty,rn) (lanes.js) : créneau « versus » : un écran a un piège au sol (pics fixes, cachés ou à battement, placés 4 cases avant x), un autre écran a un rouleau qui part à x+14 (déclenché à x-8), les autres écrans sont vides. Marge calculée pour que le robot et le joueur aient le temps de retomber avant le rouleau ; 6 cases supplémentaires après un créneau versus.
+- lnLevel : après la phase commune (o.start), chaque créneau est « solo » (24 % : un seul écran, deux au-delà de six, a le piège, genre au choix y compris rouleau), « versus » (22 %) ou normal ; PABS relevé (0,4 et 0,3).
+- zap.js : palier à 1 écran : enchaînements (deuxième piège 6 à 7 cases après le premier) et rouleaux seuls ; palier à 5 écrans : écrans vides (22 %) et créneaux versus (32 %) ; palier à 2 écrans : créneaux versus (40 %) en plus des rouleaux.
+- Robot de test (bloc 12) : passe toujours les cinq niveaux 62 à 66. Non vérifié : difficulté ressentie.
