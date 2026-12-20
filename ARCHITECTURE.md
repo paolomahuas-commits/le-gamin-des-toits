@@ -174,3 +174,10 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - Test : bloc 14 de tests/verif.js.
 - Non vérifié : vraie manette, ressenti, affichage mobile, duo réseau réel pour les animations.
 - Reste à faire plus tard (Paolo) : tester la manette. Idées non retenues : plein écran, capture, vibration en action.
+
+## Retouches du 20/12 (crochet, panneau, bande-annonce, fin du tutoriel)
+- Les quais : le crochet (chaseTrap type hook, paramètre k:1.5) est 50 % plus rapide (suivi, attente, avertissement, chute, remontée).
+- La criée : panneau « Enfin un niveau facile. » déplacé à x=23,6.
+- Bande-annonce : le plan de mort sur le pic (DS) est remplacé par un plan noir ; l'impact sonore est conservé.
+- Fin du tutoriel : tutoEnd() ouvre « Comment jouer » (HP.afterTuto) ; closeHelp() repart ensuite en jeu. Un point d'exclamation et une bulle « Cliquez à droite pour régler les touches et la manette » s'affichent sur la page 1 tant que la page Commandes n'a pas été ouverte (localStorage gamin.cmdseen).
+- En attente de précision (Paolo) : « le streamer à gauche quand on prend la porte » (écharpe ? ruban ?).
