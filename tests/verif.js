@@ -6,9 +6,9 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
   const b=await pw.chromium.launch();const fails=[];const ok=(n,c,d)=>{console.log((c?'OK     ':'ECHEC  ')+n+(d?' : '+d:''));if(!c)fails.push(n)};
   const page=async()=>{const p=await (await b.newContext({viewport:{width:960,height:544}})).newPage();p.__e=[];p.on('pageerror',e=>p.__e.push(e.message));await p.goto(URL);await p.waitForTimeout(300);return p};
   /* 1. les 66 niveaux démarrent sans erreur */
-  {const p=await page();await p.evaluate(()=>{for(let n=0;n<66;n++){const G=__G;G.start(n);G.skip();G.god=true;for(let i=0;i<150;i++)G.step(1/120)}});ok('Démarrage des 66 niveaux',p.__e.length==0,p.__e.slice(0,2).join(' | '))}
+  {const p=await page();await p.evaluate(()=>{for(let n=0;n<67;n++){const G=__G;G.start(n);G.skip();G.god=true;for(let i=0;i<150;i++)G.step(1/120)}});ok('Démarrage des 67 niveaux',p.__e.length==0,p.__e.slice(0,2).join(' | '))}
   /* 2. duo : mort puis réapparition sur tous les niveaux (sauf 36, bonus solo) */
-  {const p=await page();const r=await p.evaluate(()=>{const G=__G,bad=[];G.CO.code='TEST';for(let n=0;n<=65;n++){if(n==36)continue;G.coBegin(n);G.CO.hold=false;for(let i=0;i<500;i++)G.step(1/120);G.CO.hold=false;G.CO.rw=false;G.die({t:'fall'});for(let i=0;i<240;i++)G.step(1/120);if(!(G.mode=='play'&&G.P.alive))bad.push(n)}return bad});ok('Duo : mort et réapparition (46 niveaux)',r.length==0&&p.__e.length==0,r.join(',')||p.__e[0])}
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G,bad=[];G.CO.code='TEST';for(let n=0;n<=66;n++){if(n==36)continue;G.coBegin(n);G.CO.hold=false;for(let i=0;i<500;i++)G.step(1/120);G.CO.hold=false;G.CO.rw=false;G.die({t:'fall'});for(let i=0;i<240;i++)G.step(1/120);if(!(G.mode=='play'&&G.P.alive))bad.push(n)}return bad});ok('Duo : mort et réapparition (46 niveaux)',r.length==0&&p.__e.length==0,r.join(',')||p.__e[0])}
   /* 3. duo : manette simulée, souris, clavier font avancer le joueur (L'écho, Le jumeau) */
   for(const n of [12,19])for(const mode of ['manette','souris','clavier']){
     const p=await (await b.newContext({viewport:{width:960,height:544}})).newPage();p.__e=[];p.on('pageerror',e=>p.__e.push(e.message));
@@ -261,8 +261,8 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
     const okr=r.a3.al&&r.b3.al&&!r.a3.hold&&!r.b3.hold&&r.a3.rs==1&&r.b3.rs==1&&Math.abs(r.a3.x-r.b3.x)<60;
     ok('Duo : celui qui réapparaît le premier attend, puis les deux repartent ensemble',okw&&okr&&okc&&e==0,JSON.stringify(r)+' erreurs='+e)}}
   /* 12. niveaux à copies (3-16 à 3-19) : le robot (un seul jeu de touches pour toutes les copies) termine chaque niveau ; un piège de n'importe quel écran tue */
-  for(const n of [62,63,64,65]){const p=await page();const r=await p.evaluate(n=>{const G=__G,T=32;G.start(n);G.skip();G.god=false;for(let i=0;i<200;i++)G.step(1/120);
-    const res={won:false,died:false,t:0,lanes:G.L.lanes};let jh=0;
+  for(const n of [62,63,64,65,66]){const p=await page();const r=await p.evaluate(n=>{const G=__G,T=32;G.start(n);G.skip();G.god=false;for(let i=0;i<200;i++)G.step(1/120);
+    const res={won:false,died:false,t:0,lanes:G.L.lanes,seq:[]};let jh=0,ls='';
     const zones=()=>{const z=[];for(const s of G.L.spikes){if(s.dir!=='up')continue;const x0=s.pa?s.pa.x0:s.x;z.push([x0,x0+s.n*T+(s.zw||0)])}z.sort((a,b)=>a[0]-b[0]);const m=[];for(const q of z){const l=m[m.length-1];if(l&&q[0]<=l[1]+10)l[1]=Math.max(l[1],q[1]);else m.push([...q])}
       const gr=G.L.solids.filter(s=>s.kind=='ground').map(s=>[s.x,s.x+s.w]).sort((a,b)=>a[0]-b[0]);for(let i=0;i<gr.length-1;i++)if(gr[i+1][0]-gr[i][1]>20)m.push([gr[i][1]-6,gr[i+1][0]]);m.sort((a,b)=>a[0]-b[0]);return m};
     const Z=zones();
@@ -272,13 +272,14 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
       for(const r of G.L.rollers){if(r.on&&r.wait<=0){const g=r.x-(P.x+P.w);if(g>-.5*T&&g<2.4*T)want=true}}
       if(P.ground&&G.L.spikes.some(s=>s.wk>0||(s.fall&&s.out>.5)))G.keys.right=false;   /* des pics tombent : on attend qu'ils se posent */
       if(jh>0){jh--;G.keys.jump=true}else{G.keys.jump=false;if(want&&P.ground){G.jump();G.keys.jump=true;jh=95}}
-      G.step(1/120);res.t=Math.round(i/12)/10}
+      G.step(1/120);res.t=Math.round(i/12)/10;if(n==66){const c=G.L.lanes+'/'+(G.L.offN|0);if(c!=ls){ls=c;res.seq.push(G.L.lanes+(G.L.offN?'o':''))}}}
     /* un piège d'un seul écran tue aussi : joueur placé sur un pic, sans mode dieu */
     G.start(n);G.skip();G.god=false;for(let i=0;i<200;i++)G.step(1/120);const sp=G.L.spikes.find(s=>s.dir=='up'&&!s.hidden&&!s.pa&&!s.pu&&!s.fake);G.P.x=sp.x+6;G.P.y=13*T-G.P.h-.5;G.P.vx=0;G.P.vy=0;for(let i=0;i<30;i++)G.step(1/120);res.spikeKills=!G.P.alive;
     return res},n);
-    ok(`Niveau à copies 3-${n-46} : ${r.lanes} écrans, terminé par le robot, un pic tue`,r.won&&!r.died&&r.spikeKills&&p.__e.length==0,JSON.stringify(r)+' '+p.__e.slice(0,2).join('|'))
+    const seqOk=n!=66||(r.seq.filter((v,i,a)=>!/o/.test(v)&&v!=a[i-1]).join(',')=='1,5,2,8,1'&&r.seq.some(v=>/o/.test(v)));
+    ok(`Niveau à copies 3-${n-46} : ${r.lanes} écrans, terminé par le robot, un pic tue`,r.won&&!r.died&&r.spikeKills&&seqOk&&p.__e.length==0,JSON.stringify(r)+' '+p.__e.slice(0,2).join('|'))
     /* variété des mécaniques : pics suspendus (qui tombent puis se posent), pic qui patrouille, pics à battement, pics cachés, rouleaux */
-    {const q=await page();const m=await q.evaluate(n=>{const G=__G,T=32;G.start(n);G.skip();G.god=true;for(let i=0;i<200;i++)G.step(1/120);const L=G.L,sp=L.spikes;
+    if(n<66){const q=await page();const m=await q.evaluate(n=>{const G=__G,T=32;G.start(n);G.skip();G.god=true;for(let i=0;i<200;i++)G.step(1/120);const L=G.L,sp=L.spikes;
       const k={fall:sp.filter(s=>s.stopY).length,patrol:sp.filter(s=>s.pa).length,pulse:sp.filter(s=>s.pu).length,hid:sp.filter(s=>s.hidden&&!s.pu).length,roll:L.rollers.length};
       const f=sp.find(s=>s.stopY),t=L.trigs.find(t=>/wk/.test(String(t.fn)));G.P.x=t.x+4;G.P.y=12.06*T;G.P.vx=0;G.P.vy=0;for(let i=0;i<20;i++)G.step(1/120);const shake=f.wk>0;
       for(let i=0;i<150;i++)G.step(1/120);k.fallsOk=shake&&f.out==0&&f.y>f.bx*0+11*T;
