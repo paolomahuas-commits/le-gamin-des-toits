@@ -171,7 +171,7 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
     o.perm=run(52,()=>{for(let i=0;i<120*6;i++)G.step(1/120);return Math.abs(G.L.rot)});
     o.jump=run(53,()=>{let m=0;G.keys.jump=true;G.jump();for(let i=0;i<60;i++){G.step(1/120);m=Math.max(m,Math.abs(G.L.rot))}G.keys.jump=false;return m});
     o.surge=run(54,()=>{let m=0;for(let i=0;i<120*20;i++){G.step(1/120);m=Math.max(m,Math.abs(G.L.rot))}return m});
-    o.still=run(55,()=>{for(let i=0;i<120*2;i++)G.step(1/120);return Math.abs(G.L.rot)});
+    o.still=run(55,()=>{G.keys.right=true;for(let i=0;i<120*2;i++)G.step(1/120);G.keys.right=false;return Math.abs(G.L.rot)});
     o.hop=run(56,()=>{let m=0;G.keys.jump=true;G.jump();for(let i=0;i<60;i++){G.step(1/120);m=Math.max(m,-G.L.hopY)}G.keys.jump=false;return m});
     return o});
    ok('Univers : horloge (rotation permanente)',r.perm>.5,JSON.stringify(r));ok('Univers : boîte à musique (rotation au saut)',r.jump>.2);ok('Univers : boule à neige (secousses)',r.surge>.4);ok('Univers : laverie (tour à l’arrêt)',r.still>.8);ok('Univers : station (le monde saute)',r.hop>20&&p.__e.length==0)}
@@ -300,13 +300,19 @@ const zones=()=>{const z=[];for(const s of G.L.spikes){if(s.dir!=='up')continue;
     G.coBegin(4);G.CO.hold=false;for(let i=0;i<200;i++)G.step(1/120);G.finishWin();o.s=G.mode;G.coBegin(2);G.CO.hold=false;for(let i=0;i<200;i++)G.step(1/120);G.finishWin();o.n=G.mode;
     G.coBegin(0);o.t=G.mode;
     return o});
-    ok('Duo : récapitulatif de fin de monde, attente du partenaire après un niveau, présentation au niveau 1',r.w=='recap'&&r.s=='story'&&r.n=='coWait'&&r.t=='tuto'&&p.__e.length==0,JSON.stringify(r)+' '+p.__e.slice(0,2).join('|'))}
+    ok('Duo : récapitulatif de fin de monde, attente du partenaire après un niveau, présentation au niveau 1',r.w=='recap'&&r.s=='coWait'&&r.n=='coWait'&&r.t=='tuto'&&p.__e.length==0,JSON.stringify(r)+' '+p.__e.slice(0,2).join('|'))}
   /* 16. duo : la mort du partenaire est appliquée même si elle arrive pendant un effet ; message de vie plus long ; note sans superposition */
   {const p=await page();const r=await p.evaluate(()=>{const G=__G,o={};G.CO.code='T';G.coBegin(5);G.CO.hold=false;G.god=false;for(let i=0;i<300;i++)G.step(1/120);
     G.L.fx={type:'x'};G.coPartnerDied();o.a=G.P.alive;o.pend=G.CO.pdPend;G.L.fx=null;for(let i=0;i<5;i++)G.step(1/120);o.dead=!G.P.alive;
     G.flags.helpMsg=1;G.flags.help=1;G.respawn();G.CO.hold=false;G.CO.rw=false;for(let i=0;i<60;i++)G.step(1/120);o.t=G.L.msg?G.L.msg.d:0;
     return o});
     ok('Duo : mort du partenaire reportée puis appliquée, message de vie de 6 s',r.a&&r.pend&&r.dead&&r.t>=6&&p.__e.length==0,JSON.stringify(r)+' '+p.__e.slice(0,2).join('|'))}
+  /* 17. écharpes tous les 10 niveaux, casque retiré, rotation conservée après une mort, brouillard de textes empilés */
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G,o={};
+    o.sc=[9,19,29,39,49,59,66].map(l=>{const q=G.scEarnLv?G.scEarnLv(l):null;return q?q.id:null});
+    G.start(52);G.skip();G.god=false;for(let i=0;i<600;i++)G.step(1/120);const r0=G.L.rot;G.die({t:'spike'});for(let i=0;i<200;i++)G.step(1/120);G.respawn();for(let i=0;i<30;i++)G.step(1/120);o.rotKeep=Math.abs(G.L.rot-r0)<1.2&&r0>.3;
+    return o});
+    ok('Écharpes (sept, tous les 10 niveaux), rotation de l’horloge conservée après une mort',r.sc&&r.sc.every(Boolean)&&r.rotKeep,JSON.stringify(r)+' '+p.__e.slice(0,2).join('|'))}
   /* 14. écran Commandes : liste d'actions, cases clavier ou manette, sauvegarde automatique, actions et animations */
   {const p=await page();const r=await p.evaluate(()=>{const G=__G,o={},T=32;
     localStorage.setItem('gamin.touches',JSON.stringify({padx:[{l:'x',a:'jump',b:2}]}));

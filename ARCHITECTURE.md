@@ -211,3 +211,13 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - coPartnerDied : si la mort du partenaire ne peut pas s'appliquer tout de suite (effet L.fx, entrée, mode autre que play), CO.pdPend la garde et update() réessaie à chaque image ; ignorée si déjà mort, en attente (CO.hold) ou niveau fini. Attente de réapparition ensemble : 8 s au lieu de 3,5 s (évite d'avancer seul et d'être tiré par la corde).
 - Présence : champ ld (morts du niveau) ; le seuil des vies d'aide (20 / 30 morts) utilise le maximum des deux joueurs, donc les deux reçoivent la vie en même temps. CO_VER 2026-12-20b.
 - Message de vie (2e et 3e) : 6 s puis 7 s, jingle bonwin au moment du texte. Note de duo à y=112 si un texte de niveau est affiché. Test bloc 16.
+
+## Lot de corrections du 20/12 (soir)
+- Texte : lignes d'état empilées (sY/stk dans le HUD : statue, « À l'envers », « Elle regarde », « Commandes inversées »), la note de duo passe dessous (HUDY).
+- Troll « Progression effacée » : chargement 2,4 s, puis retour au niveau 1-1 pendant 5 s, puis « Haha, c'était une blague » à la reprise. Plus de texte de blague pendant le chargement.
+- Écharpes : une tous les 10 niveaux (indices 9, 19, 29, 39, 49, 59, 66 : nuit, rayée, pois, dorée, arc-en-ciel, foire, néon) ; la menthe est retirée (SCARVES et MEM). winContinue sert aussi aux niveaux du Volume 2 avec écharpe (sauf objets 41, 46, 51, 56, 61, 66). Casque de chantier retiré des chapeaux (bonus : plus de tenue).
+- Drones : cibles étendues de 1,6 case au-delà de la zone (le bord du mur est atteint). Jardinier : plus de texte « Tenez 30 secondes » (reste le compte à rebours), déplacement latéral 25 % plus rapide (.765 -> .956).
+- Aquatique : plafond de la grotte jusqu'au haut du monde (on pouvait nager au-dessus) ; piranhas noirs avec fenêtre de déclenchement (win:8) pour ne plus tuer à la réapparition ; mouette sombre ; Capitaine : 5 galons (seuils 4 / 2), pas de cavalier sur le requin de l'ancre 3.
+- Univers : horloge et autres : la rotation est conservée après une mort (flags.uvLast) ; laverie : le tambour tourne quand on avance (plus à l'arrêt).
+- Monde animal : taunts adaptés (éléphant, pied de géant) ; crocodiles du zoo plus lents (per 4,4). Parking du volume 1 : toutes les voitures ont leur fonction à chaque essai (wild=true).
+- Non vérifié : fond de la scène de l'œuf (la scène a bien un fond en solo), iguane (supposé : crocodiles du zoo), 10 s d'attente avant le duel du Capitaine.
