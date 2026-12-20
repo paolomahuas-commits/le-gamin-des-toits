@@ -165,3 +165,12 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - Objet final n°21 « télécommande » : scène objBegin(21) (écrans qui s'éteignent un par un, portrait du gamin), appelée par finishWin pour le niveau 66 en solo. ROM étendue à '3-20'. CO_LAST=66 (duo jusqu'au 3-20).
 - Test : bloc 12 de tests/verif.js inclut 66 (séquence de paliers 1,5,2,8,éteints,1 vérifiée).
 - A FAIRE PLUS TARD (demande de Paolo) : tester la manette ; refondre l'écran de réglage des commandes (remplacer le champ central par une liste préchoisie d'actions : sauter, reculer, avancer, recommencer, etc., présentée joliment). Rappel programmé (send_later).
+
+## Écran Commandes refondu (variante A) et nouvelles actions
+- Liste ACTS (aqua3/index.pre_aqua.html) : Avancer, Reculer, Pointe des pieds ; Sauter, Sauter en avançant (jr), Sauter en reculant (jl), Saut maintenu (jhi : touche maintenue 0,42 s), Saut court (jlo : jumpPressed sans maintien, donc coupé par la règle existante) ; Recommencer, Pause, Menu des niveaux, Son ; animations Grimace (grim) et Saluer (wave).
+- Cases personnalisées : BIND.xs = [{s:'k'|'p', a:action, c,l (clavier) ou b (bouton manette)}], 3 par côté au maximum (XMAX). Ancien BIND.padx migré automatiquement. Enregistrement automatique (bindSave à chaque changement), bouton Enregistrer supprimé. « Ajouter une case » demande clavier ou manette, ouvre la liste (HP.menu), puis capte la touche ou le bouton. Réinitialiser et Ajouter sont sous les lignes (lignes de 32 px au lieu de 40).
+- Exécution : cAct(row,down) ; clavier via écouteur keydown/keyup en capture (désactivé quand l'écran Commandes est ouvert) ; manette via détection de front dans poll().
+- Animations : P.em {k,t} (durée 1,6 s grimace, 2,2 s salut ; annulée au mouvement, au saut ou à la mort), dessinées par kidShape/kidFace (option emo). Duo : champ em de coState (1 grimace, 2 salut), lu dans coGhost (G._em, G.et) et dessiné sur le partenaire.
+- Test : bloc 14 de tests/verif.js.
+- Non vérifié : vraie manette, ressenti, affichage mobile, duo réseau réel pour les animations.
+- Reste à faire plus tard (Paolo) : tester la manette. Idées non retenues : plein écran, capture, vibration en action.

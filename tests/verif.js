@@ -291,4 +291,24 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
   {const p=await page();const r=await p.evaluate(()=>{const G=__G;G.CO.code='T';G.coBegin(5);G.CO.hold=false;G.god=false;for(let i=0;i<300;i++)G.step(1/120);G.flags.help=1;G.respawn();G.CO.hold=false;G.CO.rw=false;for(let i=0;i<200;i++)G.step(1/120);
     const had=G.L.life2,ds0=G.CO.ds;G.die({t:'spike'});const alive=G.P.alive,used=!G.L.life2;return{had,alive,used,ds:G.CO.ds-ds0}});
     ok('Duo : la deuxième vie fonctionne (le joueur est sauvé, le partenaire n’est pas touché)',r.had&&r.alive&&r.used&&r.ds==0&&p.__e.length==0,JSON.stringify(r)+' '+p.__e.slice(0,2).join('|'))}
+  /* 14. écran Commandes : liste d'actions, cases clavier ou manette, sauvegarde automatique, actions et animations */
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G,o={},T=32;
+    localStorage.setItem('gamin.touches',JSON.stringify({padx:[{l:'x',a:'jump',b:2}]}));
+    const jumpH=mk=>{G.keys.jump=false;G.keys.left=false;G.keys.right=false;G.start(5);G.skip();G.god=true;for(let i=0;i<200;i++)G.step(1/120);const y0=G.P.y;let mn=y0;mk();for(let i=0;i<150;i++){G.step(1/120);mn=Math.min(mn,G.P.y)}return Math.round(y0-mn)};
+    G.BIND.xs=[{s:'k',a:'jlo'},{s:'k',a:'jhi'},{s:'k',a:'jr'},{s:'p',a:'grim'},{s:'p',a:'wave'}];const X=G.BIND.xs;
+    o.haut=jumpH(()=>{G.cAct(X[1],true);G.cAct(X[1],false)});o.court=jumpH(()=>{G.cAct(X[0],true);G.cAct(X[0],false)});
+    G.keys.jump=false;G.start(5);G.skip();G.god=true;for(let i=0;i<200;i++)G.step(1/120);const x0=G.P.x;G.cAct(X[2],true);for(let i=0;i<40;i++)G.step(1/120);o.jr=G.P.x>x0+10&&!G.P.ground;G.cAct(X[2],false);o.jrOff=!G.keys.right&&!G.keys.jump;
+    for(let i=0;i<300;i++)G.step(1/120);G.cAct(X[3],true);o.grim=G.P.em&&G.P.em.k;G.P.em=null;G.cAct(X[4],true);o.wave=G.P.em&&G.P.em.k;for(let i=0;i<400;i++)G.step(1/120);o.emEnd=!G.P.em;
+    return o});
+    ok('Commandes : saut court plus bas, saut maintenu haut, sauter en avançant, grimace, saluer',r.court<r.haut*.5&&r.haut>100&&r.jr&&r.jrOff&&r.grim=='grim'&&r.wave=='wave'&&r.emEnd&&p.__e.length==0,JSON.stringify(r)+' '+p.__e.slice(0,2).join('|'))}
+  {const p=await page();await p.evaluate(()=>localStorage.setItem('gamin.touches',JSON.stringify({padx:[{l:'x',a:'restart',b:2}]})));await p.reload();await p.waitForTimeout(300);
+    const r=await p.evaluate(()=>{const G=__G,o={};o.mig=JSON.stringify(G.BIND.xs);o.noPadx=!G.BIND.padx;
+      G.start(5);G.skip();G.setMode('help');return o});await p.waitForTimeout(200);
+    const r2=await p.evaluate(()=>{const G=__G,o={};G.HP.pg=1;G.hpAdd('k');o.menu=!!G.HP.menu&&G.HP.menu.isNew;G.hpPick(7);o.bind=G.HP.bind&&G.HP.bind.t;
+      window.dispatchEvent(new KeyboardEvent('keydown',{key:'f',code:'KeyF',bubbles:true,cancelable:true}));
+      const q=G.BIND.xs[G.BIND.xs.length-1];o.row=q.s+q.a+q.c;o.saved=JSON.parse(localStorage.getItem('gamin.touches')).xs.length==G.BIND.xs.length;o.bound=!G.HP.bind;
+      for(let i=0;i<3;i++){G.hpAdd('p')}o.max=G.BIND.xs.filter(z=>z.s=='p').length;return o});
+    ok('Commandes : migration des anciennes cases, ajout clavier avec liste puis touche, enregistrement automatique, limite de cases',/"s":"p","a":"restart","b":2/.test(r.mig)&&r.noPadx&&r2.menu&&r2.bind=='xk'&&r2.row=='kjloKeyF'&&r2.saved&&r2.bound&&r2.max<=3&&p.__e.length==0,JSON.stringify([r,r2])+' '+p.__e.slice(0,2).join('|'))}
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G,o={};G.CO.code='T';G.coBegin(5);G.CO.hold=false;for(let i=0;i<500;i++)G.step(1/120);G.cAct({a:'wave'},true);o.em=G.coState().em;for(let i=0;i<500;i++)G.step(1/120);o.off=G.coState().em;return o});
+    ok('Commandes : l’animation est transmise au partenaire en duo',r.em==2&&r.off==0&&p.__e.length==0,JSON.stringify(r)+' '+p.__e.slice(0,2).join('|'))}
   await b.close();console.log(fails.length?'\n'+fails.length+' échec(s)':'\nTout est bon');process.exit(fails.length?1:0)})();
