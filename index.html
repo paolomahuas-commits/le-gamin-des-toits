@@ -2754,7 +2754,7 @@ function finishWin(){if(L.onDoor){L.onDoor();return}P.hid=true;bonTick();if(DRM)
   sfx('win');unlocked=Math.max(unlocked,lvl+1);try{localStorage.setItem('gamin.unlocked',unlocked)}catch(e){}
   TRIP.sc=scEarnLv(lvl);TRIP.scS=0;TRIP.bnS=0;RC.sc=TRIP.sc;
   try{STATS[lvl]={d:levelDeaths,t:levelTime};localStorage.setItem('gamin.stats',JSON.stringify(STATS))}catch(e){}
-  if(CO.on){coFinish()}else if(L.def.v2){if(lvl==41||lvl==46||lvl==51||lvl==56||lvl==61||lvl==66){RC.got=lvl==51||lvl==56||lvl==61||lvl==66?null:hatEarn(lvl==41?'neon':'marais');objBegin(lvl==41?15:lvl==46?16:lvl==56?19:lvl==61?20:lvl==66?21:18)}else{RC.got=null;mode='end'}}else if(L.def.bonus){RC.got=hatEarn('helm');mode='end'}else if(CO.on){coFinish()}else if(WORLDS.some(w=>w.b==lvl)){recapBegin()}else if(lvl==34){blBegin(3)}else if(lvl<35){winContinue()}else{outBegin()}}
+  if(CO.on&&(L.def.v2||L.def.bonus||lvl>=35)){coFinish()}else if(L.def.v2){if(lvl==41||lvl==46||lvl==51||lvl==56||lvl==61||lvl==66){RC.got=lvl==51||lvl==56||lvl==61||lvl==66?null:hatEarn(lvl==41?'neon':'marais');objBegin(lvl==41?15:lvl==46?16:lvl==56?19:lvl==61?20:lvl==66?21:18)}else{RC.got=null;mode='end'}}else if(L.def.bonus){RC.got=hatEarn('helm');mode='end'}else if(WORLDS.some(w=>w.b==lvl)){recapBegin()}else if(lvl==34){blBegin(3)}else if(lvl<35){winContinue()}else{outBegin()}}
 /* ---------- fin de monde : félicitations ---------- */
 const WORLDS=[{n:'La vieille ville',a:0,b:9,hat:'ramon'},{n:'La ville qui triche',a:10,b:19,hat:'fedora'},{n:'L’immeuble',a:20,b:29,hat:'nuit'},{n:'La foire',a:30,b:35,hat:'canot'}];
 let STATS={};try{STATS=JSON.parse(localStorage.getItem('gamin.stats')||'{}')||{}}catch(e){}
@@ -7522,7 +7522,7 @@ const ST_CH=[[110,[220,261.6,329.6]],[87.3,[174.6,220,261.6]],[130.8,[196,261.6,
 const ST_MEL=[[[440,0,2],[523.3,2,1],[493.9,3,1]],[[440,0,2],[523.3,2,2]],[[659.3,0,3],[587.3,3,1]],[[493.9,0,4]],[[440,0,2],[523.3,2,1],[659.3,3,1]],[[698.5,0,3],[659.3,3,1]],[[587.3,0,3],[659.3,3,1]],[[493.9,0,4]],[[440,0,2],[523.3,2,2]],[[440,0,3],[523.3,3,1]],[[659.3,0,2],[784,2,2]],[[587.3,0,2],[493.9,2,2]]];
 const LIB_TC=13,MQ=[],STB=[{x:50,y:150,w:410,h:56},{x:500,y:150,w:410,h:56}];
 function winContinue(){MQ.length=0;if(TRIP.sc){const i=SCARVES.findIndex(q=>q.id==TRIP.sc.id);if(i>0)MQ.push(3+i)}const w=WORLDS.findIndex(q=>q.b==lvl);if(w>=0&&w<3)MQ.push(11+w);storyNext()}
-function storyNext(){if(MQ.length){stBegin(MQ.shift());return}mode='clear';clearT=TRIP_D;TRIP.st={d:levelDeaths,t:levelTime}}
+function storyNext(){if(MQ.length){stBegin(MQ.shift());return}if(CO.on){coFinish();return}mode='clear';clearT=TRIP_D;TRIP.st={d:levelDeaths,t:levelTime}}
 function stPick(i){if(ST.ch!=null)return;ST.ch=i;ST.sel=i;sfx('cp')}
 function stKey(e){e.preventDefault();if(e.repeat||['Shift','Control','Alt','Meta'].includes(e.key))return;
   if(ST.v==14)return;
@@ -8099,7 +8099,7 @@ function trlBoss(lt,dt){const B=BGC[35],Sb=TRL.bs&&lt>=.02?TRL.bs:(TRL.bs={bm:{}
 const TU={ph:'book',pg:0,t:0,ev:{}};
 function tutoEnd(){jumpPressed=false;HP.afterTuto=true;HP.pg=0;mode='help'}
 function tutoKey(e){const k=(e.key||'').toLowerCase();if(k=='escape')return;
-  if(TU.ph=='book'){if(k=='arrowleft'||k=='q'){if(TU.pg>0){TU.pg--;TU.t=0;sfx('click')}return}TU.pg++;TU.t=0;sfx('click');if(TU.pg>3)tryInit()}else tutoEnd()}
+  if(TU.ph=='book'){if(k=='arrowleft'||k=='q'){if(TU.pg>0){TU.pg--;TU.t=0;sfx('click')}return}TU.pg++;TU.t=0;sfx('click');if(TU.pg>3){if(CO.on){TU.pg=3;tutoEnd()}else tryInit()}}else tutoEnd()}
 function tKey(x,y,l,on){const w=Math.max(36,l.length*10+18);cx.fillStyle=on?'#2a2620':'#f6f1e3';cx.strokeStyle='#2a2620';cx.lineWidth=1.5;cx.beginPath();cx.roundRect(x-w/2,y-16,w,32,6);cx.fill();cx.stroke();text(l,x,y+1,`600 15px ${FONT}`,on?'#f6f1e3':'#2a2620')}
 function kidAt(x,y,face,pose,s=.9){drawKid(x,y,{face,flip:false,s,sx:1,sy:1,pose,ph:time*11,spd:pose=='run'?1:0,t:time,blink:false,mad:false,vy:pose=='jump'?-.3:0})}
 function drawTuto(){const t=TU.t;
@@ -8436,7 +8436,7 @@ function coBegin(n){
   DRM=null;PAGE=LEVELS[n].v2?1:0;BEX=null;if(n!==lvl)APPSEEN={};coEndHide();bones=[];flags={};jumpPressed=false;keys.left=keys.right=keys.jump=keys.down=false;
   lvl=n;levelDeaths=0;levelTime=0;cpSave=null;CO.cp=-1;CO.rs=0;CO.dw=false;CO.rw=false;
   build(n);initGhosts();snapCam();
-  mode='play';introT=2;CO.lv=n;CO.ph=1;CO.hold=true;CO.holdT=0;CO.G.ok=false;CO.G.init=false;CO.px=CO.py=0;CO.note=null;
+  mode=n==0?'tuto':'play';if(n==0){TU.ph='book';TU.pg=0;TU.t=0;TU.ev={}}introT=2;CO.lv=n;CO.ph=1;CO.hold=true;CO.holdT=0;CO.G.ok=false;CO.G.init=false;CO.px=CO.py=0;CO.note=null;
   coMenuHide();duoHide();coSend()}
 function coHost(){const sel=document.getElementById('dLvl');const n=sel?+sel.value:0;CO.gl=Math.max(0,Math.min(CO_LAST,n|0));CO.go++;CO.seenGo=CO.go;CO.pickT=performance.now();coBegin(CO.gl)}
 function coPick(n){if(!CO.on||n==36)return;n=Math.max(0,Math.min(CO_LAST,n|0));CO.gl=n;CO.go++;CO.pickT=performance.now();coBegin(n)}
@@ -8575,7 +8575,7 @@ function coHud(){
     text(p&&p.ph>=2?'Le niveau se termine…':'En attente de '+lab+'. Le premier arrivé tire l’autre : la corde est toujours tendue.',W/2,H-72,`400 14px ${FONT}`,'#9fb0c8')}
   else if(CO.hold&&mode=='play'){cx.fillStyle='rgba(5,7,12,.55)';cx.fillRect(0,H/2+30,W,54);const dots='.'.repeat(1+Math.floor(time*2.5)%3);
     text('En attente de '+lab+dots,W/2,H/2+50,`500 16px ${FONT}`,PALE);text(CO.rw?'Réapparition ensemble.':'Départ dès que vous êtes deux.',W/2,H/2+71,`400 12px ${FONT}`,'#9fb0c8')}
-  if(CO.note&&time<CO.note.until){text(CO.note.text,W/2,66,`500 14px ${FONT}`,'#ffc978')}
+  if(CO.note&&time<CO.note.until){text(CO.note.text,W/2,L.msg?112:66,`500 14px ${FONT}`,'#ffc978')}
   if(p&&p.v!==CO_VER){text('Versions différentes : rechargez la page (Ctrl+F5) sur les deux écrans.',W/2,H-24,`600 13px ${FONT}`,'#ff8a6a')}}
 
 /* --- interface : salon, menu, fin --- */
@@ -8718,8 +8718,8 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   cx.setTransform(DPR,0,0,DPR,0,0);
   if(mode!==lastMode)modeChanged();
   if(mode=='play'){accu+=dt;while(accu>=1/120){update(1/120);accu-=1/120;if(mode!='play')break}}else{time+=dt;accu=0}
-  if(mode=='tip'){TIPC.t+=dt;if(TIPC.t>=(TIPC.d||TIP_D)){TIPC.on=0;if(TIPC.k=='ibon')trlBegin();else{startLevel(lvl+1);ARR.next=mode;ARR.t=0;mode='arrive'}}}
-  if(mode=='clear'){clearT-=dt;if(clearT<=0&&!CO.on&&TRIP.sc&&!TIPSEEN){TIPSEEN=true;try{localStorage.setItem('gamin.tipcoll','1')}catch(e){}openColl()}else if(clearT<=0&&!CO.on&&BONFLAG===lvl&&!BTIPSEEN){BTIPSEEN=true;BONFLAG=-1;try{localStorage.setItem('gamin.tipbon','1')}catch(e){}TIPC.on=1;TIPC.t=0;TIPC.k='bon';TIPC.d=5;mode='tip'}else if(clearT<=0){const sk=clearT<-1;if(CO.on)coNext();else startLevel(lvl+1);if(!sk){ARR.next=mode;ARR.t=0;mode='arrive'}}}
+  if(mode=='tip'){TIPC.t+=dt;if(TIPC.t>=(TIPC.d||TIP_D)){TIPC.on=0;if(TIPC.k=='ibon')trlBegin();else{if(CO.on)coNext();else startLevel(lvl+1);ARR.next=mode;ARR.t=0;mode='arrive'}}}
+  if(mode=='clear'){clearT-=dt;if(clearT<=0&&TRIP.sc&&!TIPSEEN){TIPSEEN=true;try{localStorage.setItem('gamin.tipcoll','1')}catch(e){}openColl()}else if(clearT<=0&&BONFLAG===lvl&&!BTIPSEEN){BTIPSEEN=true;BONFLAG=-1;try{localStorage.setItem('gamin.tipbon','1')}catch(e){}TIPC.on=1;TIPC.t=0;TIPC.k='bon';TIPC.d=5;mode='tip'}else if(clearT<=0){const sk=clearT<-1;if(CO.on)coNext();else startLevel(lvl+1);if(!sk){ARR.next=mode;ARR.t=0;mode='arrive'}}}
   if(mode=='arrive'){ARR.t+=dt;if(ARR.t>=ARR.d)mode=ARR.next||'play'}
   if(mode=='coWait')coWaitStep(dt);
   if(mode=='world'){worldT+=dt;if(worldT>(LEVELS[lvl].card=='boss'?7.4:5.2)){mode='play';introT=2}}
@@ -8753,7 +8753,7 @@ coInit();
 requestAnimationFrame(loop);
 /* installation sur l'écran d'accueil et hors ligne : seulement sur la copie GitHub Pages */
 try{if(location.protocol=='https:'&&/\.github\.io$/.test(location.hostname)){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}}catch(e){}
-window.__G={get cpSave(){return cpSave},setVNW:v=>{VNW=v},aqAdd,tutoEnd,closeHelp,cAct,HP,get BIND(){return BIND},hpClick,hpAdd,hpPick,hpMenuOpen,setMode:m=>{mode=m},CO,dzU,coSync,coState,coEndTable,coAdoptCp,get DUOVT(){return DUOVT},coInit,duoShow,coBegin,coFinish,coNext,coLeave,act,ov,get DR(){return DRM},get BON(){return BON},story:v=>{stBegin(v);ST.test=true},stFrame,stPick,tick:d=>{time+=d},get ST(){return ST},stSeek:t=>{ST.t=t},stEnd,stScoreInit,stScore,stVoice,sfx,setAC:a=>{AC=a},get BL(){return BL},mus:{MUS,mNote,vNote,VBPM,getAC:()=>AC,setAC:a=>{AC=a;NB=null}},get L(){return L},get P(){return P},get mode(){return mode},start:n=>startLevel(n),keys,jump:()=>{jumpPressed=true},get cam(){return cam},get Z(){return Z},set vibe(v){VIBE=v},step:dt=>update(dt),skip:()=>{if(mode=='trailer'){trlEnd();mode='play';introT=2;return}if(mode=='world'||mode=='tuto'){mode='play';introT=2}},set god(v){GOD=v},set hat(v){HAT=v},set scf(v){SCF=v},hatEarn,get HATGOT(){return HATGOT},get RC(){return RC},finish:()=>finishWin(),rb:()=>build(lvl),get flags(){return flags},get deaths(){return deaths},get taunt(){return lastTaunt},setMode:m=>{mode=m},get bones(){return bones},fw:()=>finishWin(),outro:()=>outBegin(),get OUT(){return OUT},die:i=>die(0,i),respawn,coPartnerDied,door:(x,y,o)=>door(x,y,o)};
+window.__G={get cpSave(){return cpSave},setVNW:v=>{VNW=v},finishWin,aqAdd,tutoEnd,closeHelp,cAct,HP,get BIND(){return BIND},hpClick,hpAdd,hpPick,hpMenuOpen,setMode:m=>{mode=m},CO,dzU,coSync,coState,coEndTable,coAdoptCp,get DUOVT(){return DUOVT},coInit,duoShow,coBegin,coFinish,coNext,coLeave,act,ov,get DR(){return DRM},get BON(){return BON},story:v=>{stBegin(v);ST.test=true},stFrame,stPick,tick:d=>{time+=d},get ST(){return ST},stSeek:t=>{ST.t=t},stEnd,stScoreInit,stScore,stVoice,sfx,setAC:a=>{AC=a},get BL(){return BL},mus:{MUS,mNote,vNote,VBPM,getAC:()=>AC,setAC:a=>{AC=a;NB=null}},get L(){return L},get P(){return P},get mode(){return mode},start:n=>startLevel(n),keys,jump:()=>{jumpPressed=true},get cam(){return cam},get Z(){return Z},set vibe(v){VIBE=v},step:dt=>update(dt),skip:()=>{if(mode=='trailer'){trlEnd();mode='play';introT=2;return}if(mode=='world'||mode=='tuto'){mode='play';introT=2}},set god(v){GOD=v},set hat(v){HAT=v},set scf(v){SCF=v},hatEarn,get HATGOT(){return HATGOT},get RC(){return RC},finish:()=>finishWin(),rb:()=>build(lvl),get flags(){return flags},get deaths(){return deaths},get taunt(){return lastTaunt},setMode:m=>{mode=m},get bones(){return bones},fw:()=>finishWin(),outro:()=>outBegin(),get OUT(){return OUT},die:i=>die(0,i),respawn,coPartnerDied,door:(x,y,o)=>door(x,y,o)};
 }
 </script>
 </body>

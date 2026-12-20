@@ -200,3 +200,9 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - Règle : si le personnage est sur une pierre visible dans un seul écran, il est dans le vide dans les autres : il tombe. lnPit 'ghost' : pierres réelles communes à tous les écrans (une mobile, la dernière s'effrite) + fausses pierres (`fake:true`, lane) visibles dans un seul écran, qu'on traverse (nécessite N>=2 ; en N=1 il n'y a que les pierres réelles). Test bloc 12 : res.decoy.
 - 3-20 : ww 570, paliers 1 (0-108) / 5 (108-240) / 2 (240-350) / 8 (350-440) / transition / 1 zoom (480-571, mode solo, stop:22 pour laisser la porte libre), 9 fosses (ghost, move, ghost 17 cases), gap 10-11. zap.js : option de palier `stop` (marge avant la fin).
 - Non vérifié : difficulté ressentie, lisibilité des fausses pierres sur 8 écrans.
+
+## Duo : enchaînements après un niveau, présentation, note (20/12)
+- finishWin : en duo, les niveaux 0 à 34 (hors Volume 2, bonus et boss 35) suivent les mêmes enchaînements qu'en solo (récapitulatif de monde, bêtisier avec les morts du joueur, histoires famille et écharpe) ; storyNext appelle coFinish() au lieu de l'écran « clear » ; le partenaire attend en coWait. Chaque joueur voit son propre bêtisier. Les conseils collection (écharpe) et bonus s'affichent aussi en duo (fin : coNext).
+- coBegin(0) : mode 'tuto' (livre de 4 pages, puis « Comment jouer » via tutoEnd) sans cinématique ni exercice ; tutoKey appelle tutoEnd si CO.on.
+- CO.note dessinée à y=112 quand un texte de niveau (L.msg) est affiché (superposition au niveau 10).
+- Tests : bloc 15. Non vérifié : vies d'aide en duo réel (symptôme non reproduit en simulation : flags.help apparaît bien après 20 morts), durée d'attente du partenaire pendant le bêtisier.

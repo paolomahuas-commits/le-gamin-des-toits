@@ -8,7 +8,7 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
   /* 1. les 66 niveaux démarrent sans erreur */
   {const p=await page();await p.evaluate(()=>{for(let n=0;n<67;n++){const G=__G;G.start(n);G.skip();G.god=true;for(let i=0;i<150;i++)G.step(1/120)}});ok('Démarrage des 67 niveaux',p.__e.length==0,p.__e.slice(0,2).join(' | '))}
   /* 2. duo : mort puis réapparition sur tous les niveaux (sauf 36, bonus solo) */
-  {const p=await page();const r=await p.evaluate(()=>{const G=__G,bad=[];G.CO.code='TEST';for(let n=0;n<=66;n++){if(n==36)continue;G.coBegin(n);G.CO.hold=false;for(let i=0;i<500;i++)G.step(1/120);G.CO.hold=false;G.CO.rw=false;G.die({t:'fall'});for(let i=0;i<240;i++)G.step(1/120);if(!(G.mode=='play'&&G.P.alive))bad.push(n)}return bad});ok('Duo : mort et réapparition (46 niveaux)',r.length==0&&p.__e.length==0,r.join(',')||p.__e[0])}
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G,bad=[];G.CO.code='TEST';for(let n=0;n<=66;n++){if(n==36)continue;G.coBegin(n);if(n==0&&G.mode!='tuto')bad.push('tuto');if(G.mode=='tuto')G.setMode('play');G.CO.hold=false;for(let i=0;i<500;i++)G.step(1/120);G.CO.hold=false;G.CO.rw=false;G.die({t:'fall'});for(let i=0;i<240;i++)G.step(1/120);if(!(G.mode=='play'&&G.P.alive))bad.push(n)}return bad});ok('Duo : mort et réapparition (46 niveaux)',r.length==0&&p.__e.length==0,r.join(',')||p.__e[0])}
   /* 3. duo : manette simulée, souris, clavier font avancer le joueur (L'écho, Le jumeau) */
   for(const n of [12,19])for(const mode of ['manette','souris','clavier']){
     const p=await (await b.newContext({viewport:{width:960,height:544}})).newPage();p.__e=[];p.on('pageerror',e=>p.__e.push(e.message));
@@ -294,6 +294,13 @@ const zones=()=>{const z=[];for(const s of G.L.spikes){if(s.dir!=='up')continue;
   {const p=await page();const r=await p.evaluate(()=>{const G=__G;G.CO.code='T';G.coBegin(5);G.CO.hold=false;G.god=false;for(let i=0;i<300;i++)G.step(1/120);G.flags.help=1;G.respawn();G.CO.hold=false;G.CO.rw=false;for(let i=0;i<200;i++)G.step(1/120);
     const had=G.L.life2,ds0=G.CO.ds;G.die({t:'spike'});const alive=G.P.alive,used=!G.L.life2;return{had,alive,used,ds:G.CO.ds-ds0}});
     ok('Duo : la deuxième vie fonctionne (le joueur est sauvé, le partenaire n’est pas touché)',r.had&&r.alive&&r.used&&r.ds==0&&p.__e.length==0,JSON.stringify(r)+' '+p.__e.slice(0,2).join('|'))}
+  /* 15. duo : après un niveau, les mêmes enchaînements qu'en solo (récapitulatif de monde, bêtisier, histoires) puis attente du partenaire ; note de duo sous le texte du niveau */
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G,o={};G.CO.code='T';
+    G.coBegin(9);G.CO.hold=false;for(let i=0;i<200;i++)G.step(1/120);G.finishWin();o.w=G.mode;
+    G.coBegin(4);G.CO.hold=false;for(let i=0;i<200;i++)G.step(1/120);G.finishWin();o.s=G.mode;G.coBegin(2);G.CO.hold=false;for(let i=0;i<200;i++)G.step(1/120);G.finishWin();o.n=G.mode;
+    G.coBegin(0);o.t=G.mode;
+    return o});
+    ok('Duo : récapitulatif de fin de monde, attente du partenaire après un niveau, présentation au niveau 1',r.w=='recap'&&r.s=='story'&&r.n=='coWait'&&r.t=='tuto'&&p.__e.length==0,JSON.stringify(r)+' '+p.__e.slice(0,2).join('|'))}
   /* 14. écran Commandes : liste d'actions, cases clavier ou manette, sauvegarde automatique, actions et animations */
   {const p=await page();const r=await p.evaluate(()=>{const G=__G,o={},T=32;
     localStorage.setItem('gamin.touches',JSON.stringify({padx:[{l:'x',a:'jump',b:2}]}));
