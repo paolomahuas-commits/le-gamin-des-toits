@@ -2305,20 +2305,23 @@ function duoRescue(){
   L.rescT=time+25;P.x=G.x;P.y=G.y-P.h-6;P.vx=0;P.vy=-300;P.ground=false;P.on=null;P.coy=0;
   L.flash=.12;sfx('boing');shake(2);say('Votre partenaire vous rattrape par la corde. Une fois toutes les 25 secondes.',3.2);return true}
 function duoAid(){
-  const bp=Pl(0,0,1.2,{kind:'plat'});bp.on=false;let still=0,grace=0,wasOn=false,said=false;
+  const bp=Pl(0,0,1.62,{kind:'plat'});bp.on=false;let still=0,grace=0,wasOn=false,said=false,hint=false;
   addTick(dt=>{
     const g=CO.G,ok=g.ok&&g.al&&g.gd&&Math.abs(g.vx)<8&&CO.partner&&CO.partner.lv==lvl&&!CO.hold&&L.grav>0;
     if(ok){still+=dt;grace=.4}else{if(P.on===bp)grace=Math.max(grace,.25);grace-=dt;if(grace<=0)still=0}
     const bx=g.x+9-bp.w/2,by=g.y+1,inside=P.on!==bp&&P.x+P.w>bx&&P.x<bx+bp.w&&P.y+P.h>by+4&&P.y<by+bp.h;
     if(still>1&&(ok||grace>0)&&!inside){
-      if(!bp.on){bp.on=true;bp.alpha=1;bp.x=g.x+9-bp.w/2;bp.y=g.y+1;bp.px=bp.x;bp.py=bp.y}
+      if(!bp.on){bp.on=true;bp.alpha=1;bp.x=g.x+9-bp.w/2;bp.y=g.y+1;bp.px=bp.x;bp.py=bp.y;bp.t0=time;
+        if(!CO.aidSaid&&Math.hypot(P.x-g.x,P.y-g.y)<260){CO.aidSaid=1;say('Partenaire immobile : une marche. Montez dessus.',4.5)}}
       if(ok){bp.x=g.x+9-bp.w/2;bp.y=g.y+1}
-      if(!said&&!CO.aidSaid&&Math.abs(P.y+P.h-bp.y)<3){said=true;CO.aidSaid=true;say('Votre partenaire immobile sert de marche. Sautez depuis lui : saut renforcé.',3.4)}
+      if(!hint&&P.on===bp){hint=true;if(!CO.aidHint){CO.aidHint=1;say('Courte échelle : sautez, le saut est renforcé.',3.4)}}
     }else bp.on=false;
     if(wasOn&&!P.ground&&P.vy<-300&&!P.boosted&&L.grav>0){P.vy*=1.3;P.boosted=true;sfx('boing')}
     if(P.ground)P.boosted=false;
     wasOn=P.on===bp});
-  addDraw(()=>{if(bp.on){glow(bp.x+bp.w/2,bp.y,26,'rgba(127,233,212,.4)');cx.fillStyle='rgba(127,233,212,.55)';cx.fillRect(bp.x,bp.y-2,bp.w,3)}})}
+  addDraw(()=>{if(bp.on){const pu=.5+.5*Math.sin(time*6),k=Math.min(1,(time-(bp.t0||0))*4);cx.save();cx.globalAlpha=k;glow(bp.x+bp.w/2,bp.y,46+6*pu,'rgba(127,233,212,.55)');cx.fillStyle='rgba(160,255,236,.9)';cx.fillRect(bp.x,bp.y-3,bp.w,5);cx.fillStyle='rgba(127,233,212,.35)';cx.fillRect(bp.x,bp.y+2,bp.w,5);
+    if(P.on!==bp){cx.strokeStyle='rgba(200,255,244,'+(.55+.4*pu)+')';cx.lineWidth=2.5;cx.lineCap='round';const mx=bp.x+bp.w/2,yy=bp.y-12-4*pu;cx.beginPath();cx.moveTo(mx-7,yy+5);cx.lineTo(mx,yy-2);cx.lineTo(mx+7,yy+5);cx.stroke()}
+    cx.restore()}})}
 function build(n){tweens=[];timers=[];newL(LEVELS[n]);L.bornT=levelTime;L.tr=[];const st=LEVELS[n].build();if(LEVELS[n].v2&&LEVELS[n].d=='neo'){let bi=0;for(const q of L.solids)if(q.kind=='plat'&&!q.nt&&(!q.nx||q.nx=='tmp')){if(q.bp&&bi++%2==1)continue;q.tr=trM(q.x,q.y)}}if(DG[n])DG[n]();if(typeof WTADD!=='undefined'&&WTADD[n])WTADD[n]();if(CO.on&&LEVELS[n].name!='La crue')duoAid();vibeInit(n,st);if(LEVELS[n].d=='neo')neoInit(n);if(LEVELS[n].d=='marais')marInit(n);
   if(LEVELS[n].bones)for(const b of bones)S(b.x/T,b.y/T,1.4,.35,{kind:'bones'});
   if(LEVELS[n].scarf&&!L.jumps)L.jumps=LEVELS[n].scarf;
@@ -2511,7 +2514,7 @@ const DUOADD={
      if(pr[0]&&pr[1]){hold+=dt;if(hold>.5){open=true;sfx('win');tw(gate,'y',14*T,.9,'io');after(1,()=>{gate.on=false});say('La herse s’ouvre. Vous n’y arriverez jamais seul.',2.6)}}else hold=0});
    addDraw(()=>{for(let i=0;i<2;i++){const on=open||pr[i];if(on)glow(pl[i]+pw/2,14*T-4,40,'rgba(127,233,212,.45)');cx.fillStyle=on?'#7fe9d4':'#c9a24a';cx.fillRect(pl[i],14*T-4,pw,4);cx.fillStyle='#07090f';cx.fillRect(pl[i]+4,14*T-2,pw-8,2)}})},
  /* La crue : un partenaire immobile devient une marche. */
- 'La crue':()=>{const bp=Pl(0,0,1.2,{kind:'plat'});bp.on=false;let still=0,grace=0,said=false;
+ 'La crue':()=>{const bp=Pl(0,0,1.62,{kind:'plat'});bp.on=false;let still=0,grace=0,said=false;
    after(2.5,()=>say('En duo : un partenaire immobile devient une marche.',3.6));
    addTick(dt=>{const g=CO.G,ok=duoG()&&g.gd&&Math.abs(g.vx)<8&&CO.partner&&CO.partner.lv==lvl;
      if(ok){still+=dt;grace=.4}else{if(P.on===bp)grace=Math.max(grace,.25);grace-=dt;if(grace<=0)still=0}

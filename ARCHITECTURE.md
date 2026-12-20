@@ -231,3 +231,8 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - duoAid() (index.pre_aqua.html, appelée dans build() quand CO.on, sauf « La crue » qui a sa propre marche) : un partenaire immobile au sol pendant 1 s devient une marche (plateforme à hauteur de sa tête, masquée si le joueur est en train de la chevaucher, pour éviter un écrasement). Depuis cette marche, le saut est renforcé (vy x1,3, une fois par saut : courte échelle).
 - duoRescue() : une chute dans le vide est rattrapée par la corde (le joueur est replacé au-dessus du partenaire) si le partenaire est au sol ; une fois toutes les 25 s (L.rescT) ; inactif si L.noRope, L.smoke, L.flood, L.noAid.
 - Test : bloc 18 de tests/verif.js. Message d'explication affiché une seule fois par partie (CO.aidSaid).
+
+## Entraide en duo : marche agrandie et explication
+- La marche (duoAid et La crue) mesure 1,62 case de large (+35 %), avec halo pulsant, bord lumineux et chevron au-dessus quand le joueur n'est pas dessus.
+- Explication au bon moment (une seule fois par partie) : à l'apparition de la marche si le partenaire est à moins de 260 px (« Partenaire immobile : une marche. Montez dessus. »), puis quand le joueur monte dessus (« Courte échelle : sautez, le saut est renforcé. », CO.aidHint). La courte échelle est donc expliquée avec la marche.
+- Vidéo de démonstration : entraide-en-duo.mp4 (scripts jetables dans /tmp/vid, non conservés).
