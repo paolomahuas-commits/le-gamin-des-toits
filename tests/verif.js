@@ -57,7 +57,7 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
   const gate=G=>G.L.solids.find(q=>q.kind=='wall'&&Math.abs(q.x-71*32)<2&&q.w<40);
   await duo('palais : une seule plaque, la herse reste',8,true,"({G,gh,me,st})=>{gh(40,14);me(60.8,14);st(300);const g=gate(G);return g&&g.on}".replace('gate(G)','G.L.solids.find(q=>q.kind==\'wall\'&&Math.abs(q.x-71*32)<2&&q.w<40)'),r=>r);
   await duo('palais : deux plaques, la herse s’ouvre',8,true,"({G,gh,me,st})=>{gh(65.8,14);me(60.8,14);st(500);const g=G.L.solids.find(q=>q.kind=='wall'&&Math.abs(q.x-71*32)<2&&q.w<40);return !g||!g.on}",r=>r);
-  await duo('crue : un partenaire immobile devient une marche',15,true,"({G,gh,me,st})=>{gh(6,57);me(15,50);st(260);const g=G.CO.G;return G.L.solids.some(q=>q.on&&q.kind=='plat'&&Math.abs(q.x+q.w/2-(g.x+9))<2&&Math.abs(q.y-(g.y+1))<2)}",r=>r);
+  await duo('crue : un partenaire immobile devient une marche',15,true,"({G,gh,me,st})=>{gh(6,57);me(15,50);st(260);const g=G.CO.G;return G.L.solids.some(q=>q.on&&q.kind=='plat'&&Math.abs(q.x+q.w/2-(g.x+9))<2&&Math.abs(q.y-(g.y-10))<2)}",r=>r);
   await duo('hors champ : l’hôte voit les faux sols',18,true,"({G,gh,me,st})=>{gh(5,16);me(3,16);st(30);return G.L.duoSee}",r=>r=='solids');
   await duo('hors champ : l’invité voit les piques',18,false,"({G,gh,me,st})=>{gh(5,16);me(3,16);st(30);return G.L.duoSee}",r=>r=='spikes');
   await duo('étage à l’envers : bascule reçue',27,false,"({G,gh,me,st})=>{gh(60,14);me(62,14);st(30);const g0=G.L.grav;G.L.duoEv([1,'dgv',0,-1,'']);return [g0,G.L.grav]}",r=>r[0]==1&&r[1]==-1);
@@ -313,19 +313,25 @@ const zones=()=>{const z=[];for(const s of G.L.spikes){if(s.dir!=='up'||s.fake)c
     G.start(52);G.skip();G.god=false;for(let i=0;i<600;i++)G.step(1/120);const r0=G.L.rot;G.die({t:'spike'});for(let i=0;i<200;i++)G.step(1/120);G.respawn();for(let i=0;i<30;i++)G.step(1/120);o.rotKeep=Math.abs(G.L.rot-r0)<1.2&&r0>.3;
     return o});
     ok('Écharpes (sept, tous les 10 niveaux), rotation de l’horloge conservée après une mort',r.sc&&r.sc.every(Boolean)&&r.rotKeep,JSON.stringify(r)+' '+p.__e.slice(0,2).join('|'))}
-  /* 18. duo : marche sur le partenaire immobile (tous niveaux), rattrapage d'une chute */
+  /* 18. duo : marche sur le partenaire immobile (tous niveaux), 25 % plus large, au-dessus de la tête, qui reste 1,5 s après son départ si on a sauté dessus */
   {const p=await page();const r=await p.evaluate(()=>{const G=__G,o={};G.CO.code='T';G.coBegin(5);G.CO.hold=false;G.god=false;for(let i=0;i<300;i++)G.step(1/120);
     const mkp=()=>({lv:5,ph:1,al:true,gd:true,x:G.P.x+160,y:G.P.y,vx:0,vy:0,f:1,hd:0,em:0,t:performance.now()});
-    G.CO.partner=mkp();for(let i=0;i<260;i++){G.CO.partner.t=performance.now();G.step(1/120)}
-    const py=G.CO.partner.y;o.step=G.L.solids.some(q=>q.kind=='plat'&&q.on&&Math.abs(q.y-(py+1))<2);
+    const bp=()=>G.L.solids.find(q=>q.kind=='plat'&&q.on&&Math.abs(q.w-64.8)<.3);
+    const run=n=>{for(let i=0;i<n;i++){G.CO.partner.t=performance.now();G.step(1/120)}};
+    G.CO.partner=mkp();run(260);const py=G.CO.partner.y,m=bp();o.step=!!m&&Math.abs(m.y-(py-10))<2;
+    G.P.x=m.x+20;G.P.y=m.y-G.P.h-1;G.P.vy=0;G.P.vx=0;run(20);o.on=G.P.on===m;
+    G.CO.partner.vx=100;run(120);o.keep=!!bp();run(150);o.gone=!bp();
+    G.CO.partner.vx=0;G.CO.partner.x=G.P.x+200;run(260);const m2=bp();o.back=!!m2;
+    G.CO.partner.vx=100;run(60);o.noJump=!bp();
     return o});
-    ok('Duo : marche sur le partenaire immobile (tous niveaux)',r.step&&p.__e.length==0,JSON.stringify(r)+' '+p.__e.slice(0,2).join('|'))}
+    ok('Duo : marche +25 %, au-dessus de la tête, 1,5 s de plus si on a sauté dessus',r.step&&r.on&&r.keep&&r.gone&&r.back&&r.noJump&&p.__e.length==0,JSON.stringify(r)+' '+p.__e.slice(0,2).join('|'))}
   /* 19. duo : livre, Entraînement puis Entraînement 2 (partenaire de démonstration, marche, porte en hauteur), puis Comment jouer */
   {const p=await page();const r=await p.evaluate(async()=>{const G=__G,o={};G.CO.code='T';G.coBegin(0);G.CO.hold=false;o.m0=G.mode+':'+G.TU.ph;
     G.TU.pg=3;window.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true,cancelable:true}));o.try1=G.TU.ph;
     G.try2Init();o.t2=G.TU.t2;for(let i=0;i<300;i++)G.try2Update(1/60);o.mOn=G.TU.mOn;o.px=Math.round(G.TU.px);
+    G.TU.x=330;G.TU.y=400-46-4;G.TU.vy=0;for(let i=0;i<60;i++)G.try2Update(1/60);o.away=G.TU.away&&G.TU.mOn;for(let i=0;i<120;i++)G.try2Update(1/60);o.gone=!G.TU.mOn&&G.TU.y>=399;
     G.TU.reached=true;G.TU.end=.001;for(let i=0;i<150;i++)G.try2Update(1/60);o.fin=G.mode;return o});
-    ok('Duo : livre, Entraînement, Entraînement 2 (marche du partenaire de démonstration), puis Comment jouer',r.m0=='tuto:book'&&r.try1=='try'&&r.t2==1&&r.mOn&&r.px==330&&r.fin=='help'&&p.__e.length==0,JSON.stringify(r)+' '+p.__e.slice(0,2).join('|'))}
+    ok('Duo : livre, Entraînement, Entraînement 2 (marche du partenaire de démonstration), puis Comment jouer',r.m0=='tuto:book'&&r.try1=='try'&&r.t2==1&&r.mOn&&r.px==330&&r.away&&r.gone&&r.fin=='help'&&p.__e.length==0,JSON.stringify(r)+' '+p.__e.slice(0,2).join('|'))}
   /* 14. écran Commandes : liste d'actions, cases clavier ou manette, sauvegarde automatique, actions et animations */
   {const p=await page();const r=await p.evaluate(()=>{const G=__G,o={},T=32;
     localStorage.setItem('gamin.touches',JSON.stringify({padx:[{l:'x',a:'jump',b:2}]}));

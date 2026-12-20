@@ -242,3 +242,8 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - En duo, le livre (4 pages) mène maintenant à l'Entraînement habituel (tryInit), puis, après la porte qui s'enfuit, à l'Entraînement 2 (try2Init / try2Update / drawTry2 / try2Cap), puis à « Comment jouer » (tutoEnd). En solo, rien ne change.
 - Entraînement 2 : un partenaire de démonstration (mannequin, x=150 vers 330, 70 px/s) s'arrête ; après 1 s, une marche (52 px) apparaît à hauteur de sa tête (GY-36). Rebord à GY-165 (x 440-760), hors de portée seul (saut 104 px), atteignable depuis la marche avec le saut renforcé x1,3 (177 px). Sur le rebord : un piquant (x 630) puis la porte (x 720). Légende en bas de l'écran selon l'étape (try2Cap). À la fin, CO.aidSaid=CO.aidHint=1 (plus de rappel en jeu).
 - Export de test : __G.TU, try2Init, try2Update, tryInit. Test 19 de tests/verif.js.
+
+## Marche : réglages finaux
+- duoAid : largeur 2,025 cases (64,8 px, +25 %), posée 10 px AU-DESSUS de la tête du partenaire (y = g.y-10). Si le joueur a posé le pied dessus (used), la marche reste 1,5 s sur place après le départ du partenaire (keep) ; sinon elle disparaît aussitôt. Si le partenaire se réimmobilise pendant ce délai, elle le suit de nouveau. « La crue » utilise désormais le même module (entrée DUOADD supprimée).
+- Entraînement 2 : mêmes règles (T2.MW=65, T2.MH=46). Le partenaire de démonstration part dès que le joueur est resté 0,5 s sur la marche ; elle reste 1,5 s ; il revient si le joueur retombe sans avoir atteint le rebord.
+- Tests : blocs 18 (jeu réel : hauteur, persistance, pas de persistance sans saut) et 19 (entraînement) de tests/verif.js ; test « crue » adapté (g.y-10).

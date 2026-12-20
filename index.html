@@ -2300,24 +2300,30 @@ const DG={
 };
 /* Entraide en duo, tous niveaux : marche (partenaire immobile) et courte échelle (saut renforcé depuis la marche). Expliquées dans l'Entraînement 2. */
 function duoAid(){
-  const bp=Pl(0,0,1.62,{kind:'plat'});bp.on=false;let still=0,grace=0,wasOn=false,said=false,hint=false;
+  /* marche : 2,025 cases de large (+25 %), 10 px au-dessus de la tête ; reste 1,5 s après le départ du partenaire si le joueur a sauté dessus */
+  const bp=Pl(0,0,2.025,{kind:'plat'});bp.on=false;let still=0,grace=0,keep=-1,used=false,wasOn=false,hint=false,fx=0,fy=0;
+  const hide=()=>{bp.on=false;used=false;keep=-1;still=0};
   addTick(dt=>{
     const g=CO.G,ok=g.ok&&g.al&&g.gd&&Math.abs(g.vx)<8&&CO.partner&&CO.partner.lv==lvl&&!CO.hold&&L.grav>0;
-    if(ok){still+=dt;grace=.4}else{if(P.on===bp)grace=Math.max(grace,.25);grace-=dt;if(grace<=0)still=0}
-    const bx=g.x+9-bp.w/2,by=g.y+1,inside=P.on!==bp&&P.x+P.w>bx&&P.x<bx+bp.w&&P.y+P.h>by+4&&P.y<by+bp.h;
-    if(still>1&&(ok||grace>0)&&!inside){
-      if(!bp.on){bp.on=true;bp.alpha=1;bp.x=g.x+9-bp.w/2;bp.y=g.y+1;bp.px=bp.x;bp.py=bp.y;bp.t0=time;
+    if(bp.on&&P.on===bp)used=true;
+    if(ok){still+=dt;grace=.4;if(keep>0){keep=-1;still=Math.max(still,1.01)}}
+    else{grace-=dt;if(grace<=0){if(bp.on&&used&&keep<0)keep=1.5;else if(keep<0)still=0}}
+    if(keep>0){keep-=dt;if(keep<=0){hide();if(P.on===bp)P.on=null}}
+    const bx=g.x+9-bp.w/2,by=g.y-10,inside=P.on!==bp&&P.x+P.w>bx&&P.x<bx+bp.w&&P.y+P.h>by+4&&P.y<by+bp.h+8;
+    if(bp.on&&keep>0){/* le partenaire est parti : la marche reste sur place */}
+    else if(still>1&&(ok||grace>0)&&!inside){
+      if(!bp.on){bp.on=true;bp.alpha=1;bp.x=bx;bp.y=by;bp.px=bp.x;bp.py=bp.y;bp.t0=time;
         if(!CO.aidSaid&&Math.hypot(P.x-g.x,P.y-g.y)<260){CO.aidSaid=1;say('Partenaire immobile : une marche. Montez dessus.',4.5)}}
-      if(ok){bp.x=g.x+9-bp.w/2;bp.y=g.y+1}
+      if(ok){bp.x=bx;bp.y=by}
       if(!hint&&P.on===bp){hint=true;if(!CO.aidHint){CO.aidHint=1;say('Courte échelle : sautez, le saut est renforcé.',3.4)}}
-    }else bp.on=false;
+    }else if(keep<0){bp.on=false;used=false}
     if(wasOn&&!P.ground&&P.vy<-300&&!P.boosted&&L.grav>0){P.vy*=1.3;P.boosted=true;sfx('boing')}
     if(P.ground)P.boosted=false;
     wasOn=P.on===bp});
   addDraw(()=>{if(bp.on){const pu=.5+.5*Math.sin(time*6),k=Math.min(1,(time-(bp.t0||0))*4);cx.save();cx.globalAlpha=k;glow(bp.x+bp.w/2,bp.y,46+6*pu,'rgba(127,233,212,.55)');cx.fillStyle='rgba(160,255,236,.9)';cx.fillRect(bp.x,bp.y-3,bp.w,5);cx.fillStyle='rgba(127,233,212,.35)';cx.fillRect(bp.x,bp.y+2,bp.w,5);
     if(P.on!==bp){cx.strokeStyle='rgba(200,255,244,'+(.55+.4*pu)+')';cx.lineWidth=2.5;cx.lineCap='round';const mx=bp.x+bp.w/2,yy=bp.y-12-4*pu;cx.beginPath();cx.moveTo(mx-7,yy+5);cx.lineTo(mx,yy-2);cx.lineTo(mx+7,yy+5);cx.stroke()}
     cx.restore()}})}
-function build(n){tweens=[];timers=[];newL(LEVELS[n]);L.bornT=levelTime;L.tr=[];const st=LEVELS[n].build();if(LEVELS[n].v2&&LEVELS[n].d=='neo'){let bi=0;for(const q of L.solids)if(q.kind=='plat'&&!q.nt&&(!q.nx||q.nx=='tmp')){if(q.bp&&bi++%2==1)continue;q.tr=trM(q.x,q.y)}}if(DG[n])DG[n]();if(typeof WTADD!=='undefined'&&WTADD[n])WTADD[n]();if(CO.on&&LEVELS[n].name!='La crue')duoAid();vibeInit(n,st);if(LEVELS[n].d=='neo')neoInit(n);if(LEVELS[n].d=='marais')marInit(n);
+function build(n){tweens=[];timers=[];newL(LEVELS[n]);L.bornT=levelTime;L.tr=[];const st=LEVELS[n].build();if(LEVELS[n].v2&&LEVELS[n].d=='neo'){let bi=0;for(const q of L.solids)if(q.kind=='plat'&&!q.nt&&(!q.nx||q.nx=='tmp')){if(q.bp&&bi++%2==1)continue;q.tr=trM(q.x,q.y)}}if(DG[n])DG[n]();if(typeof WTADD!=='undefined'&&WTADD[n])WTADD[n]();if(CO.on)duoAid();vibeInit(n,st);if(LEVELS[n].d=='neo')neoInit(n);if(LEVELS[n].d=='marais')marInit(n);
   if(LEVELS[n].bones)for(const b of bones)S(b.x/T,b.y/T,1.4,.35,{kind:'bones'});
   if(LEVELS[n].scarf&&!L.jumps)L.jumps=LEVELS[n].scarf;
   P={x:st[0]*T,y:st[1]*T-30,w:18,h:30,vx:0,vy:0,ground:false,on:null,coy:0,buf:0,face:1,sx:1,sy:1,blink:2,alive:true,ph:0,full:false,fly:false,att:null,tip:false};
@@ -2508,14 +2514,6 @@ const DUOADD={
    addTick(dt=>{if(open)return;for(let i=0;i<2;i++)pr[i]=duoMeOn(pl[i],pl[i]+pw,14*T)||duoGhOn(pl[i],pl[i]+pw,14*T)?1:0;
      if(pr[0]&&pr[1]){hold+=dt;if(hold>.5){open=true;sfx('win');tw(gate,'y',14*T,.9,'io');after(1,()=>{gate.on=false});say('La herse s’ouvre. Vous n’y arriverez jamais seul.',2.6)}}else hold=0});
    addDraw(()=>{for(let i=0;i<2;i++){const on=open||pr[i];if(on)glow(pl[i]+pw/2,14*T-4,40,'rgba(127,233,212,.45)');cx.fillStyle=on?'#7fe9d4':'#c9a24a';cx.fillRect(pl[i],14*T-4,pw,4);cx.fillStyle='#07090f';cx.fillRect(pl[i]+4,14*T-2,pw-8,2)}})},
- /* La crue : un partenaire immobile devient une marche. */
- 'La crue':()=>{const bp=Pl(0,0,1.62,{kind:'plat'});bp.on=false;let still=0,grace=0,said=false;
-   after(2.5,()=>say('En duo : un partenaire immobile devient une marche.',3.6));
-   addTick(dt=>{const g=CO.G,ok=duoG()&&g.gd&&Math.abs(g.vx)<8&&CO.partner&&CO.partner.lv==lvl;
-     if(ok){still+=dt;grace=.4}else{if(P.on===bp)grace=Math.max(grace,.25);grace-=dt;if(grace<=0)still=0}
-     if(still>1&&(ok||grace>0)){if(!bp.on){bp.on=true;bp.alpha=1;bp.x=g.x+9-bp.w/2;bp.y=g.y+1;bp.px=bp.x;bp.py=bp.y}if(ok){bp.x=g.x+9-bp.w/2;bp.y=g.y+1}if(!said&&Math.abs(P.y+P.h-bp.y)<3){said=true;say('Il sert de marche. Soyez reconnaissant.',2.2)}}
-     else bp.on=false});
-   addDraw(()=>{if(bp.on){glow(bp.x+bp.w/2,bp.y,26,'rgba(127,233,212,.4)');cx.fillStyle='rgba(127,233,212,.55)';cx.fillRect(bp.x,bp.y-2,bp.w,3)}})},
  /* Hors champ : l’un voit les faux sols, l’autre voit les piques cachés. */
  'Hors champ':()=>{const LI={liar:true,fake:true},IV={inv:true};
    spk(6.5,15,1,'up',IV);spk(46.5,15,1,'up',IV);spk(63.2,15,1,'up',IV);
@@ -8175,18 +8173,22 @@ function tryUpdate(dt){const U=TU,GY=TY.GY;
   if(!U.cap){U.cap=U.x<330&&!U.jumped?(TOUCH?'Avancez avec les boutons ◀ ▶.':'Avancez avec ← → (ou Q et D).'):U.x<440?(TOUCH?'Sautez au-dessus du vide avec ▲.':'Sautez au-dessus du vide : Espace (maintenez pour sauter plus haut).'):!U.lit?'Touchez la lanterne pour l’allumer.':U.x<840?'Continuez vers la porte.':''}
   for(const p of parts){p.vy+=(p.g??1400)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}parts=parts.filter(p=>p.life>0)}
 /* Entraînement 2 (duo seulement) : un partenaire de démonstration devient une marche ; courte échelle jusqu'à une porte placée en hauteur. */
-function try2Init(){Object.assign(TU,{t2:1,t2t:0,x:60,y:TY.GY,vx:0,vy:0,on:true,f:1,dead:0,end:0,px:150,pst:0,mOn:false,onM:false,reached:false,boost:false});jumpPressed=false;keys.left=keys.right=keys.jump=false;sfx('win')}
-const T2={PX:330,LX:440,LW:320,DX:720,SX:630};
-function try2Update(dt){const U=TU,GY=TY.GY,LT=GY-165,mx=T2.PX-26,my=GY-36;U.t2t+=dt;
+function try2Init(){Object.assign(TU,{t2:1,t2t:0,x:60,y:TY.GY,vx:0,vy:0,on:true,f:1,dead:0,end:0,px:150,pst:0,mOn:false,onM:false,reached:false,boost:false,ons:0,away:false,keep:0,used:false});jumpPressed=false;keys.left=keys.right=keys.jump=false;sfx('win')}
+const T2={PX:330,LX:440,LW:320,DX:720,SX:630,MW:65,MH:46};
+function try2Update(dt){const U=TU,GY=TY.GY,LT=GY-165,mx=T2.PX-T2.MW/2,my=GY-T2.MH;U.t2t+=dt;
   if(U.dead>0){U.dead-=dt;if(U.dead<=0){U.x=U.reached?T2.LX+40:60;U.y=U.reached?LT:GY;U.vx=U.vy=0;U.on=true;U.onM=false}return}
   if(U.end>0){U.end+=dt;if(U.end>2){CO.aidSaid=1;CO.aidHint=1;tutoEnd()}return}
-  if(U.px<T2.PX){U.px=Math.min(T2.PX,U.px+70*dt);U.pst=0}else U.pst+=dt;U.mOn=U.pst>1;
+  /* le partenaire part dès que le joueur est resté 0,5 s sur la marche : elle reste 1,5 s de plus */
+  if(U.onM){U.used=true;U.ons+=dt}else U.ons=0;
+  if(!U.away&&U.mOn&&U.used&&U.ons>.5){U.away=true;U.keep=1.5}
+  if(U.away){U.keep=Math.max(0,U.keep-dt);U.px=Math.max(120,U.px-90*dt);U.pst=0;U.mOn=U.keep>0;if(!U.mOn&&!U.onM&&U.y>=GY-1&&!U.reached){U.away=false;U.used=false}}
+  else{if(U.px<T2.PX){U.px=Math.min(T2.PX,U.px+70*dt);U.pst=0}else U.pst+=dt;U.mOn=U.pst>1;if(!U.mOn)U.used=false}
   const dir=(keys.right?1:0)-(keys.left?1:0);U.vx=dir*230;if(dir)U.f=dir;
   if(jumpPressed&&U.on){U.vy=-560;U.on=false;sfx('jump');if(U.onM){U.vy*=1.3;U.boost=true;sfx('boing')}}jumpPressed=false;
   if(!keys.jump&&U.vy<-200)U.vy=-200;
   U.vy+=1500*dt;U.x=Math.max(14,Math.min(W-14,U.x+U.vx*dt));const py=U.y;U.y+=U.vy*dt;
   let land=null;
-  if(U.vy>=0){const c=[GY];if(U.mOn&&U.x>mx-8&&U.x<mx+60)c.push(my);if(U.x>T2.LX-8&&U.x<T2.LX+T2.LW+8)c.push(LT);
+  if(U.vy>=0){const c=[GY];if(U.mOn&&U.x>mx-8&&U.x<mx+T2.MW+8)c.push(my);if(U.x>T2.LX-8&&U.x<T2.LX+T2.LW+8)c.push(LT);
     for(const y of c)if(py<=y+2&&U.y>=y&&(land===null||y<land))land=y}
   if(land!==null){U.y=land;U.vy=0;U.on=true;U.onM=land==my;if(land==LT)U.reached=true}else{U.on=false;U.onM=false}
   if(U.y>H+40){tryKill();return}
@@ -8197,10 +8199,13 @@ function try2Cap(){const U=TU;
   if(U.end>0)return 'Bien joué. En jeu, la marche apparaît dès que votre partenaire reste immobile 1 seconde.';
   if(U.t2t<3)return 'Voici votre partenaire de démonstration. Quand il reste immobile 1 seconde, il devient une marche.';
   if(U.reached)return 'Évitez le piquant, puis atteignez la porte.';
+  if(U.onM&&U.away)return 'Il part : la marche reste encore 1,5 seconde. Sautez maintenant !';
+  if(U.away&&!U.reached&&U.keep>0&&!U.onM)return TOUCH?'Maintenez ▲ : le saut est renforcé.':'Maintenez la touche : le saut est renforcé.';
+  if(U.away&&!U.reached&&!U.mOn)return 'La marche a disparu. Votre partenaire revient : patientez.';
   if(U.onM)return TOUCH?'Courte échelle : sautez depuis la marche avec ▲. Maintenez-le : le saut est renforcé.':'Courte échelle : sautez depuis la marche. Maintenez la touche : le saut est renforcé.';
   if(!U.mOn)return 'Patientez : il doit rester immobile 1 seconde pour devenir une marche.';
   return U.x>400?'Ce rebord est trop haut seul. Montez sur la marche, puis sautez.':'Une marche est apparue. Sautez dessus depuis le côté, puis sautez encore.'}
-function drawTry2(){const U=TU,GY=TY.GY,LT=GY-165,mx=T2.PX-26,my=GY-36;
+function drawTry2(){const U=TU,GY=TY.GY,LT=GY-165,mx=T2.PX-T2.MW/2,my=GY-T2.MH;
   if(!TBG){TBG={sky:makeSky('vieille'),far:makeLayer('vieille','far',W+40,9),mid:makeLayer('vieille','mid',W+40,23)}}
   cx.drawImage(TBG.sky,0,0);const sw=Math.sin(time*.2)*6;cx.drawImage(TBG.far,-20+sw*.3,GY+30-TBG.far.height);cx.drawImage(TBG.mid,-20+sw*.6,GY+44-TBG.mid.height);
   const sv={x:cam.x,y:cam.y};cam.x=0;cam.y=0;
@@ -8211,7 +8216,7 @@ function drawTry2(){const U=TU,GY=TY.GY,LT=GY-165,mx=T2.PX-26,my=GY-36;
   /* partenaire de démonstration */
   cx.save();cx.globalAlpha=.85;drawKid(U.px,GY,{face:1,flip:false,s:.8,sx:1,sy:1,pose:U.px<T2.PX?'run':'idle',ph:time*11,spd:U.px<T2.PX?1:0,t:time,blink:false,mad:false,vy:0});cx.restore();
   cx.fillStyle='rgba(8,11,22,.7)';cx.beginPath();cx.roundRect(U.px-42,GY-92,84,20,8);cx.fill();text('Partenaire',U.px,GY-82,`600 12px ${FONT}`,'#7fe9d4');
-  if(U.mOn){const pu=.5+.5*Math.sin(time*6);glow(T2.PX,my,46+6*pu,'rgba(127,233,212,.55)');cx.fillStyle='rgba(160,255,236,.9)';cx.fillRect(mx,my-3,52,5);cx.fillStyle='rgba(127,233,212,.35)';cx.fillRect(mx,my+2,52,5);
+  if(U.mOn){const pu=.5+.5*Math.sin(time*6);glow(T2.PX,my,46+6*pu,'rgba(127,233,212,.55)');cx.fillStyle='rgba(160,255,236,.9)';cx.fillRect(mx,my-3,T2.MW,5);cx.fillStyle='rgba(127,233,212,.35)';cx.fillRect(mx,my+2,T2.MW,5);
     if(!U.onM){cx.strokeStyle='rgba(200,255,244,'+(.55+.4*pu)+')';cx.lineWidth=2.5;cx.lineCap='round';const yy=my-14-4*pu;cx.beginPath();cx.moveTo(T2.PX-7,yy+5);cx.lineTo(T2.PX,yy-2);cx.lineTo(T2.PX+7,yy+5);cx.stroke()}}
   cam.x=sv.x;cam.y=sv.y;
   cx.fillStyle='rgba(8,11,22,.55)';cx.beginPath();cx.roundRect(W/2-90,18,180,34,10);cx.fill();text('Entraînement 2',W/2,40,`600 20px ${FONT}`,PALE);
