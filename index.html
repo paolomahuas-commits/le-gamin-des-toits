@@ -6540,7 +6540,7 @@ function drawHatTile(){const b=HATBOX,h=HATS.find(q=>q.id==HAT),n=HATS.filter(q=
 const COLLG={hx:i=>W/2+(i-4)*104,hy:196,sx:i=>W/2+(i-4.5)*94,sy:392,close:{x:W/2-70,y:484,w:140,h:34}};
 const COLLT=[{x:18,y:16,w:88,h:30,pg:0,l:'Tenues'},{x:114,y:16,w:148,h:30,pg:1,l:'Bonus et malus'},{x:270,y:16,w:88,h:30,pg:2,l:'Records'}];
 /* records écrits à la main : à compléter avec Paolo */
-const RECS=[{cat:'Le plus long',nm:'Lévi',ds:'a joué plus de 2 h 45',sub:'et encore, n’a pas fini le jeu',big:'2 h 45+',unit:'DE JEU',c:'g'},{cat:'Le plus de morts',nm:'Lévi',ds:'est mort plus de 800 fois',big:'800+',unit:'MORTS',c:'r'}];
+const RECS=[{cat:'Le plus long',nm:'Enzo_fsna',ds:'a joué 3 h',big:'3 h',unit:'DE JEU',c:'g'},{cat:'Premier à finir le jeu',nm:'Enzo_fsna',ds:'a fini le jeu en premier',big:'1er',unit:'À L’AVOIR FINI',c:'g'},{cat:'Le plus de morts',nm:'Lévi',ds:'est mort plus de 800 fois',big:'800+',unit:'MORTS',c:'r'}];
 function collHit(x,y){const c=COLLG.close;if(x>c.x&&x<c.x+c.w&&y>c.y&&y<c.y+c.h)return{k:'close'};
   for(const t of COLLT)if(x>t.x&&x<t.x+t.w&&y>t.y&&y<t.y+t.h)return{k:'tab',pg:t.pg};
   if(COLL.pg==1){const bi=BONG.good(),mi=BONG.bad();for(let i=0;i<bi.length;i++)if(Math.abs(x-BONG.x(i,bi.length))<50&&Math.abs(y-BONG.y1)<62)return{k:'bon',id:bi[i]};for(let i=0;i<mi.length;i++)if(Math.abs(x-BONG.x(i,mi.length))<45&&Math.abs(y-BONG.y2)<52)return{k:'bon',id:mi[i]};return null}
@@ -6569,7 +6569,7 @@ function drawCollBon(){const found=bonFound(),gi=BONG.good(),bi=BONG.bad();
 }
 function drawCollRec(){
   text('Records',W/2,58,`600 34px ${FONT}`,PALE);text('Les exploits (et les malheurs) des joueurs du gamin des toits',W/2,86,`400 14px ${FONT}`,SOFT);
-  const rows=RECS.concat([null]);rows.forEach((r,i)=>{const y=136+i*104,x0=70,w=W-140,h=92;
+  const rows=RECS;rows.forEach((r,i)=>{const y=136+i*104,x0=70,w=W-140,h=92;
     if(!r){cx.save();cx.setLineDash([6,5]);cx.fillStyle='rgba(12,16,28,.6)';cx.beginPath();cx.roundRect(x0,y,w,h,12);cx.fill();cx.strokeStyle='rgba(160,175,210,.25)';cx.lineWidth=1;cx.stroke();cx.restore();
       text('?',x0+53,y+h/2+2,`600 26px ${FONT}`,'#4a5370');text('Prochain record',x0+100,y+h/2-8,`500 12px ${FONT}`,'#6c7590','left');text('À écrire',x0+100,y+h/2+16,`600 20px ${FONT}`,'#5a6483','left');return}
     const g=r.c=='g',ac=g?'#ffc978':'#ff8a76';
