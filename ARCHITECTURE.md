@@ -269,3 +269,28 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - Première écharpe (TIPSEEN) et premier chapeau (HATSEEN, `gamin.tiphat`, `NEWHAT` posé par `hatEarn`) : la Collection s'ouvre sur « Tenues » avec `COLL.newT={k:'sc'|'hat',id}` et la phrase « Vous venez de découvrir : <nom> (écharpe|chapeau). Il est ajouté à votre collection. ». Si les deux arrivent ensemble, l'écharpe passe d'abord, puis le chapeau. `__G.testBon/testHat` servent aux vidéos de contrôle.
 - Records (`RECS`) : 1. Enzo_fsna, le plus long, 3 h ; 2. Enzo_fsna, premier à finir le jeu (1er) ; 3. Lévi, le plus de morts (800+). La case « Prochain record » est retirée (la page tient à trois lignes).
 - Records : les petites lignes descriptives (`ds`) sont vides ; le nom est centré verticalement quand `ds` est vide.
+
+## Fiche de référence : concevoir un bon screamer (recherche du 2026-12-21)
+Sources : conseils de praticiens (Game Developer, PC Gamer, billets de sound design, W3C). Aucune source ne donne de durées mesurées pour un screamer : les valeurs chiffrées de la grille ci-dessous sont des PROPOSITIONS à tester, pas des faits sourcés. Ne jamais présenter une durée ou un volume comme « scientifiquement optimal ».
+
+Principes retenus (sourcés, avis de praticiens)
+1. La menace compte plus que le coup : les joueurs qui s'attendent à un screamer restent tendus même quand il ne vient pas (Frictional, Red Barrels). Faire monter la tension assez longtemps pour que le joueur « veuille presque » que ça arrive.
+2. Silence avant, silence après : calme ou drone bas avant ; un impact fort au point le plus haut ; une queue sonore courte, puis le silence laisse « sonner » l'effet. Une queue trop longue étouffe le temps suivant.
+3. Les couches sonores ont chacune un rôle : montée/riser ou drone grave, impact avec sous-basse (vibration physique), cri ou stridence moyenne-haute, bruit blanc ; varier les stingers pour que le moment soit imprévisible.
+4. Image et son doivent tomber sur la même image : un visuel effrayant sans le son ne marche pas, et un décalage fait retomber le moment (FNAF : secousse d'écran violente + cri strident).
+5. Rompre ce que le joueur croit savoir une fois qu'il se sent à l'aise ; détourner l'attention puis frapper ; la fausse alerte (le « dummy scare ») détend le joueur et prépare le suivant.
+6. Usure : on s'habitue (les experts de jeux d'horreur le répètent) ; la réponse de sursaut diminue avec la répétition d'un même stimulus et ne revient qu'après plusieurs minutes sans stimulation (littérature sur le réflexe de sursaut, qui est spécifique au stimulus). Donc : varier le type, espacer, ne jamais empiler deux screamers d'affilée.
+7. Équité : un screamer non justifié frustre ; il doit venir d'un décor, d'un indice ou d'un thème. Les meilleurs naissent des règles du jeu plutôt que d'une embuscade scriptée.
+8. Un screamer précoce use les suivants ; garder le plus fort pour la fin d'un monde.
+9. Sécurité : éviter plus de 3 flashs par seconde et les alternances rouge saturé (WCAG 2.3.1/2.3.2) ; aucun bouton pour couper le son des screamers (règle de Paolo), donc rester sur un flash unique ou lent, jamais stroboscopique.
+
+Grille de montée en puissance PROPOSÉE pour ce jeu (à valider par Paolo, jamais testée sur des joueurs)
+| Palier | Quand | Arrivée à l'écran | Son | Durée |
+|---|---|---|---|---|
+| 1 | début de monde | petit, en périphérie, avec indice visuel (ombre, œil) | note grave seule, pas de cri | 0,6 à 1 s |
+| 2 | milieu de monde | ombre ou visage qui grandit en 0,25 s, léger tremblement | drone bas puis impact avec sous-basse | 1,2 à 1,5 s |
+| 3 | fin de monde | plein écran en 0,15 à 0,25 s, tremblement fort, silhouette de face | silence 1 à 2 s avant ; impact + cri + bruit blanc | 1,9 à 2,6 s (valeurs actuelles du jeu : 1,9 s / 2,6 s) |
+| 4 | dernier niveau | fausse alerte d'abord, vrai screamer ensuite, plus tard que prévu | stinger différent des précédents | 2,6 s |
+Règles d'application : un seul screamer par niveau ; au moins un niveau sans screamer entre deux ; jamais juste après un point de sauvegarde ; le joueur doit pouvoir rejouer sans que ça casse la tension (déclencheur à usage unique par partie, déjà le cas : `flags['sc'+lvl+'_'+kind]`) ; le tremblement `shake(9)` à `shake(14)` du moteur est le repère actuel.
+Moteur actuel : `uvScare(x,kind)` (univ.js), `uvScareSnd()` couches grave/medium/aigu + bruit, `uvScareDraw(sc)` : grossit en 0,25 s puis tremble, durée 1,9 s (« moi ») ou 2,6 s (« moi2 », double impact à +0,38 s, shake 14). Pour ajouter un palier : créer un `kind`, régler D, le son et le tremblement, ne pas toucher aux silhouettes 3-17 et 3-19.
+À dire honnêtement à Paolo : je ne peux ni entendre le son ni mesurer l'effet sur un vrai joueur ; je peux régler les paramètres, vérifier les images et les durées, et proposer des variantes à tester.
