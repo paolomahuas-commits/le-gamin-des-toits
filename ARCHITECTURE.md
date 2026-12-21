@@ -265,3 +265,4 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 
 ## Première découverte d'un bonus ou malus (2026-12-21)
 - Fin de niveau : à la première découverte (BONFLAG, BTIPSEEN), le jeu ouvre la vraie Collection sur l'onglet « Bonus et malus » (`openColl();COLL.pg=1`, comme pour les écharpes) au lieu de l'ancienne carte plein écran `drawTipBon` (conservée pour le mode 'ibon'). La fermeture ramène à l'écran de fin, puis au niveau suivant.
+- Collection ouverte à la première découverte : `COLL.newB` (id du bonus/malus) affiche « Vous venez de découvrir : <nom> (bonus|malus). Il est ajouté ci-dessous. » à la place du sous-titre ; remis à null par `openColl`.
