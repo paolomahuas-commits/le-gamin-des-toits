@@ -262,3 +262,6 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - Niveau 12 : « Ne touchez pas à la boîte » (texte de la peluche remplacé).
 - Forain : `flags.fd` = morts depuis le dernier numéro réussi (incrémenté dans `L.onDie`, remis à 0 dans `adv` quand la phase change). `SPD()` = 1 jusqu'à 19 morts, puis 0,9 à 20, 0,8 à 25... plancher 0,5 ; appliqué à la cadence de lancer (`bo.th`) et au temps des projectiles non-fusées.
 - Bannière du numéro : pour les réapparitions (levelDeaths>0, hors phase finale), elle disparaît 0,1 s après le premier mouvement. Phase finale : bannière 5,6 s, et plus aucun autre texte (L.msg, moqueries) tant qu'elle s'affiche.
+
+## Première découverte d'un bonus ou malus (2026-12-21)
+- Fin de niveau : à la première découverte (BONFLAG, BTIPSEEN), le jeu ouvre la vraie Collection sur l'onglet « Bonus et malus » (`openColl();COLL.pg=1`, comme pour les écharpes) au lieu de l'ancienne carte plein écran `drawTipBon` (conservée pour le mode 'ibon'). La fermeture ramène à l'écran de fin, puis au niveau suivant.
