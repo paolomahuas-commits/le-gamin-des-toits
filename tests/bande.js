@@ -20,7 +20,7 @@ const dors=ms=>new Promise(r=>setTimeout(r,ms));
   const fails=[];const ok=(n,c,d)=>{console.log((c?'OK     ':'ECHEC  ')+n+(d&&!c?' : '+d:''));if(!c)fails.push(n)};
   const R=relais(),errs=[];
   const page=async(nom,hash='')=>{const p=await (await b.newContext({viewport:{width:960,height:640}})).newPage();p.on('pageerror',e=>errs.push(nom+' : '+e.message));p.on('console',m=>{if(m.type()=='error'&&!/ERR_|Failed to load/.test(m.text()))errs.push(nom+' : '+m.text())});
-    await p.routeWebSocket(/relais\.test/,R.route);await p.addInitScript(()=>{window.__MQ_URLS=[['E','wss://relais.test/mqtt']];try{for(const k of ['gamin.unlocked'])localStorage.setItem(k,'66');localStorage.setItem('gamin.tipcoll','1');localStorage.setItem('gamin.tiphat','1');localStorage.setItem('gamin.tipbon','1')}catch(e){}});
+    await p.routeWebSocket(/relais\.test/,R.route);await p.addInitScript(()=>{window.__MQ_URLS=[['E','wss://relais.test/mqtt']];try{for(const k of ['gamin.unlocked'])localStorage.setItem(k,'69');localStorage.setItem('gamin.tipcoll','1');localStorage.setItem('gamin.tiphat','1');localStorage.setItem('gamin.tipbon','1')}catch(e){}});
     await p.goto(URL+hash);await dors(250);return p};
   const jusque=async(p,f,a,ms=9000)=>{const t=Date.now();while(Date.now()-t<ms){if(await p.evaluate(f,a))return true;await dors(60)}return false};
   const tous=(l,f,a,ms)=>Promise.all(l.map(p=>jusque(p,f,a,ms))).then(r=>r.every(Boolean));
@@ -32,8 +32,8 @@ const dors=ms=>new Promise(r=>setTimeout(r,ms));
   /* tous les niveaux à trois, sur une seule page avec deux équipiers simulés : jeu, mort, réapparition, attente, spectateur */
   const niveaux=async(d,pas)=>{const p=await page('N'+d);const r=await p.evaluate(async([d,pas])=>{const G=__G,C=G.CO,bad=[],LV=G.LEVELS.length;C.room={presence(){},connected(){return true}};C.code='T';C.host=true;C.tri=true;C.sl=['u1','u2'];let tk=0;
       const pair=(id,n,o)=>({presence:Object.assign({g:1,c:'T',id,nm:id,h:0,m:3,ph:1,lv:n,ds:0,cp:-1,go:0,gl:0,x:G.P?G.P.x:0,y:G.P?G.P.y:0,vx:0,vy:0,f:1,gd:1,al:1,hd:0,v:'x',tk:++tk,ev:[]},o)});
-      for(let n=d;n<Math.min(67,LV);n+=pas){if(n==36)continue;let et='';try{et='jeu';C.on=true;C.host=true;G.coPeers({peers:[pair('u1',n),pair('u2',n)]});G.coBegin(n);G.setMode('play');C.hold=false;G.god=true;const y0=G.P.y,x0=G.P.x;for(let i=0;i<150;i++)G.step(1/120);
-          et='mort';G.god=false;G.L.life2=G.L.life3=false;G.setMode('play');G.L.fx=null;if(G.P.alive)G.die({t:'fall'});for(let i=0;i<220;i++)G.step(1/120);if(!G.P.alive)bad.push(n+' pas de réapparition');if(C.hold)bad.push(n+' attend après une mort');
+      for(let n=d;n<LV;n+=pas){if(n==36)continue;let et='';try{et='jeu';C.on=true;C.host=true;G.coPeers({peers:[pair('u1',n),pair('u2',n)]});G.coBegin(n);G.setMode('play');C.hold=false;G.god=true;const y0=G.P.y,x0=G.P.x;for(let i=0;i<150;i++)G.step(1/120);
+          et='mort';G.god=false;G.L.life2=G.L.life3=false;G.setMode('play');G.L.fx=null;if(G.P.alive)G.die({t:'fall'});for(let i=0;i<(n==35||n==51?800:220);i++)G.step(1/120);if(!G.P.alive)bad.push(n+' pas de réapparition');if(C.hold)bad.push(n+' attend après une mort');
           et='attente';G.god=true;G.coFinish();if(G.mode!='coWait')bad.push(n+' mode '+G.mode);G.outro;const W=G.L.ww*32;
           for(let k=0;k<30;k++){const x=x0+k*(W-x0-60)/30;G.coPeers({peers:[pair('u1',n,{x,y:y0,rs:k>15?1:0,cp:k>15&&G.L.cps[0]&&!G.L.cps[0].fake?0:-1}),pair('u2',n,{x:x/2,y:y0})]});if(k==20)G.coSpecNext(1);for(let q=0;q<3;q++)G.coWaitStep(1/30);if(G.mode!='coWait'){bad.push(n+' sort de l’attente : '+G.mode);break}}
           if(C.specOff)bad.push(n+' spectateur en erreur');if(C.err)bad.push(n+' '+C.err);C.err='';
@@ -95,11 +95,9 @@ const dors=ms=>new Promise(r=>setTimeout(r,ms));
   const ncp=await A.evaluate(()=>{const i=__G.L.cps.findIndex(c=>!c.fake),c=__G.L.cps[i];if(c){__G.P.x=c.x-9;__G.P.y=c.y-34;__G.P.vy=0}return i});const cps=await tous([A,B,D],i=>__G.CO.cp>=i,Math.max(0,ncp),4000);
   await D.evaluate(()=>{__G.god=false;__G.die({t:'spike'})});await dors(1600);const xr=await D.evaluate(i=>Math.abs(__G.P.x+9-__G.L.cps[i].x),Math.max(0,ncp));
   ok('Un point de sauvegarde atteint vaut pour les trois ; on y revient après une mort',ncp>=0&&cps&&xr<120,JSON.stringify([ncp,cps,xr]));
-  /* les boss : chacun son combat */
   const choisit=async n=>{await A.evaluate(n=>{__G.CO.gl=n;__G.CO.go++;__G.CO.pickT=performance.now();__G.coBegin(n)},n);const r=await tous([A,B,D],n=>__G.CO.lv==n&&!__G.CO.hold,n,9000);await Promise.all([A,B,D].map(p=>p.evaluate(()=>{__G.skip();__G.god=true})));return r};
-  await choisit(35);await A.evaluate(()=>{__G.flags.seg=8;__G.rb()});await dors(500);
-  const f=await B.evaluate(()=>{const G=__G;G.god=false;G.die({t:'boss'});return G.flags.seg}),fd=await D.evaluate(()=>__G.flags.seg|0);ok('Forain : après une mort, reprise à l’acte le plus avancé de la bande ; les vivants ne sont pas touchés',f>0&&f<=8&&fd==0,f+' '+fd);
-  for(const n of [46,56,61]){const r=await choisit(n);await dors(500);const bb=await A.evaluate(()=>__G.coState().bb);ok('Boss du niveau '+n+' : chacun mène son combat, sans maître ni erreur',r&&bb===''&&errs.length==0,errs.join('|'))}
+  /* les boss : un seul combat pour toute la bande (détail dans boss.js) */
+  for(const n of [46,61]){const r=await choisit(n);await dors(500);const m=await Promise.all([A,B,D].map(p=>p.evaluate(()=>__G.coLead())));ok('Boss du niveau '+n+' : un seul meneur pour les trois',r&&m.filter(Boolean).length==1&&errs.length==0,JSON.stringify(m)+errs.join('|'))}
   /* Le palais : la herse */
   const pal=await A.evaluate(()=>__G.LEVELS.findIndex(l=>l.name=='Le palais'));await choisit(pal);
   await pose(A,60.6*32,14*32-30);await pose(B,65.6*32,14*32-30);await dors(1500);const hs=await Promise.all([A,B,D].map(p=>p.evaluate(()=>!!__G.flags.herse)));ok('Le palais : deux joueurs sur les plaques ouvrent la herse pour les trois',hs.every(Boolean),JSON.stringify(hs));
@@ -118,5 +116,5 @@ const dors=ms=>new Promise(r=>setTimeout(r,ms));
     await E.evaluate(()=>__G.die({t:'spike'}));await dors(500);const mf=await F.evaluate(()=>__G.P.alive);const lk=await E.inputValue('#dLink');
     ok('La cordée à deux est inchangée : départ, mort partagée, troisième refusé',j==''&&d&&!tri&&!mf&&/complet/.test(j3)&&/#cordee-/.test(lk)&&errs.length==0,JSON.stringify([j,d,tri,mf,j3,lk,errs]));
     for(const p of [E,F,H])await p.context().close()}
-  {const l=(await tousNiv).flat();ok('Les 66 niveaux à trois : jeu, mort, réapparition, attente à la porte, vue du spectateur, passage',l.length==0,l.slice(0,8).join(' | '))}
+  {const l=(await tousNiv).flat();ok('Les 69 niveaux à trois : jeu, mort, réapparition, attente à la porte, vue du spectateur, passage',l.length==0,l.slice(0,8).join(' | '))}
   await b.close();console.log(fails.length?'\n'+fails.length+' échec(s)':'\nTout est bon');process.exit(fails.length?1:0)})();

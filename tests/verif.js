@@ -5,10 +5,10 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
 (async()=>{
   const b=await pw.chromium.launch();const fails=[];const ok=(n,c,d)=>{console.log((c?'OK     ':'ECHEC  ')+n+(d?' : '+d:''));if(!c)fails.push(n)};
   const page=async()=>{const p=await (await b.newContext({viewport:{width:960,height:544}})).newPage();p.__e=[];p.on('pageerror',e=>p.__e.push(e.message));await p.goto(URL);await p.waitForTimeout(300);return p};
-  /* 1. les 66 niveaux démarrent sans erreur */
-  {const p=await page();await p.evaluate(()=>{for(let n=0;n<67;n++){const G=__G;G.start(n);G.skip();G.god=true;for(let i=0;i<150;i++)G.step(1/120)}});ok('Démarrage des 67 niveaux',p.__e.length==0,p.__e.slice(0,2).join(' | '))}
+  /* 1. les 70 niveaux démarrent sans erreur */
+  {const p=await page();await p.evaluate(()=>{const G0=__G.LEVELS.length;for(let n=0;n<G0;n++){const G=__G;G.start(n);G.skip();G.god=true;for(let i=0;i<150;i++)G.step(1/120)}});ok('Démarrage des 70 niveaux',p.__e.length==0,p.__e.slice(0,2).join(' | '))}
   /* 2. duo : mort puis réapparition sur tous les niveaux (sauf 36, bonus solo) */
-  {const p=await page();const r=await p.evaluate(()=>{const G=__G,bad=[];G.CO.code='TEST';for(let n=0;n<=66;n++){if(n==36)continue;G.coBegin(n);if(n==0&&G.mode!='tuto')bad.push('tuto');if(G.mode=='tuto')G.setMode('play');G.CO.hold=false;for(let i=0;i<500;i++)G.step(1/120);G.CO.hold=false;G.CO.rw=false;G.die({t:'fall'});for(let i=0;i<240;i++)G.step(1/120);if(!(G.mode=='play'&&G.P.alive))bad.push(n)}return bad});ok('Duo : mort et réapparition (46 niveaux)',r.length==0&&p.__e.length==0,r.join(',')||p.__e[0])}
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G,bad=[];G.CO.code='TEST';for(let n=0;n<=69;n++){if(n==36)continue;G.coBegin(n);if(n==0&&G.mode!='tuto')bad.push('tuto');if(G.mode=='tuto')G.setMode('play');G.CO.hold=false;for(let i=0;i<500;i++)G.step(1/120);G.CO.hold=false;G.CO.rw=false;G.die({t:'fall'});for(let i=0;i<240;i++)G.step(1/120);if(!(G.mode=='play'&&G.P.alive))bad.push(n)}return bad});ok('Duo : mort et réapparition (69 niveaux)',r.length==0&&p.__e.length==0,r.join(',')||p.__e[0])}
   /* 3. duo : manette simulée, souris, clavier font avancer le joueur (L'écho, Le jumeau) */
   for(const n of [12,19])for(const mode of ['manette','souris','clavier']){
     const p=await (await b.newContext({viewport:{width:960,height:544}})).newPage();p.__e=[];p.on('pageerror',e=>p.__e.push(e.message));

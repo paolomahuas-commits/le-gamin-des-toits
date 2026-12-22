@@ -4,7 +4,7 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 
 ## Fichiers
 - /home/user/cube/index.html : le jeu (source de vérité). Copie publiée : /home/user/le-gamin-des-toits/index.html (dépôt GitHub paolomahuas-commits/le-gamin-des-toits, GitHub Pages).
-- tests/verif.js : vérifications automatiques (démarrage des 57 niveaux, duo, manette/souris/clavier, corde, Forain en duo). Lancer : node tests/verif.js (code 0 = tout va bien). Mode à trois : node tests/bande.js.
+- tests/verif.js : vérifications automatiques (démarrage des 57 niveaux, duo, manette/souris/clavier, corde, Forain en duo). Lancer : node tests/verif.js (code 0 = tout va bien).
 - .claude/settings.json : hook qui relance tests/verif.js après chaque modification de index.html.
 - manifest.webmanifest, sw.js, icon-*.png (dans le dépôt GitHub seulement) : installation sur téléphone et hors ligne, activés seulement sur github.io.
 
@@ -19,18 +19,8 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - DUOADD (juste avant startLevel) : mécaniques réservées à la cordée, ajoutées à build() seulement quand CO.on. Événements dont le nom commence par d (dgv, dsw, dvt, dnr) traités par L.duoEv ; mis en attente (CO.dq) si le niveau n'est pas encore actif. IDEADD : surprises de gameplay valables en solo et en duo.
 - Version de protocole CO_VER : à changer quand le format des messages change.
 
-## La bande (trois joueurs, sans corde)
-- Salon créé en mode « bande » (CO.tri, annoncé par l'hôte dans sa présence : `m:3`) ; lien d'invitation `#bande-CODE`. La cordée à deux garde son propre chemin : `coTwo()` est vrai seulement à deux, avec la corde.
-- Places : l'hôte (0) et deux invités (`sl`, liste envoyée par l'hôte). Une place se libère quand son joueur quitte, ou après 8 s d'absence si quelqu'un la demande. Le départ à deux est possible ; un ami peut entrer en cours de partie avec le même code.
-- CO.mates[id] : un contexte par équipier (np : dernière présence, G : silhouette lissée, cx : compteurs lus par coSync, pAk : accusé). CO.partner et CO.G désignent l'équipier le plus proche, ou celui que l'on regarde. Accusés de réception par joueur : `aks`.
-- Règles : chacun sa mort (pas de CO.dw ni de coPartnerDied) ; points de sauvegarde partagés, sauf boss ; la porte est validée quand tous les présents y sont (coDone3) ; un joueur absent plus de 3,5 s ne bloque personne (`gone`) et rejoint le niveau des autres à son retour (coWatch3).
-- Attente à la porte : coSpec3 fait vivre le niveau autour du joueur regardé (update() s'arrête à coSpecTrig ; die, win, finishWin et coEv sont neutralisés par CO.spec). Flèches ou toucher : changer de joueur.
-- Boss 35, 46, 56 et 61 (CO_SOLO) : chacun mène son combat. Au Forain, après une mort, reprise au début de l'acte le plus avancé atteint par la bande (coSeg).
-- Seuls les événements dsw, dvt et dop (herse du palais) des mécaniques à plusieurs circulent ; « Le portail » et « L'étage à l'envers » n'ont pas de mécanique commune à trois. Bruit, mèche, écho et narrateur : individuels.
-- Tests : `node tests/bande.js` (vraies pages reliées par un faux relais MQTT local, environ une minute). `SHOTS=dossier` enregistre des captures.
-
 ## Routine après chaque modification
-1. node tests/verif.js et node tests/bande.js (doivent finir par "Tout est bon").
+1. node tests/verif.js (doit finir par "Tout est bon").
 2. Copier index.html vers le dépôt GitHub et publier (artifact e160a789-68e3-415d-af74-3cbc33242622, public, titre "Le gamin des toits").
 3. Commit sans identifiant de modèle ni donnée personnelle.
 
@@ -74,7 +64,7 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 ## Lianes du marais
 - Vitesse tangentielle maximale d'une liane : VNW=450 (avant : 900). Portée maximale d'atterrissage depuis l'ancre : environ 297 px (avant : 586 px). En dessous de 350, la traversée 42A (11,7 cases de vide) devient impossible. Le test « Lianes » rejoue 8 traversées (42A à 46A) ; setVNW(v) est exposé dans __G pour mesurer.
 
-## À rappeler à Paolo (demandes différées)
+## À rappeler au concepteur (demandes différées)
 - Fait : portes par monde (aqua3/doors.js).
 - Volume 2 : prévoir une animation spéciale à l'arrivée dans le volume 2 (vidéo d'environ 10 secondes montrant les niveaux à venir, ou explication de l'absence de l'ancien boss). À discuter plus tard.
 - Fait : fin du monde aquatique, scène vidéo 18 « boussole de marin » (objet de la famille n°3, objBegin(18) à la sortie du niveau 51, solo seulement comme les objets 15 et 16).
@@ -113,7 +103,7 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - Portes : plaque au numéro du niveau et petit emblème propre à chaque niveau (doorEmblem : forme lvl%6, couleur lvl%7) sur toutes les portes, y compris monde aquatique (aqDoor) et portes à dessin propre (niveau 24, faux portes xd) via doorExtra. Le niveau 36 (lanterne), le boss 35 (aucune porte) et les miroirs mdoor ne sont pas concernés. Décors d'intro (histoires) inchangés.
 
 ## Mini-boss et portails cachés (volume 2)
-- bsBoss({kind:'board'|'rex',xl,xr,gy,tx,lev:[{lx,ly,bx}],msg}) dans bestiaire.js (v2, refonte demandée par Paolo) : 3-10 tableau des départs géant (arène x 119-131), 3-15 tyrannosaure adulte (x 169-183,5). 3 points de vie = 3 phases (L.bsb.hp ; pp()=4-hp). Le boss ne se blesse PAS en lui sautant dessus : chaque levier (lx,ly = pied du joueur sur la plateforme) lâche un contrepoids au plafond (bx) ; si le centre du boss (rex : c.x+dir*34 ; tableau : c.x) est à moins de HR (rex 112, tableau 110) quand il franchit hitY, -1 PV (étourdi 1,5 s puis rugissement). Levier réarmé après 5,5 s ; chute après 0,5 s de secousse. Un contrepoids qui rate écrase ce qui est dessous.
+- bsBoss({kind:'board'|'rex',xl,xr,gy,tx,lev:[{lx,ly,bx}],msg}) dans bestiaire.js (v2, refonte demandée par le concepteur) : 3-10 tableau des départs géant (arène x 119-131), 3-15 tyrannosaure adulte (x 169-183,5). 3 points de vie = 3 phases (L.bsb.hp ; pp()=4-hp). Le boss ne se blesse PAS en lui sautant dessus : chaque levier (lx,ly = pied du joueur sur la plateforme) lâche un contrepoids au plafond (bx) ; si le centre du boss (rex : c.x+dir*34 ; tableau : c.x) est à moins de HR (rex 112, tableau 110) quand il franchit hitY, -1 PV (étourdi 1,5 s puis rugissement). Levier réarmé après 5,5 s ; chute après 0,5 s de secousse. Un contrepoids qui rate écrase ce qui est dessous.
 - Rex : attaques charge (le mur se heurte : fenêtre de tir de 1,35/1,05/0,75 s), morsure (zone y > sol-92 : la plateforme est sûre), queue (ondes au sol), pluie de roches (colonnes marquées, tombent à travers les plateformes), geysers de lave (phase 3, par parité). Tableau : lettres qui tombent (marques au sol), rails électrifiés (segments de 100 px), wagon (signal « VOIE LIBRE ? », deux wagons opposés en phase 3) ; il patrouille sur son rail en sinus (c.th). Séquences SQ[phase]. Barre de vie en haut de l'écran. Local à chaque joueur (solo et duo). Tests : bloc 10 de verif.js (robot invincible qui téléporte sur les leviers au bon moment ; joueur immobile sans invincibilité meurt). Jamais éprouvé par un vrai joueur : difficulté et ressenti à valider.
 - Les screamers uvScare ne se déclenchent qu'une fois par partie et par niveau (flags['sc'+lvl+'_'+kind]). Niveau 56 : plus de pics tombants au-dessus du dernier point de sauvegarde.
 - bsWarp({x,gy,tx,tgy,msg}) : portail caché (anneau violet) qui téléporte vers (tx,tgy). Trois raccourcis : 3-10 (plateforme haute x 55,7 vers x 104), 3-12 (x 27,5 vers 55), 3-14 (x 98,7 vers 121,5).
@@ -132,7 +122,7 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - Nouveaux bonus/malus thématiques (splice.py, BONUSES + BONALIAS pour réutiliser les effets existants) : carapace (absorbe une morsure/un écrasement, une fois par niveau, effet propre), ventouse (= gants), nectar (= bottes), plumes (= ressort), malus toile (= lent), fourmiliere (= vite), rugissement (= grands). Le bouclier holographique (drones) n'est plus offert dans le monde animal.
 - Règle de répartition des secrets à deux choix : environ trois quarts deux bonus ou deux malus, un quart un bonus et un malus. Monde animal : 57 nectar+lunettes, 58 toile+brume (deux malus), 59 carapace+ventouse, 60 plumes+fourmiliere (mixte), 61 rugissement+boue (deux malus). 49 (ancre) reste mixte.
 - Niveau 61 : le tyrannosaure ne se blesse plus ; bsBoss({eggs:1,nx,dx}) : trois œufs à rapporter un par un du nid (droite) à la pierre (gauche), pendant qu'il rôde (mêmes attaques et phases : phase = nombre d'œufs déjà rendus ; progression conservée à la réapparition : flags.eggN). Porter un œuf raccourcit ses pauses. Les contrepoids/leviers ne servent plus à 3-15 (code conservé pour le mode lev). Test : bloc 10b de verif.js.
-- Station : la silhouette du train est remplacée par un chef de gare (uvScare 'chef', niveau 56) ; plus aucun train dans le niveau (Paolo ne veut pas de train). Tableau du relais remonté (centre à 6,4 cases au-dessus du sol). Boss aux œufs durci : pauses plus courtes (0,65/0,4/0,18 s), charges plus rapides (470/560/650), pluie de roches +1 (+1 si l'on porte un œuf), geysers dès la phase 2.
+- Station : la silhouette du train est remplacée par un chef de gare (uvScare 'chef', niveau 56) ; plus aucun train dans le niveau (le concepteur ne veut pas de train). Tableau du relais remonté (centre à 6,4 cases au-dessus du sol). Boss aux œufs durci : pauses plus courtes (0,65/0,4/0,18 s), charges plus rapides (470/560/650), pluie de roches +1 (+1 si l'on porte un œuf), geysers dès la phase 2.
 - Fin du jeu (niveau 61) : scène objet n°20, « Un œuf de géant » (objBegin(20), objScene(20), kind 20 dans objDraw : œuf tacheté, fissures, bébé qui sort la tête ; fond de vallée au crépuscule avec tyrannosaure endormi). OBJGOT.oeuf ; solo seulement, comme les scènes 15, 16, 18 et 19 ; la scène mène à l'écran de fin (stEnd, v>=15).
 - Relais de la station : à chaque mort, la progression est divisée par deux (arrondi inférieur : 8 devient 4, 4 devient 2), message à la réapparition (bsRelay, flags.relayN).
 
@@ -174,7 +164,7 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - Easter eggs : faux pics sur certains écrans, textes d'inactivité. Aucune silhouette (deux seulement dans le monde : 3-17 et 3-19).
 - Objet final n°21 « télécommande » : scène objBegin(21) (écrans qui s'éteignent un par un, portrait du gamin), appelée par finishWin pour le niveau 66 en solo. ROM étendue à '3-20'. CO_LAST=66 (duo jusqu'au 3-20).
 - Test : bloc 12 de tests/verif.js inclut 66 (séquence de paliers 1,5,2,8,éteints,1 vérifiée).
-- A FAIRE PLUS TARD (demande de Paolo) : tester la manette ; refondre l'écran de réglage des commandes (remplacer le champ central par une liste préchoisie d'actions : sauter, reculer, avancer, recommencer, etc., présentée joliment). Rappel programmé (send_later).
+- A FAIRE PLUS TARD (demande du concepteur) : tester la manette ; refondre l'écran de réglage des commandes (remplacer le champ central par une liste préchoisie d'actions : sauter, reculer, avancer, recommencer, etc., présentée joliment). Rappel programmé (send_later).
 
 ## Écran Commandes refondu (variante A) et nouvelles actions
 - Liste ACTS (aqua3/index.pre_aqua.html) : Avancer, Reculer, Pointe des pieds ; Sauter, Sauter en avançant (jr), Sauter en reculant (jl), Saut maintenu (jhi : touche maintenue 0,42 s), Saut court (jlo : jumpPressed sans maintien, donc coupé par la règle existante) ; Recommencer, Pause, Menu des niveaux, Son ; animations Grimace (grim) et Saluer (wave).
@@ -183,14 +173,14 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - Animations : P.em {k,t} (durée 1,6 s grimace, 2,2 s salut ; annulée au mouvement, au saut ou à la mort), dessinées par kidShape/kidFace (option emo). Duo : champ em de coState (1 grimace, 2 salut), lu dans coGhost (G._em, G.et) et dessiné sur le partenaire.
 - Test : bloc 14 de tests/verif.js.
 - Non vérifié : vraie manette, ressenti, affichage mobile, duo réseau réel pour les animations.
-- Reste à faire plus tard (Paolo) : tester la manette. Idées non retenues : plein écran, capture, vibration en action.
+- Reste à faire plus tard (le concepteur) : tester la manette. Idées non retenues : plein écran, capture, vibration en action.
 
 ## Retouches du 20/12 (crochet, panneau, bande-annonce, fin du tutoriel)
 - Les quais : le crochet (chaseTrap type hook, paramètre k:1.5) est 50 % plus rapide (suivi, attente, avertissement, chute, remontée).
 - La criée : panneau « Enfin un niveau facile. » déplacé à x=23,6.
 - Bande-annonce : le plan de mort sur le pic (DS) est remplacé par un plan noir ; l'impact sonore est conservé.
 - Fin du tutoriel : tutoEnd() ouvre « Comment jouer » (HP.afterTuto) ; closeHelp() repart ensuite en jeu. Un point d'exclamation et une bulle « Cliquez à droite pour régler les touches et la manette » s'affichent sur la page 1 tant que la page Commandes n'a pas été ouverte (localStorage gamin.cmdseen).
-- En attente de précision (Paolo) : « le streamer à gauche quand on prend la porte » (écharpe ? ruban ?).
+- En attente de précision (le concepteur) : « le streamer à gauche quand on prend la porte » (écharpe ? ruban ?).
 - La criée : la marionnette (APPS[5], pantin) apparaît désormais à 3,4 cases derrière le joueur (fd:3.4, al .8) au lieu de 6,5, pour ne plus être coupée au bord gauche de l'écran.
 
 ## Niveaux à copies et zapping : plus de complexité (20/12)
@@ -234,7 +224,7 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 
 ## Retouches suivantes (20/12, soir)
 - Scènes d'objets (niveaux 41, 46, 51, 56, 61, 66) jouées aussi en duo : finishWin ne court-circuite plus vers coFinish pour ces niveaux ; stEnd (ST.v>=15) appelle coFinish() si CO.on.
-- Niveau 2-7 : l'ombre qui suit le joueur est retirée (IDEADD 43 vide). Crocodiles du zoo : valeurs d'origine rétablies (l'« iguane » de Paolo est le singe en peluche, à laisser tel quel).
+- Niveau 2-7 : l'ombre qui suit le joueur est retirée (IDEADD 43 vide). Crocodiles du zoo : valeurs d'origine rétablies (l'« iguane » du concepteur est le singe en peluche, à laisser tel quel).
 - Faux pics mobiles (lanes.js lnFakeMv, option fk, défaut 3 par niveau ; zap.js option fakeMv, 5 positions) : un pic inoffensif (fake) qui change d'écran toutes les 2,4 à 4 s ; lane mise à jour dans lnPitTick. Le robot de test ignore les pics fake.
 
 ## Entraide en duo (tous niveaux)
@@ -292,9 +282,9 @@ Principes retenus (sourcés, avis de praticiens)
 6. Usure : on s'habitue (les experts de jeux d'horreur le répètent) ; la réponse de sursaut diminue avec la répétition d'un même stimulus et ne revient qu'après plusieurs minutes sans stimulation (littérature sur le réflexe de sursaut, qui est spécifique au stimulus). Donc : varier le type, espacer, ne jamais empiler deux screamers d'affilée.
 7. Équité : un screamer non justifié frustre ; il doit venir d'un décor, d'un indice ou d'un thème. Les meilleurs naissent des règles du jeu plutôt que d'une embuscade scriptée.
 8. Un screamer précoce use les suivants ; garder le plus fort pour la fin d'un monde.
-9. Sécurité : éviter plus de 3 flashs par seconde et les alternances rouge saturé (WCAG 2.3.1/2.3.2) ; aucun bouton pour couper le son des screamers (règle de Paolo), donc rester sur un flash unique ou lent, jamais stroboscopique.
+9. Sécurité : éviter plus de 3 flashs par seconde et les alternances rouge saturé (WCAG 2.3.1/2.3.2) ; aucun bouton pour couper le son des screamers (règle du concepteur), donc rester sur un flash unique ou lent, jamais stroboscopique.
 
-Grille de montée en puissance PROPOSÉE pour ce jeu (à valider par Paolo, jamais testée sur des joueurs)
+Grille de montée en puissance PROPOSÉE pour ce jeu (à valider par le concepteur, jamais testée sur des joueurs)
 | Palier | Quand | Arrivée à l'écran | Son | Durée |
 |---|---|---|---|---|
 | 1 | début de monde | petit, en périphérie, avec indice visuel (ombre, œil) | note grave seule, pas de cri | 0,6 à 1 s |
@@ -303,4 +293,55 @@ Grille de montée en puissance PROPOSÉE pour ce jeu (à valider par Paolo, jama
 | 4 | dernier niveau | fausse alerte d'abord, vrai screamer ensuite, plus tard que prévu | stinger différent des précédents | 2,6 s |
 Règles d'application : un seul screamer par niveau ; au moins un niveau sans screamer entre deux ; jamais juste après un point de sauvegarde ; le joueur doit pouvoir rejouer sans que ça casse la tension (déclencheur à usage unique par partie, déjà le cas : `flags['sc'+lvl+'_'+kind]`) ; le tremblement `shake(9)` à `shake(14)` du moteur est le repère actuel.
 Moteur actuel : `uvScare(x,kind)` (univ.js), `uvScareSnd()` couches grave/medium/aigu + bruit, `uvScareDraw(sc)` : grossit en 0,25 s puis tremble, durée 1,9 s (« moi ») ou 2,6 s (« moi2 », double impact à +0,38 s, shake 14). Pour ajouter un palier : créer un `kind`, régler D, le son et le tremblement, ne pas toucher aux silhouettes 3-17 et 3-19.
-À dire honnêtement à Paolo : je ne peux ni entendre le son ni mesurer l'effet sur un vrai joueur ; je peux régler les paramètres, vérifier les images et les durées, et proposer des variantes à tester.
+À dire honnêtement au concepteur : je ne peux ni entendre le son ni mesurer l'effet sur un vrai joueur ; je peux régler les paramètres, vérifier les images et les durées, et proposer des variantes à tester.
+
+## Prototype death run « La faux » (non publié, non enregistré dans le jeu)
+- aqua3/usine.js : décor 'usine' (UVN/UVB/univSolid enveloppé, DN), pales `rotor`, `laser`, `piston`, `glassPair` (pont de verre : crumble .05), `pad` (tremplin, pose P.full pour éviter la coupure de saut), `runKit` (compte à rebours 3 s, portes de section, HUD de course : section, échecs, chrono, barre de progression ; flags.drGo, flags.drT). splice.py : variable d'environnement PROTO=1 ajoute aqua3/deathlevels_proto.js à LEVELS (indice 67) pour les tests ; sans PROTO, le niveau n'est pas dans le jeu. Taunts de mort rotor/laser/piston ajoutés dans TT.
+- Vérifié : géométrie atteignable par robot en mode dieu (sections 1, 3, 4, 6 ; section 2 verre et section 5 dalle non couverts par le robot), respawn sans recompte. Non vérifié : difficulté, ressenti, duo, son. Nom de monde, numéro (3-21), ROM, menu, tests à 67 niveaux : non faits.
+- « Le fil » (aqua3/deathlevels_fil.js, indice 68 avec PROTO=1) : mécaniques `blink` (plateforme à battement qui clignote avant de disparaître) et `wind` (rafales qui poussent le joueur) dans usine.js ; sections : fil tendu, rails mobiles, battements, vent, fil de fer + tremplin, dernier fil. PROTO=1 charge les deux prototypes ; PROTO=<fichier> n'en charge qu'un.
+- PORTÉE DE SAUT MESURÉE (course pleine vitesse, même niveau) : maintien 3 images = 2,2 tuiles de long / 0,9 de haut ; 6 = 2,7 / 1,4 ; 10 = 3,3 / 2,0 ; 15 = 4,3 / 3,0 ; 20 = 4,7 / 3,4 ; 30 et plus = 5,8 de long / 4,35 de haut (0,71 s en l'air). Les chiffres « 3,2 de haut / 4,7 de long » donnés plus tôt étaient trop bas. Le saut est coupé de moitié si la touche est relâchée (sauf P.full=true).
+- Niveaux death run : objectif par section (`ob` = échecs permis, sans pénalité), carte de résultat au premier passage à la section suivante (temps de la section, échecs, objectif atteint ou manqué), résumé « Arrivée » ; textes au centre de l'écran (L.msg à H*.62, toast à H*.7 quand L.def.dr), carte de titre du niveau supprimée pour L.def.dr (le compte à rebours la remplace). Suivi dans flags.drS / drTs / drCard.
+- Retour du concepteur : la pale à deux bras avant le 2e point de sauvegarde de « La faux » était infranchissable (0 départ sur 28 au robot non invincible). Remplacée par `saw` (scie sur rail à sauter, usine.js) : 18 sur 28 (il suffit d'attendre). Page de test : `python3 aqua3/mk_test.py`. ATTENTION : un robot en mode invincible ne prouve rien (il tombe sans fin) ; toujours vérifier sans invincibilité.
+- Death run v3 : « La faux » et « Le fil » refaits, plus durs. Objectif = échecs permis PAR SECTION (10, dernière 15) ; dépassement = tout le niveau recommence (L.onDie dans runKit : cpSave=null, chrono à zéro). Pas de « deuxième vie » d'aide dans ces niveaux (helpOk exclut L.def.dr). Les 12 sections ont été franchies par un robot explorateur sans invincibilité (rejoue des suites de touches depuis le point de sauvegarde, décisions tous les 1/12 s) ; cela prouve la faisabilité, pas la difficulté ressentie.
+- Page de test sans panneau de sélection (demande du concepteur) : 3-21 et 3-22 se lancent par le menu normal (Volume 2). mk_test.py mis à jour.
+
+## Projet de niveau « poutres » (images seulement, rien de jouable)
+- Dossier poutres/ : plan.py (17 poutres relevées sur une photo de crayons fournie par le concepteur, croisements, ordre passant une fois par chaque poutre), ordre.json, scene.html + render.js (rendu three.js hors du jeu, three installé dans /tmp/dr/three). Idée : décor précalculé en 3D, jeu et collisions en 2D. Ordre secret, porte invisible au bas de la dernière poutre. 9 poutres sur 17 dépassent 50° : il faut une mécanique d'escalade et de glissade, absente du moteur. En attente des choix du concepteur.
+- « Les poutres » (3-23, indice 69 avec PROTO=1, mini-test jouable des 6 premières poutres) : aqua3/poutres.js (beamStep, beamLand, ptTick, ptDraw, ptHud ; crochets ajoutés par splice.py), aqua3/deathlevels_poutres.js, images et coordonnées dans poutres/assets.js (généré par poutres/render_assets.js depuis scene2.html, injecté seulement dans la page de test). Poutres raides : monter lentement, descendre vite, glisser un peu à l'arrêt ; poutres douces : marcher ; bas = se laisser tomber. Mauvaise poutre : cède après 0,95 s. Indice : poussière sous la poutre suivante toutes les 1,5 s. Porte invisible au bout de la dernière. Mort = retour au départ. Un objet repère par poutre (DEC). Chaque poutre franchie séparément par un robot sans invincibilité ; pas de duo.
+- « Les poutres » v2 (retour du concepteur : aucune planche ne doit tomber, le gamin doit être DEBOUT SUR les poutres, pas dedans ; il faut de l'espace et de la précision). Remplace la mécanique v1 ci-dessus : marche sur la face du dessus (inclinaison = 0,62 x angle de la poutre), rendu en projection oblique (poutres/scene3.html, SH=.45) pour voir cette face, photo étirée en largeur (pentes 0 à 62°), poutres coupées en morceaux (SEG) avec vides entre elles, 7 poutres praticables (6 + la fausse n°4), les 10 autres floues et sombres dans le fond (non praticables). Équilibre P.bw (0 à 1) : monte en courant (~1,8 s à pleine vitesse), redescend en ralentissant ; à 1 le gamin tombe ; bas = marche prudente. Aiguille au-dessus de la tête. Les mauvaises poutres ne font rien (pas de compteur). Butée contre une poutre de l'ordre (il faut sauter dessus). Robot sans invincibilité : parcours complet d'une traite, environ 16 à 19 s (script jetable /tmp/dr/full.js, 2 s de calcul).
+- « Les poutres » v3 (retour du concepteur : poutres entières comme sur la photo, aucune glissade, atterrissage fiable, gravité plus faible) : remplace les points contraires de la v2. Les 17 poutres sont entières, au premier plan et praticables (plus de SEG ni de fond flou). L.grav=.6 dans ce niveau seulement, saut vy=-620. beamLand teste trois points sous les pieds, à la montée comme à la descente (l'ancienne condition de vitesse faisait traverser les poutres). Saut permis 0,16 s après avoir quitté un bout. Équilibre : environ 6 s de course continue. Pas de butée. La poutre où se tient le gamin est redessinée devant les autres. Vérifié : 522 atterrissages sur 522 (17 poutres isolées, 9 endroits, plusieurs vitesses), immobile ensuite ; parcours complet au robot sans invincibilité, 24,6 s. Compteur et porte : toujours les six premières poutres.
+- « Les poutres » v4 : parcours étendu aux 17 poutres (PT_ORD complet dans poutres.js, ordre 1,2,3,10,8,5,17,13,6,7,12,16,4,14,11,9,15), porte au bas de la dernière (PT_END=.06). La poussière tombe désormais de la partie de la poutre suivante la plus proche du joueur. Mort = retour au départ, aucun point de sauvegarde (choix provisoire du concepteur). Preuve de faisabilité : poutres/robot_parcours.js (recherche poutre par poutre avec état sauvegardé, puis rejeu complet des touches depuis le départ, sans invincibilité) : 83,5 s.
+- « Les poutres » v5 : deux parties dans le même niveau (flags.ptPart 1 puis 2, remis à zéro par startLevel). Porte cachée à l'extrémité de la dernière poutre : visible à moins de PT_SEE=96 px (trois tailles du gamin) ; à demi visible et fermée (« Il manque n poutres ») si l'ordre n'est pas fini. Entrer dans la porte de la partie 1 : L.tr2 (cercle qui se ferme), respawn() avec ptPart=2. Mort en partie 2 = retour au début de la partie 2. Partie 2 « bureau et crayons » : plan2.py (tracé, 34 crayons dans l'ordre + 10 fausses pistes, 15 387 px contre 8 163), scene_crayons.html + render_crayons.js -> assets2.js (window.POUTRES2 : ord, end, W, H, tip, cone, col), taille L.ww/L.wh changée dans ptInit. Pointes taillées praticables (ptSh). Indice = copeaux de la couleur du crayon suivant.
+- Vérifié sans invincibilité par rejeu complet : partie 1 en 107 s, partie 2 en 136 s (poutres/robot_parcours.js 1|2). poutres/robot_debout.js : 1075 atterrissages sur 1078 sur les 44 crayons (3 ratés tout au bout d'une mine, à pleine vitesse).
+- « Les poutres » v6 (demandes du concepteur) : aucun compteur à l'écran (partie, poutre, échecs, chrono retirés, dans ce niveau seulement). Univers 2 = monde gourmand (choix du concepteur, remplace les crayons) : poutres/scene_gourmand.html + render_gourmand.js -> assets_gourmand.js (window.POUTRES2, même tracé plan2.json, 8 familles de friandises, door = porte en pain d'épices). Passage : la porte s'illumine, puis le nouvel univers s'étend depuis le gamin par-dessus une copie de l'ancien (PTS, L.tr2, bord de crème). Images préchargées pendant la partie 1 (ptPre). La page de test s'ouvre directement sur le niveau ; touches 1 = château, 2 = monde gourmand (page de test seulement).
+- Indice : part d'un point visible de la poutre suivante quand il y en a un (robot_indice.js : 49 étapes sur 49 ont un indice visible, environ 60 % des positions).
+
+## La bande (trois joueurs, sans corde)
+- Salon créé en mode « bande » (CO.tri, annoncé par l'hôte dans sa présence : `m:3`) ; lien d'invitation `#bande-CODE`. La cordée à deux garde son propre chemin : `coTwo()` est vrai seulement à deux, avec la corde.
+- Places : l'hôte (0) et deux invités (`sl`, liste envoyée par l'hôte). Une place se libère quand son joueur quitte, ou après 8 s d'absence si quelqu'un la demande. Le départ à deux est possible ; un ami peut entrer en cours de partie avec le même code.
+- CO.mates[id] : un contexte par équipier (np : dernière présence, G : silhouette lissée, cx : compteurs lus par coSync, pAk : accusé). CO.partner et CO.G désignent l'équipier le plus proche, ou celui que l'on regarde. Accusés de réception par joueur : `aks`.
+- Règles : chacun sa mort (pas de CO.dw ni de coPartnerDied) ; points de sauvegarde partagés, sauf boss ; la porte est validée quand tous les présents y sont (coDone3) ; un joueur absent plus de 3,5 s ne bloque personne (`gone`) et rejoint le niveau des autres à son retour (coWatch3).
+- Attente à la porte : coSpec3 fait vivre le niveau autour du joueur regardé (update() s'arrête à coSpecTrig ; die, win, finishWin et coEv sont neutralisés par CO.spec). Flèches ou toucher : changer de joueur.
+- Boss : un seul combat pour toute la bande (voir plus bas).
+- Seuls les événements dsw, dvt et dop (herse du palais) des mécaniques à plusieurs circulent ; « Le portail » et « L'étage à l'envers » n'ont pas de mécanique commune à trois. Bruit, mèche, écho et narrateur : individuels.
+- Tests : `node tests/bande.js` (vraies pages reliées par un faux relais MQTT local, environ une minute). `SHOTS=dossier` enregistre des captures.
+- Sources : aqua3/trio.py et trio.js (mode à trois), puis aqua3/boss3.py et boss3.js (boss communs, passages impossibles, death runs en ligne), appliqués dans cet ordre par splice.py. La version publique est exactement la sortie de splice.py, avec poutres1.js et poutres2.js à côté.
+- Corrigés en même temps : niveaux 61-66 en duo (lv et gl plafonnés à 60), animations saluer/grimace invisibles pour l'autre joueur (champ em non lu), accueil figé si le démarrage dépasse 1,5 s (dt négatif dans loop).
+
+## Boss communs à trois (aqua3/boss3.js, boss3.py)
+- CO_BOSS = 35, 46, 51, 56, 61. Un meneur (place la plus basse présente, priorité à qui est là depuis plus de 3 s) simule le boss et publie un instantané compact (champ `bb`, L.cb.snap) ; les autres le rejouent (L.cb.sync) et testent leurs propres coups. Si le meneur part, le suivant reprend.
+- Un joueur à terre est relevé au bout de 5 s près d'un équipier debout. Si toute la bande est à terre : reprise générale (compteur `wp`). Le combat commence quand toute la bande est dans l'arène, ou 25 s après le premier (retardataires appelés).
+- La cordée à deux garde ses propres règles.
+
+## Death runs dans le jeu : 3-21, 3-22, 3-23 (niveaux 67, 68, 69)
+- Toujours inclus par splice.py (plus de variable PROTO ; mk_test.py et test-deathrun.html ne servent plus). CO_LAST=69. Menu du Volume 2 : six rangées de 33 px.
+- « Les poutres » : tracés dans aqua3/poutres_geo.js (dans le jeu), images dans poutres1.js et poutres2.js (à côté de index.html, chargées à la demande par ptLoad). Les deux sont fabriqués par `node aqua3/mk_poutres.js` à partir de poutres/assets*.js. Sans images, les poutres sont dessinées simplement (ptRaw).
+- En ligne : objectif dépassé = retour au départ des deux joueurs avec la corde, du seul joueur concerné à trois (compteur `cz` : les points de sauvegarde ne se partagent qu'entre joueurs au même `cz`) ; plus de retour au départ dès qu'un équipier est à la porte. « Les poutres » : pas de corde ; champ `pt` = univers x 100 + poutre atteinte ; à deux, la porte cachée emmène les deux ; à trois, un joueur rejoint l'univers ouvert après une chute. `ba` = inclinaison du fantôme. Pas de marche d'entraide (duoAid) dans 3-21 et 3-22.
+
+## Passages impossibles à plusieurs (corrigés)
+- La criée : un point de sauvegarde reçu d'un équipier faisait réapparaître dans la cale sans porte de sortie. build() impose flags.hold si cpSave existe.
+- Bande : pièges individuels (événement `tg` ignoré à trois). Un point de sauvegarde reçu reste à toucher s'il recharge les sauts ou règle l'eau. Reprise en cours de niveau : le niveau est reconstruit. Hors champ : on voit tout quand il ne reste aucun équipier en jeu.
+- RÈGLE : tout état qui change un niveau et vit dans `flags` doit être restauré quand cpSave vient d'un équipier.
+
+## Tests
+- `node tests/verif.js` (solo et duo, 70 niveaux), `tests/bande.js` (trois pages), `tests/boss.js [35 46 51 56 61]`, `tests/courses.js [seul deux trois]`, `tests/passages.js` (chaque niveau à trois comparé au solo, au départ et à chaque point de sauvegarde). tests/outils.js : faux relais et salon communs. SHOTS=dossier enregistre des captures.
