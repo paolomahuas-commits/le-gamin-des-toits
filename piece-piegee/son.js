@@ -1,10 +1,10 @@
 /* Pièce piégée : bruitages et musique originale, entièrement synthétisés. */
 const SON=(()=>{
-  let A=null,M=null,MU=null,NB=null,on=true,act=-1,next=0,pos=0;
-  const init=()=>{if(A)return;const K=window.AudioContext||window.webkitAudioContext;if(!K)return;A=new K();M=A.createGain();M.gain.value=on?.55:0;const cp=A.createDynamicsCompressor();M.connect(cp);cp.connect(A.destination);MU=A.createGain();MU.gain.value=.4;MU.connect(M);const ec=A.createDelay(1),eg=A.createGain(),ef=A.createBiquadFilter();ec.delayTime.value=.33;eg.gain.value=.34;ef.type='lowpass';ef.frequency.value=1300;MU.connect(ec);ec.connect(ef);ef.connect(eg);eg.connect(ec);eg.connect(M);
+  let A=null,M=null,MU=null,EF=null,vm=1,ve=1,NB=null,on=true,act=-1,next=0,pos=0;
+  const init=()=>{if(A)return;const K=window.AudioContext||window.webkitAudioContext;if(!K)return;A=new K();M=A.createGain();M.gain.value=on?.55:0;const cp=A.createDynamicsCompressor();M.connect(cp);cp.connect(A.destination);EF=A.createGain();EF.gain.value=ve;EF.connect(M);MU=A.createGain();MU.gain.value=.4*vm;MU.connect(M);const ec=A.createDelay(1),eg=A.createGain(),ef=A.createBiquadFilter();ec.delayTime.value=.33;eg.gain.value=.34;ef.type='lowpass';ef.frequency.value=1300;MU.connect(ec);ec.connect(ef);ef.connect(eg);eg.connect(ec);eg.connect(M);
     NB=A.createBuffer(1,A.sampleRate,A.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1};
-  const tone=(f,t,d,ty,v,to,out)=>{const o=A.createOscillator(),g=A.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(out||M);o.start(t);o.stop(t+d+.02)};
-  const bruit=(t,d,f,q,v,ty)=>{const s=A.createBufferSource(),b=A.createBiquadFilter(),g=A.createGain();s.buffer=NB;b.type=ty||'bandpass';b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(b);b.connect(g);g.connect(M);s.start(t,Math.random()*.8,d+.02)};
+  const tone=(f,t,d,ty,v,to,out)=>{const o=A.createOscillator(),g=A.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(out||EF);o.start(t);o.stop(t+d+.02)};
+  const bruit=(t,d,f,q,v,ty,out)=>{const s=A.createBufferSource(),b=A.createBiquadFilter(),g=A.createGain();s.buffer=NB;b.type=ty||'bandpass';b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(b);b.connect(g);g.connect(out||EF);s.start(t,Math.random()*.8,d+.02)};
   const toc=(t,f,v)=>{tone(f,t,.07,'triangle',v,f*.7);bruit(t,.025,f*3,4,v*.7)};
   const FX={saut:t=>tone(300,t,.13,'triangle',.22,560),pose:t=>toc(t,210,.16),trappe:t=>{bruit(t,.12,520,2,.5);tone(170,t,.18,'square',.1,70)},pins:t=>{tone(1900,t,.12,'triangle',.16,3100);bruit(t,.06,5200,3,.14)},
     corde:t=>tone(480,t,.32,'sine',.1,170),boum:t=>{tone(120,t,.24,'sine',.5,42);bruit(t,.13,240,1,.4)},craque:t=>{for(let i=0;i<4;i++)bruit(t+i*.05,.03,1300,4,.28)},fuite:t=>{for(let i=0;i<8;i++)tone(i%2?620:470,t+i*.08,.06,'triangle',.14)},
@@ -23,7 +23,7 @@ const SON=(()=>{
   const hz=n=>440*2**((n-69)/12);
   const tick=()=>{if(!A||act<0||!on||A.state!=='running')return;const p=P[act%5],tr=[0,3,-2][act/5|0];if(next<A.currentTime-.3)next=A.currentTime+.05;
     while(next<A.currentTime+.18){const k=pos%p.m.length,bar=k/p.b|0,bt=k%p.b,[r,mi]=p.c[bar%p.c.length],n=p.m[k];
-      if(bt===0)tone(hz(r-12+tr),next,p.s*1.300,'triangle',.3,0,MU);bruit(next,.018,bt%2?2300:1700,9,.05);
+      if(bt===0)tone(hz(r-12+tr),next,p.s*1.300,'triangle',.3,0,MU);bruit(next,.018,bt%2?2300:1700,9,.12,0,MU);
       if(n&&!((pos/p.m.length|0)%4===3&&bar<2)){tone(hz(n+tr),next,.34,'triangle',.24,0,MU);tone(hz(n+12+tr),next,.12,'sine',.08,0,MU)}
       next+=p.s;pos++}};
-  return{go(){init();if(A&&A.state!=='running')A.resume().catch(()=>{})},fx(k){if(A&&on&&A.state==='running'&&FX[k])FX[k](A.currentTime)},act(a){if(a!==act){act=a;pos=0;next=0}},set(v){on=v;if(M)M.gain.value=v?.55:0},tick,pause(){if(A&&A.state==='running')A.suspend().catch(()=>{})}}})();
+  return{go(){init();if(A&&A.state!=='running')A.resume().catch(()=>{})},fx(k){if(A&&on&&A.state==='running'&&FX[k])FX[k](A.currentTime)},act(a){if(a!==act){act=a;pos=0;next=0}},set(v){on=v;if(M)M.gain.value=v?.55:0},vol(m,e){vm=m;ve=e;if(MU){MU.gain.value=.4*m;EF.gain.value=e}},tick,pause(){if(A&&A.state==='running')A.suspend().catch(()=>{})}}})();

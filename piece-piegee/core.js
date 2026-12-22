@@ -136,8 +136,8 @@ function step(S,I){
   const dir=(I.r?1:0)-(I.l?1:0),gr=p.g!==null,gv0=S.gv;
   const ac=(dir?(gr?2400:1900):(gr?2800:1400))*dt;
   p.vx+=Math.max(-ac,Math.min(ac,dir*RUN-p.vx));if(dir)p.face=dir;
-  p.coy=gr?.09:p.coy-dt;
-  p.buf=I.j&&!p.jp?.11:p.buf-dt;
+  p.coy=gr?.12:p.coy-dt; // tolérance : on peut encore sauter juste après le bord, ou appuyer juste avant de toucher le sol
+  p.buf=I.j&&!p.jp?.14:p.buf-dt;
   if(p.buf>0&&p.coy>0){
     p.coy=0;p.buf=0;p.g=null;
     if(S.gj){S.gv*=-1;p.vy=0;ev('grav',p.x+10,p.y+15)}
@@ -150,7 +150,7 @@ function step(S,I){
   // 4. déplacement horizontal puis vertical
   const ox=p.x;p.x+=p.vx*dt;borne();
   for(const s of S.so){
-    if(!ex(S,s)||p.y+PH<=s.y+1||p.y>=s.y+s.h-1||p.x+PW<=RX||p.x>=RX+RW)continue;
+    if(!ex(S,s)||p.y+PH<=s.y+(p.vy>=0?6:1)||p.y>=s.y+s.h-1||p.x+PW<=RX||p.x>=RX+RW)continue;
     if(ox+PW<=RX+3){p.x=RX-PW;p.vx=0}else if(ox>=RX+RW-3){p.x=RX+RW;p.vx=0}
   }
   for(const q of S.ry)if(!q.fini&&(ox+PW/2<q.x)!==(p.x+PW/2<q.x)){if(q.seul)q.fini=true;S.gv*=-1;p.g=null;p.coy=0;ev('grav',q.x,p.y+15)}
@@ -184,7 +184,7 @@ function step(S,I){
   }
   // 6. rester immobile : des clous sortent sous vos pieds après un craquement
   p.idle=p.moved&&p.g!==null&&Math.abs(p.vx)<2?p.idle+dt:0;
-  if(p.idle>5&&!S.db.length&&!S.slow&&!S.calme&&gv>0){p.idle=2.6;const s=E(p.g);
+  if(p.idle>10&&!S.db.length&&!S.slow&&!S.calme&&gv>0){p.idle=2.6;const s=E(p.g);
     if(s){const q=pin(p.x-8,36,'i'+S.nid++,{y:s.y,ne:S.t});mv(q.id,'up',1,.09,'l',.65);mv(q.id,'up',0,.2,'l',1.2);ev('gratte',p.x+10,s.y)}}
   // 7. dangers
   const m=S.mg;

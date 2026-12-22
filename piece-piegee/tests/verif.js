@@ -1,9 +1,9 @@
 /* Vérifie que chaque pièce est franchissable : un robot explore toutes les commandes possibles, par tranches de 0,1 s,
-   avec des dangers élargis de 2 px (marge de confort), puis la solution est rejouée.
+   avec des dangers élargis de 2 px (marge de confort), puis la solution est rejouée. MG=-3 teste le réglage « Indulgents ».
    Lancer : node piece-piegee/tests/verif.js [numéro de pièce]. Sans numéro, tout est vérifié en parallèle. */
 const fs=require('fs'),path=require('path'),src=['core.js','niveaux.js'].map(f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8')).join('\n');
-const C=new Function(src+'\nreturn{make,clone,step,wreck,LV,CH,DT}')();
-const ACTS=[[0,1,0],[0,1,1],[0,0,0],[0,0,1],[1,0,0],[1,0,1]].map(([l,r,j])=>({l,r,j})),HOLD=12,MG=2;
+const C=new Function(src+'\nreturn{make,clone,step,wreck,LV,CH,AIDES,DT}')();
+const ACTS=[[0,1,0],[0,1,1],[0,0,0],[0,0,1],[1,0,0],[1,0,1]].map(([l,r,j])=>({l,r,j})),HOLD=12,MG=+(process.env.MG||2);
 let seed=7;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
 /* Empreinte grossière de la situation : deux situations de même empreinte ne sont explorées qu'une fois */
 function key(S){const p=S.p,L=C.LV[S.n];let h=0;const m=v=>{h=Math.imul(h^(v|0),16777619)+1|0};
@@ -29,7 +29,7 @@ function solve(n,mem,max=20,cap=2400){
 const rejoue=(n,mem,p)=>{const a=[];for(let q=p;q;q=q.p)a.unshift(q.a);const S=C.make(n,mem);for(const x of a)for(let i=0;i<HOLD&&!S.over;i++)C.step(S,ACTS[x]);return S.over==='gagne'};
 /* Un joueur naïf qui court à droite sans réfléchir ne doit pas gagner */
 const naif=n=>{const S=C.make(n,{});for(let i=0;i<120*9&&!S.over;i++)C.step(S,{l:0,r:1,j:0});return S.over?S.over+(S.why?' ('+S.why+')':''):'bloqué'};
-const VISE={35:w=>-w.x,36:w=>Math.abs(w.x-188),37:w=>w.y*3+Math.abs(w.x-284),38:w=>w.x>140?1e4:Math.abs(w.x-60)};
+const VISE={35:w=>Math.abs(w.x-180),36:w=>Math.abs(w.x-188),37:w=>w.y*3+Math.abs(w.x-284),38:w=>w.x>140?1e4:Math.abs(w.x-60)};
 /* Pièce 13 : le rebond sur le second pion est trop précis pour l'exploration à gros grain ; un parcours écrit sert de preuve,
    et doit réussir pour plusieurs instants de saut (tolérance d'un joueur). */
 function temoin13(){let ok=0;for(let T=2.1;T<2.5;T+=.05){const S=C.make(12,{});let reb=false;while(!S.over&&S.t<6){for(const e of S.ev)if(e.k==='ressort')reb=true;S.ev=[];C.step(S,{l:0,r:reb||S.p.x<300?1:0,j:!reb&&S.t>T&&S.t<T+.4?1:0})}if(S.over==='gagne')ok++}return ok}
@@ -45,6 +45,7 @@ function verifie(n){const L=C.LV[n],nv=naif(n),pb=[],out=[];if(nv==='gagne')pb.p
   console.log(String(n+1).padStart(2)+' '+L.n.padEnd(28)+out.join(' ; ')+' | naïf : '+nv+(pb.length?'  <<< '+pb.join(', '):''));return pb.length}
 if(process.argv[2])process.exit(verifie(+process.argv[2]-1)?1:0);
 const{execFile}=require('child_process'),out=[],todo=C.LV.map((_,i)=>i+1);let run=0,bad=0;
+if(C.AIDES.length!==C.LV.length){console.log('Il manque des conseils : '+C.AIDES.length+' pour '+C.LV.length+' pièces');bad++}
 (function go(){while(run<require('os').cpus().length&&todo.length){const n=todo.shift();run++;
   execFile(process.execPath,[__filename,n],{timeout:40000},(e,o)=>{run--;out[n]=o.trimEnd()||String(n).padStart(2)+' '+C.LV[n-1].n+' <<< délai dépassé '+(e&&!e.killed?String(e).slice(0,300):'');if(e)bad++;
     if(todo.length)go();else if(!run){console.log(out.filter(Boolean).join('\n'));console.log(bad?bad+' pièce(s) à revoir':'Tout est bon : '+C.LV.length+' pièces');process.exit(bad?1:0)}})}})();
