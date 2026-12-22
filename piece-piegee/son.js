@@ -10,6 +10,7 @@ const SON=(()=>{
     corde:t=>tone(480,t,.32,'sine',.1,170),boum:t=>{tone(120,t,.24,'sine',.5,42);bruit(t,.13,240,1,.4)},craque:t=>{for(let i=0;i<4;i++)bruit(t+i*.05,.03,1300,4,.28)},fuite:t=>{for(let i=0;i<8;i++)tone(i%2?620:470,t+i*.08,.06,'triangle',.14)},
     gratte:t=>{for(let i=0;i<5;i++)bruit(t+i*.09,.05,2600,6,.16)},ouvre:t=>[0,4,7,12].forEach((n,i)=>tone(523*2**(n/12),t+i*.07,.2,'triangle',.17)),clic:t=>tone(760,t,.05,'square',.08),clac:t=>tone(420,t,.05,'square',.07),herse:t=>{for(let i=0;i<5;i++)bruit(t+i*.045,.03,900,5,.2)},
     flip:t=>{bruit(t,.09,2400,1,.2);tone(520,t+.02,.09,'triangle',.08,260)},dard:t=>bruit(t,.22,1700,2,.16),lampe:t=>{tone(95,t,.16,'sawtooth',.12);bruit(t,.04,3000,3,.18)},double:t=>[7,6,3].forEach((n,i)=>tone(330*2**(n/12),t+i*.11,.16,'square',.06)),
+    grav:t=>{tone(240,t,.28,'sine',.2,620);tone(620,t+.05,.25,'sine',.08,240)},ressort:t=>{tone(170,t,.3,'triangle',.26,720);tone(260,t+.06,.2,'triangle',.1,900)},mot:t=>{for(let i=0;i<3;i++)toc(t+i*.05,900,.1)},presse:t=>{tone(74,t,.3,'sine',.42,34);bruit(t,.1,300,1,.3)},allume:t=>{bruit(t,.28,3200,1.500,.24);tone(520,t+.06,.2,'triangle',.1,880)},mur:t=>tone(700,t,.14,'sine',.12,350),
     pouf:t=>bruit(t,.1,1200,1,.12),tire:t=>{FX.corde(t);bruit(t+.05,.7,160,1,.5);tone(70,t+.05,.7,'sawtooth',.12,38)},
     mort:t=>{toc(t,520,.34);[0,.16,.28,.37,.43].forEach((d,i)=>toc(t+.09+d,760-i*45,.2-i*.03));tone(196,t+.02,.5,'sine',.22,82)},gagne:t=>{tone(98,t,.3,'sine',.2,196);[0,7,12,19].forEach((n,i)=>tone(294*2**(n/12),t+.06+i*.07,.34,'triangle',.17))}};
   /* Cinq petites pièces originales : mesure, tempo, accords (fondamentale, mineur) et mélodie en notes MIDI, une par temps */
@@ -20,9 +21,9 @@ const SON=(()=>{
    {b:3,s:.56,c:[[57,1],[53,0],[50,1],[52,0],[57,1],[48,0],[53,0],[52,0]],m:[72,0,0, 69,0,76, 74,0,0, 68,0,71, 72,0,76, 79,0,0, 77,76,0, 71,0,0]},
    {b:4,s:.26,c:[[48,1],[48,1],[53,1],[55,0],[48,1],[56,0],[50,1],[55,0]],m:[72,0,75,72, 0,67,68,67, 72,0,77,75, 74,0,71,0, 79,0,75,0, 80,79,77,75, 74,77,0,74, 71,0,67,0]}];
   const hz=n=>440*2**((n-69)/12);
-  const tick=()=>{if(!A||act<0||!on||A.state!=='running')return;const p=P[act];if(next<A.currentTime-.3)next=A.currentTime+.05;
+  const tick=()=>{if(!A||act<0||!on||A.state!=='running')return;const p=P[act%5],tr=[0,3,-2][act/5|0];if(next<A.currentTime-.3)next=A.currentTime+.05;
     while(next<A.currentTime+.18){const k=pos%p.m.length,bar=k/p.b|0,bt=k%p.b,[r,mi]=p.c[bar%p.c.length],n=p.m[k];
-      if(bt===0)tone(hz(r-12),next,p.s*1.300,'triangle',.3,0,MU);bruit(next,.018,bt%2?2300:1700,9,.05);
-      if(n&&!((pos/p.m.length|0)%4===3&&bar<2)){tone(hz(n),next,.34,'triangle',.24,0,MU);tone(hz(n+12),next,.12,'sine',.08,0,MU)}
+      if(bt===0)tone(hz(r-12+tr),next,p.s*1.300,'triangle',.3,0,MU);bruit(next,.018,bt%2?2300:1700,9,.05);
+      if(n&&!((pos/p.m.length|0)%4===3&&bar<2)){tone(hz(n+tr),next,.34,'triangle',.24,0,MU);tone(hz(n+12+tr),next,.12,'sine',.08,0,MU)}
       next+=p.s;pos++}};
   return{go(){init();if(A&&A.state!=='running')A.resume().catch(()=>{})},fx(k){if(A&&on&&A.state==='running'&&FX[k])FX[k](A.currentTime)},act(a){if(a!==act){act=a;pos=0;next=0}},set(v){on=v;if(M)M.gain.value=v?.55:0},tick,pause(){if(A&&A.state==='running')A.suspend().catch(()=>{})}}})();
