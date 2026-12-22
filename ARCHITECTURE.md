@@ -4,7 +4,7 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 
 ## Fichiers
 - /home/user/cube/index.html : le jeu (source de vérité). Copie publiée : /home/user/le-gamin-des-toits/index.html (dépôt GitHub paolomahuas-commits/le-gamin-des-toits, GitHub Pages).
-- tests/verif.js : vérifications automatiques (démarrage des 57 niveaux, duo, manette/souris/clavier, corde, Forain en duo). Lancer : node tests/verif.js (code 0 = tout va bien).
+- tests/verif.js : vérifications automatiques (démarrage des 57 niveaux, duo, manette/souris/clavier, corde, Forain en duo). Lancer : node tests/verif.js (code 0 = tout va bien). Mode à trois : node tests/bande.js.
 - .claude/settings.json : hook qui relance tests/verif.js après chaque modification de index.html.
 - manifest.webmanifest, sw.js, icon-*.png (dans le dépôt GitHub seulement) : installation sur téléphone et hors ligne, activés seulement sur github.io.
 
@@ -19,8 +19,18 @@ Jeu de plateforme troll, original, en un seul fichier (index.html, Canvas 2D). C
 - DUOADD (juste avant startLevel) : mécaniques réservées à la cordée, ajoutées à build() seulement quand CO.on. Événements dont le nom commence par d (dgv, dsw, dvt, dnr) traités par L.duoEv ; mis en attente (CO.dq) si le niveau n'est pas encore actif. IDEADD : surprises de gameplay valables en solo et en duo.
 - Version de protocole CO_VER : à changer quand le format des messages change.
 
+## La bande (trois joueurs, sans corde)
+- Salon créé en mode « bande » (CO.tri, annoncé par l'hôte dans sa présence : `m:3`) ; lien d'invitation `#bande-CODE`. La cordée à deux garde son propre chemin : `coTwo()` est vrai seulement à deux, avec la corde.
+- Places : l'hôte (0) et deux invités (`sl`, liste envoyée par l'hôte). Une place se libère quand son joueur quitte, ou après 8 s d'absence si quelqu'un la demande. Le départ à deux est possible ; un ami peut entrer en cours de partie avec le même code.
+- CO.mates[id] : un contexte par équipier (np : dernière présence, G : silhouette lissée, cx : compteurs lus par coSync, pAk : accusé). CO.partner et CO.G désignent l'équipier le plus proche, ou celui que l'on regarde. Accusés de réception par joueur : `aks`.
+- Règles : chacun sa mort (pas de CO.dw ni de coPartnerDied) ; points de sauvegarde partagés, sauf boss ; la porte est validée quand tous les présents y sont (coDone3) ; un joueur absent plus de 3,5 s ne bloque personne (`gone`) et rejoint le niveau des autres à son retour (coWatch3).
+- Attente à la porte : coSpec3 fait vivre le niveau autour du joueur regardé (update() s'arrête à coSpecTrig ; die, win, finishWin et coEv sont neutralisés par CO.spec). Flèches ou toucher : changer de joueur.
+- Boss 35, 46, 56 et 61 (CO_SOLO) : chacun mène son combat. Au Forain, après une mort, reprise au début de l'acte le plus avancé atteint par la bande (coSeg).
+- Seuls les événements dsw, dvt et dop (herse du palais) des mécaniques à plusieurs circulent ; « Le portail » et « L'étage à l'envers » n'ont pas de mécanique commune à trois. Bruit, mèche, écho et narrateur : individuels.
+- Tests : `node tests/bande.js` (vraies pages reliées par un faux relais MQTT local, environ une minute). `SHOTS=dossier` enregistre des captures.
+
 ## Routine après chaque modification
-1. node tests/verif.js (doit finir par "Tout est bon").
+1. node tests/verif.js et node tests/bande.js (doivent finir par "Tout est bon").
 2. Copier index.html vers le dépôt GitHub et publier (artifact e160a789-68e3-415d-af74-3cbc33242622, public, titre "Le gamin des toits").
 3. Commit sans identifiant de modèle ni donnée personnelle.
 

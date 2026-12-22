@@ -1,7 +1,7 @@
 {
   "name": "Le gamin des toits",
   "short_name": "Gamin des toits",
-  "description": "Jeu de plateforme troll original, seul ou à deux.",
+  "description": "Jeu de plateforme troll original, seul, à deux ou à trois.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
