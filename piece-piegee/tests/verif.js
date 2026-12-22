@@ -26,7 +26,7 @@ function solve(n,mem,max=20,cap=2400){
     layer=next;if(!layer.length)break;
     if(layer.length>cap){for(let i=layer.length-1;i>0;i--){const j=(rnd()*(i+1))|0;[layer[i],layer[j]]=[layer[j],layer[i]]}layer.length=cap}}
   return{ok:false,morts}}
-const rejoue=(n,mem,p)=>{const a=[];for(let q=p;q;q=q.p)a.unshift(q.a);const S=C.make(n,mem);for(const x of a)for(let i=0;i<HOLD&&!S.over;i++)C.step(S,ACTS[x]);return S.over==='gagne'};
+const rejoue=(n,mem,p)=>{const a=[];for(let q=p;q;q=q.p)a.unshift(q.a);const S=C.make(n,mem);S.mg=Math.min(0,MG);for(const x of a)for(let i=0;i<HOLD&&!S.over;i++)C.step(S,ACTS[x]);return S.over==='gagne'};
 /* Un joueur naïf qui court à droite sans réfléchir ne doit pas gagner */
 const naif=n=>{const S=C.make(n,{});for(let i=0;i<120*9&&!S.over;i++)C.step(S,{l:0,r:1,j:0});return S.over?S.over+(S.why?' ('+S.why+')':''):'bloqué'};
 const VISE={35:w=>Math.abs(w.x-180),36:w=>Math.abs(w.x-188),37:w=>w.y*3+Math.abs(w.x-284),38:w=>w.x>140?1e4:Math.abs(w.x-60)};
