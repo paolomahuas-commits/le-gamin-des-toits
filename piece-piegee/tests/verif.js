@@ -1,5 +1,5 @@
 /* Vérifie que chaque scène est franchissable : un robot explore toutes les commandes possibles, par tranches de 0,1 s,
-   avec des dangers élargis de 3 px (marge de confort). Lancer : node traquenard/tests/verif.js [numéro de scène]. Sans numéro, une scène par processus, en parallèle. */
+   avec des dangers élargis de 3 px (marge de confort). Lancer : node piece-piegee/tests/verif.js [numéro de scène]. Sans numéro, une scène par processus, en parallèle. */
 const C=require('../core.js');
 const ACTS=[[0,1,0],[0,1,1],[0,0,0],[0,0,1],[1,0,0],[1,0,1]].map(([l,r,j])=>({l,r,j}));
 const HOLD=12,MG=3;
@@ -8,11 +8,11 @@ function key(S){const p=S.p;let h=0;const m=v=>{h=Math.imul(h^(v|0),16777619)+1|
   let k=(p.x/9|0)+','+(p.y/9|0)+','+(p.vy/130|0)+','+(p.vx/110|0)+','+(p.g?1:0)+(p.jp?1:0)+S.flip+S.mem.phase+(S.dr.open?1:0);
   for(const v in S.v)if(typeof S.v[v]==='number'&&!/^(nx|vy|ch|w|l0)$/.test(v))m(v.length*7+v.charCodeAt(0)+(v.length>1?S.v[v]:1));
   m(S.dr.x/24);m(S.dr.y/40);if(S.lt){m(S.lt.x/16);m(S.lt.r)}
-  for(const o of S.so){if(o.ax||o.ay||o.k==='herse'||S.tw.length){m(o.x/18);m(o.y/18)}m(o.on?3:5)}
+  for(const o of S.so){if(o.ax||o.ay||o.k==='cloison'||S.tw.length){m(o.x/18);m(o.y/18)}m(o.on?3:5)}
   for(const o of S.hz){if(o.k==='pins')m(o.up*3);else{m(o.x/28);m(o.y/28)}}
   for(const d of S.db)if(d.on){m(d.x/36);m(d.y/36)}
   m(S.so.length);return k+'|'+h}
-function solve(n,mem,max=30,cap=3000){
+function solve(n,mem,max=30,cap=3000){if(cap>900){const r=solve(n,mem,max,900);if(r.ok)return r}
   let s0=C.make(n,mem);s0.mg=MG;let layer=[{S:s0,path:null}],deaths=[];const seen=new Set();
   for(let d=0;d<max*10;d++){
     const next=new Map();
@@ -44,12 +44,12 @@ C.LV.forEach((L,n)=>{
   if((+only|0)!==n+1)return;
   const tag=String(n+1).padStart(2)+' '+L.n.padEnd(24),nv=naive(n);
   if(nv==='gagne'){bad++;console.log(tag,'ERREUR : courir tout droit suffit')}
-  if(L.a===4&&n<18){ // bobines usées : on accumule les morts les plus utiles
-    const free=solve(n,{},14);if(n===16&&free.ok){bad++;console.log(tag,'ERREUR : franchissable sans bobine usée')}
+  if(L.a===4&&n<18){ // pions perdus : on accumule les morts les plus utiles
+    const free=solve(n,{},14);if(n===16&&free.ok){bad++;console.log(tag,'ERREUR : franchissable sans pion perdu')}
     let W=[],r,i=0;for(;i<7;i++){r=solve(n,{tries:i,wrecks:W},14);if(r.ok)break;
       const w=r.deaths.map(C.wreck).filter(Boolean).filter(w=>W.every(o=>Math.abs(o.x-w.x)>20));if(!w.length)break;
       const tgt=n===17?584:1e9;w.sort((a,b)=>Math.abs(a.x-tgt)-Math.abs(b.x-tgt));W=[...W,w[0]]}
-    if(!r.ok){bad++;console.log(tag,'IMPOSSIBLE',W)}else console.log(tag,'ok en',i,'bobine(s) usée(s),',r.t.toFixed(1)+' s,','rejoué :',replay(n,{tries:i,wrecks:W},r.path),'| naïf :',nv);
+    if(!r.ok){bad++;console.log(tag,'IMPOSSIBLE',W)}else console.log(tag,'ok en',i,'pion(s) perdu(s),',r.t.toFixed(1)+' s,','rejoué :',replay(n,{tries:i,wrecks:W},r.path),'| naïf :',nv);
     return}
   if(n===19){for(let f=0;f<4;f++){if(sub&&sub!==f+1)continue;const r=solve(n,{phase:f},16,1500);if(!r.ok)bad++;console.log(tag,'tableau',f+1,r.ok?'ok '+r.t.toFixed(1)+' s, rejoué : '+replay(n,{phase:f},r.path):'IMPOSSIBLE')}return}
   const nb=n<4?3:1,out=[];
