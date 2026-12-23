@@ -6338,7 +6338,7 @@ function ptDraw(){
   for(const b of Object.values(L.beams).sort((p,q)=>p.q.z-q.q.z)){const q=b.q;if(!vis(q.x,q.y,q.w,q.h))continue;const m=ptImg(b.k);if(m)cx.drawImage(m,q.x,q.y,q.w,q.h);else ptRaw(b)}
   /* la poutre où se tient le gamin passe devant les autres */
   for(const k in L.beams){const b=L.beams[k],on=P.alive&&(P.bm||L.lb)==b.k;if(P.bm)L.lb=P.bm;b.fr=clamp(b.fr+(on?.09:-.06),0,1);const m=b.fr>0&&ptImg(b.k);if(m){cx.globalAlpha=b.fr;cx.drawImage(m,b.q.x,b.q.y,b.q.w,b.q.h);cx.globalAlpha=1}}
-  const d=L.door;if(d&&d.alpha>.02){cx.save();const a=d.alpha;glow(L.dx,L.dy-20,70,`rgba(255,205,120,${(.5*a).toFixed(3)})`);const m=flags.ptPart==2&&ptImg('door');if(m){cx.globalAlpha=a;cx.drawImage(m,L.dx-33,L.dy-65,66,70.4)}else{d.hide=false;drawDoor(d);d.hide=true}cx.restore()}if(!P.alive)return;if(flags.ptPart!=2){const a=P.bma||0,hx=P.x+9+Math.sin(a)*15,hy=P.y+P.h-Math.cos(a)*15;glow(hx,hy,52,'rgba(255,226,170,.5)');glow(hx,hy,26,'rgba(255,240,210,.45)')}
+  const d=L.door;if(d&&d.alpha>.02){cx.save();const a=d.alpha;glow(L.dx,L.dy-20,70,`rgba(255,205,120,${(.5*a).toFixed(3)})`);const m=flags.ptPart==2&&ptImg('door');if(m){cx.globalAlpha=a;cx.drawImage(m,L.dx-33,L.dy-65,66,70.4)}else{d.hide=false;drawDoor(d);d.hide=true}cx.restore()}if(!P.alive)return;const a=P.bma||0;if(flags.ptPart!=2){const hx=P.x+9+Math.sin(a)*15,hy=P.y+P.h-Math.cos(a)*15;glow(hx,hy,52,'rgba(255,226,170,.5)');glow(hx,hy,26,'rgba(255,240,210,.45)')}
   /* aiguille d'équilibre, visible seulement quand le gamin vacille */
   const w=P.bm?P.bw||0:0;if(w>.22){const gx=P.x+9+Math.sin(a)*46,gy=P.y+P.h-Math.cos(a)*46-4,c=w>.7?'#ff5a4a':w>.45?'#ffb04a':'#ffe9b8',n=-Math.PI/2+Math.sin(L.t*8.5)*w*1.05;cx.save();cx.globalAlpha=clamp((w-.22)*5,0,1);cx.lineCap='round';cx.lineWidth=5;cx.strokeStyle='rgba(8,10,14,.75)';cx.beginPath();cx.arc(gx,gy,13,-Math.PI*.92,-Math.PI*.08);cx.stroke();cx.lineWidth=2.4;cx.strokeStyle=c;cx.beginPath();cx.arc(gx,gy,13,-Math.PI*.92,-Math.PI*.08);cx.stroke();cx.beginPath();cx.moveTo(gx,gy);cx.lineTo(gx+Math.cos(n)*12,gy+Math.sin(n)*12);cx.stroke();cx.restore()}}
 /* aucun compteur à l'écran : seulement le fond des messages, le sucre qui tombe et le changement d'univers */
@@ -9396,7 +9396,7 @@ function coInit(){
   const m=/^#(cordee|bande)-([A-Za-z0-9]{4,8})$/.exec(location.hash||'');
   if(m){CO.inv=m[2].toUpperCase();CO.want3=m[1]=='bande';duoShow();$('duo').classList.add('inv');$('dCode').value=CO.inv;$('dMsg').textContent=(CO.want3?'Vous êtes invité dans la bande ':'Vous êtes invité dans la cordée ')+CO.inv+'. Indiquez votre prénom, puis rejoignez.';$('dJoin').focus()}}
 
-function loop(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
+function loop(now){requestAnimationFrame(loop);/* demandé d’abord : une erreur plus bas ne fige plus le jeu */const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
   cx.setTransform(DPR,0,0,DPR,0,0);
   if(mode!==lastMode)modeChanged();
   if(mode=='play'){accu+=dt;while(accu>=1/120){update(1/120);accu-=1/120;if(mode!='play')break}}else{time+=dt;accu=0}
@@ -9430,7 +9430,7 @@ function loop(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
     if(mode=='arrive')drawArrive();
     if(mode=='recap')drawRecap(dt);
     if(mode=='end'&&LEVELS[lvl].v2){const last=lvl+1>=LEVELS.length;panel(last?[['Fin de cet aperçu du Volume 2.',20,PALE],['La suite du Volume 2 arrive bientôt.'],['Morts au total : '+deaths],...NEWT(),[TOUCH?'Touchez l’écran : retour au menu':'Une touche : retour au menu',15,'#6c7590']]:[['Morts dans ce niveau : '+levelDeaths,20,PALE],['Morts au total : '+deaths],...NEWT(),[TOUCH?'Touchez l’écran : niveau suivant':'Une touche : niveau suivant',15,'#6c7590']],last?'À suivre…':'Niveau '+ROM[lvl]+' terminé')}else if(mode=='end'&&LEVELS[lvl].bonus)panel([['Vous êtes sorti du chantier. Personne n’y croyait.',20,PALE],['Morts dans ce niveau : '+levelDeaths],['Morts au total : '+deaths],[RC.got?'Vous gardez le casque : nouvelle tenue (bouton Collection).'+(RC.got.includes('crown')?' Et la couronne.':''):'Le casque est rendu. Le chantier reprend lundi.'],[TOUCH?'Touchez l’écran : retour au menu':'Une touche : retour au menu',15,'#6c7590']],'Bonus terminé');else if(mode=='end')panel([['Vous avez traversé toute la ville et battu le Forain.',20,PALE],['Morts au total : '+deaths],['Le narrateur boude encore un peu. Il s’en remettra.'],['Le gamin rentre se coucher. La ville prépare déjà sa revanche.'],[TOUCH?'Touchez l’écran : retour au menu':'Une touche : retour au menu',15,'#6c7590']],'Fin')}
-  gpnDraw(dt);try{musTick()}catch(e){}requestAnimationFrame(loop)}
+  gpnDraw(dt);try{musTick()}catch(e){}}
 coInit();
 requestAnimationFrame(loop);
 /* installation sur l'écran d'accueil et hors ligne : seulement sur la copie GitHub Pages */

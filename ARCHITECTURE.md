@@ -353,3 +353,6 @@ Moteur actuel : `uvScare(x,kind)` (univ.js), `uvScareSnd()` couches grave/medium
 
 ## Mise en ligne : accord permanent (23/12)
 - Après chaque changement du jeu, une fois les contrôles réussis, le mettre en ligne sans redemander : dépôt GitHub (index.html, poutres1.js, poutres2.js, tests, ARCHITECTURE.md) et artifact (index.html, poutres1.js, poutres2.js). Cet accord ne vaut que pour le jeu.
+
+## Boucle de jeu et erreurs (blocage du 23/12)
+- « Les poutres » figeait quand le gamin vacillait (variable hors portée dans ptDraw). loop() demande désormais l'image suivante en premier : une erreur ne fige plus tout le jeu. Contrôle dans tests/verif.js (les poutres). Vérifier les variables non définies avec eslint (règle no-undef) après un gros changement.

@@ -352,4 +352,8 @@ const zones=()=>{const z=[];for(const s of G.L.spikes){if(s.dir!=='up'||s.fake)c
     ok('Commandes : migration des anciennes cases, ajout clavier avec liste puis touche, enregistrement automatique, limite de cases',/"s":"p","a":"restart","b":2/.test(r.mig)&&r.noPadx&&r2.menu&&r2.bind=='xk'&&r2.row=='kjloKeyF'&&r2.saved&&r2.bound&&r2.max<=3&&p.__e.length==0,JSON.stringify([r,r2])+' '+p.__e.slice(0,2).join('|'))}
   {const p=await page();const r=await p.evaluate(()=>{const G=__G,o={};G.CO.code='T';G.coBegin(5);G.CO.hold=false;for(let i=0;i<500;i++)G.step(1/120);G.cAct({a:'wave'},true);o.em=G.coState().em;for(let i=0;i<500;i++)G.step(1/120);o.off=G.coState().em;return o});
     ok('Commandes : l’animation est transmise au partenaire en duo',r.em==2&&r.off==0&&p.__e.length==0,JSON.stringify(r)+' '+p.__e.slice(0,2).join('|'))}
+  /* les poutres : le gamin vacille (aiguille d'équilibre) sans que le dessin plante */
+  {const p=await page();for(const part of [1,2]){await p.evaluate(part=>{const G=__G;G.start(69);G.skip();G.god=true;if(part==2){G.flags.ptPart=2;G.respawn()}},part);await p.waitForTimeout(1200);
+      await p.evaluate(async()=>{const G=__G;for(let i=0;i<30;i++){const L=G.L,b=L.beams[L.ord[0]];G.P.bm=b.k;G.P.bt=.5;G.P.bw=.8;await new Promise(r=>setTimeout(r,30))}})}
+    ok('Les poutres : le gamin vacille sans planter le jeu',p.__e.length==0,p.__e.slice(0,2).join(' | '))}
   await b.close();console.log(fails.length?'\n'+fails.length+' échec(s)':'\nTout est bon');process.exit(fails.length?1:0)})();
