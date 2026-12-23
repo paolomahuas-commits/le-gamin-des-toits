@@ -2587,7 +2587,7 @@ cv.addEventListener('pointerdown',e=>{if(mode!='play'||!DUOVT||DUOVT.mine||DUOVT
   for(let i=0;i<3;i++){const b=VT_BOX(i);if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){duoVoteSend(i+1);e.stopImmediatePropagation();return}}},true);
 const DUOADD={
  /* Le palais : deux plaques à tenir ensemble pour ouvrir la herse. */
- 'Le palais':()=>{const gate=S(71,11,.8,3,{kind:'wall'}),pl=[60*T,65*T],pw=1.8*T;let open=!!(CO.tri&&flags.herse),hold=0;const pr=[0,0];if(open){gate.y=14*T;gate.on=false}
+ 'Le palais':()=>{const gate=S(71,11,.8,3,{kind:'wall'}),pl=[60*T,66*T],pw=1.8*T;let open=!!(CO.tri&&flags.herse),hold=0;const pr=[0,0];if(open){gate.y=14*T;gate.on=false}
    const opn=rem=>{if(open)return;open=true;if(CO.tri){flags.herse=1;if(!rem)coEv('dop')}sfx('win');tw(gate,'y',14*T,.9,'io');after(1,()=>{gate.on=false})};if(CO.tri)L.duoEv=e=>{if(e[1]=='dop')opn(true)};
    sign(57.5,11.3,'Deux plaques. Deux personnes. Pas de raccourci.');
    addTick(dt=>{if(open)return;for(let i=0;i<2;i++)pr[i]=duoMeOn(pl[i],pl[i]+pw,14*T)||(CO.tri?coAnyOn(pl[i],pl[i]+pw,14*T):duoGhOn(pl[i],pl[i]+pw,14*T))?1:0;
@@ -3032,6 +3032,10 @@ function snapCam(){const t=camT();cam.x=t.x;cam.y=t.y}
 
 /* ---------- physics ---------- */
 const ov=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+/* appui : il faut au moins un pied sur la plateforme (pieds dessinés à PIED px du milieu) ; à cheval sur une fente plus étroite que lui, il tient aussi */
+const PIED=3.5;
+function aPied(p,s,bas){const c=p.x+p.w/2;if(c+PIED>s.x&&c-PIED<s.x+s.w)return true;const d=c<s.x,y=bas?s.y+s.h:s.y;
+  for(const q of L.solids){if(q===s||!act(q)||Math.abs((bas?q.y+q.h:q.y)-y)>1)continue;if(d?q.x+q.w<=s.x&&q.x+q.w>p.x:q.x>=s.x+s.w&&q.x<p.x+p.w)return true}return false}
 const act=s=>s.on&&!s.fake&&!s.tw&&!s.bOff&&!s.shyOff&&!(s.fall&&s.vy>200)&&(s.alpha>=.5||s.shy);
 function update(dt){
   if(CO.on){if(coFreeze(dt))return;coGhost(dt);coBossStep(dt)}
@@ -3148,8 +3152,8 @@ function update(dt){
   // y axis
   const wasG=P.ground,oy=P.y,vyb=P.vy;P.ground=false;P.on=null;P.y+=(P.vy+CO.py)*dt;
   for(const s of L.solids){if(!act(s)||!ov(P,s))continue;if(s.soft&&!(g>0&&oy+P.h<=s.y+7&&P.vy>=0))continue;
-    if(oy+P.h<=s.y+7){P.y=s.y-P.h;if(s.lp&&g>0&&vyb>120){lpLaunch(s);continue}if(s.tr&&g>0&&vyb>120&&!keys.down){P.vy=-Math.max(560,Math.min(720*Math.sqrt(s.tr),Math.sqrt(4400*(s.y-T))));P.tb=true;P.full=true;P.fly=false;P.sx=.78;P.sy=1.3;sfx('boing');s.bn=.25;for(let i=0;i<6;i++)parts.push({x:P.x+P.w/2,y:s.y,vx:(Math.random()-.5)*160,vy:-Math.random()*90,s:2,life:.35,c:'#7ef0ff'});continue}if(P.vy>0)P.vy=0;if(g>0){P.ground=true;P.on=s}}
-    else if(oy>=s.y+s.h-7){P.y=s.y+s.h;if(P.vy<0)P.vy=0;if(g<0){P.ground=true;P.on=s}}}
+    if(oy+P.h<=s.y+7){if(g>0&&!aPied(P,s))continue;P.y=s.y-P.h;if(s.lp&&g>0&&vyb>120){lpLaunch(s);continue}if(s.tr&&g>0&&vyb>120&&!keys.down){P.vy=-Math.max(560,Math.min(720*Math.sqrt(s.tr),Math.sqrt(4400*(s.y-T))));P.tb=true;P.full=true;P.fly=false;P.sx=.78;P.sy=1.3;sfx('boing');s.bn=.25;for(let i=0;i<6;i++)parts.push({x:P.x+P.w/2,y:s.y,vx:(Math.random()-.5)*160,vy:-Math.random()*90,s:2,life:.35,c:'#7ef0ff'});continue}if(P.vy>0)P.vy=0;if(g>0){P.ground=true;P.on=s}}
+    else if(oy>=s.y+s.h-7){if(g<0&&!aPied(P,s,1))continue;P.y=s.y+s.h;if(P.vy<0)P.vy=0;if(g<0){P.ground=true;P.on=s}}}
   if(!P.ground&&P.vy>0&&g>0)for(const l of L.lines){if(!l.bounce)continue;const cxp=P.x+P.w/2;if(cxp>l.x0+3&&cxp<l.x1-3&&oy+P.h<=l.y+1&&P.y+P.h>=l.y){
     const hi=keys.jump||time-(P.jt||-9)<.3;P.y=l.y-P.h;P.vy=-(hi?1150:950);P.tb=hi;P.lb=hi?0:.22;P.full=true;P.fly=false;l.sag=Math.min(18,6+vyb*.012);l.sv=0;l.bx=clamp(cxp,l.x0+20,l.x1-20);sfx('boing');P.sx=.78;P.sy=1.3;break}}
   if(P.ground&&P.on&&g>0){const s0=P.on,ls=L.safe||(L.safe=[]),lt=ls[ls.length-1];if(!lt||levelTime-lt.t>.1)ls.push({s:s0,sx:s0.x,sy:s0.y,dx:clamp(P.x-s0.x,0,Math.max(0,s0.w-P.w)),t:levelTime});if(ls.length>40)ls.shift()}if(P.ground){P.coy=(bonOn('gants')?.18:.1)*TN.bord;P.fly=false;if(!wasG&&!L.def.swim){P.sx=1.25;P.sy=.78;sfx('land');stepSnd(1);if(Math.abs(vyb)>520)dust(7,1);else if(Math.abs(vyb)>150)dust(3,.5);
@@ -3160,7 +3164,7 @@ function update(dt){
     if(onTin&&!P.tip&&Math.abs(P.vx)>20)addNoise(dt*119*Math.max(Math.abs(P.vx),130)/260);else if(!(CO.on&&performance.now()-CO.pNtT<350))L.noise=Math.max(0,L.noise-dt*20);if(L.noise>=noiseCap())wake()}
   if(L.learnZ&&P.ground){const tx=Math.floor((P.x+P.w/2)/T),inZ=tx>=L.learnZ[0]&&tx<=L.learnZ[1];if(!wasG&&inZ)L.landings.push(tx);if(Math.abs(P.vx)<15){L.stillT=(L.stillT||0)+dt;if(L.stillT>.35&&inZ&&L.landings[L.landings.length-1]!==tx)L.landings.push(tx)}else L.stillT=0}
   if(Q){Q.x=P.x;Q.coy-=dt;Q.vy=clamp(Q.vy-2200*dt,-950,950);const qo=Q.y;Q.y+=Q.vy*dt;Q.ground=false;
-    for(const s of L.solids){if(!s.tw||!s.on||!ov(Q,s))continue;if(qo>=s.y+s.h-7){Q.y=s.y+s.h;if(Q.vy<0)Q.vy=0;Q.ground=true}else if(qo+Q.h<=s.y+7){Q.y=s.y-Q.h;if(Q.vy>0)Q.vy=0}}
+    for(const s of L.solids){if(!s.tw||!s.on||!ov(Q,s))continue;if(qo>=s.y+s.h-7){if(!aPied(Q,s,1))continue;Q.y=s.y+s.h;if(Q.vy<0)Q.vy=0;Q.ground=true}else if(qo+Q.h<=s.y+7){Q.y=s.y-Q.h;if(Q.vy>0)Q.vy=0}}
     if(Q.ground)Q.coy=.1;Q.sx+=(1-Q.sx)*Math.min(1,dt*14);Q.sy+=(1-Q.sy)*Math.min(1,dt*14);
     if(Q.y<-60){die(0,{t:'twin'});return}const qb={x:Q.x+3,y:Q.y+3,w:Q.w-6,h:Q.h-6};for(const s of L.spikes){if(!s.tw||s.out<.5)continue;if(spikeHit(qb,s)){die(0,{t:'twin'});return}}}
   P.sx+=(1-P.sx)*Math.min(1,dt*14);P.sy+=(1-P.sy)*Math.min(1,dt*14);
@@ -6200,7 +6204,7 @@ function piston(x,w,top,rest,floor,o={}){const q={x:x*T,w:w*T,top:top*T,rest:res
   return q}
 function glassPair(x,y,real,w=1.7,gap=1){const a=Pl(x,y,w,{glass:true}),b=Pl(x+w+gap,y,w,{glass:true});crumble(real?b:a,.02);return[a,b]}
 function pad(x,gy,w=1.6){const q={x:x*T,y:gy*T,w:w*T};(L.pads=L.pads||[]).push(q);
-  if(!L.padOn){L.padOn=1;addTick(dt=>{L.pads.forEach(p=>{p.sq=Math.max(0,(p.sq||0)-dt*5)});if(!P.alive)return;for(const p of L.pads){if(P.vy>=0&&P.x+P.w>p.x&&P.x<p.x+p.w&&P.y+P.h>=p.y-6&&P.y+P.h<=p.y+14){P.vy=-1075;P.ground=false;P.full=true;p.sq=1;sfx('pop')}}});
+  if(!L.padOn){L.padOn=1;addTick(dt=>{L.pads.forEach(p=>{p.sq=Math.max(0,(p.sq||0)-dt*5)});if(!P.alive)return;for(const p of L.pads){if(P.vy>=0&&P.x+P.w/2+PIED>p.x&&P.x+P.w/2-PIED<p.x+p.w&&P.y+P.h>=p.y-6&&P.y+P.h<=p.y+14){P.vy=-1075;P.ground=false;P.full=true;p.sq=1;sfx('pop')}}});
     addDraw(()=>{for(const p of L.pads){const k=p.sq||0;cx.fillStyle='#10141a';cx.fillRect(p.x,p.y-6+k*5,p.w,6);cx.fillStyle='#c9a227';cx.fillRect(p.x+2,p.y-10+k*7,p.w-4,5);cx.fillStyle='#14171b';for(let i=0;i<p.w-6;i+=10)cx.fillRect(p.x+4+i,p.y-10+k*7,4,5);cx.strokeStyle='#6b7782';cx.lineWidth=2;cx.beginPath();cx.moveTo(p.x+6,p.y-6);cx.lineTo(p.x+p.w/2,p.y-6+k*4);cx.lineTo(p.x+p.w-6,p.y-6);cx.stroke()}})}
   return q}
 function runKit(o){const secs=o.secs;L.def.dr={at:secs.map(s=>s.x)};const nsec=secs.length;L.drSec=0;
@@ -6280,7 +6284,7 @@ const PT_ORD=[1,2,3,10,8,5,17,13,6,7,12,16,4,14,11,9,15],PT_END=.06,PT_SEE=96; /
 function ptInit(){const n2=flags.ptPart==2,A=ptSet(n2?2:1),B=L.beams={};L.bi=0;L.ord=n2&&A?A.ord:PT_ORD;L.end=n2&&A?A.end:PT_END;if(!A)return;if(n2){L.ww=A.W/T;L.wh=A.H/T}
   for(const k in A.beams){const q=A.beams[k],n=Math.hypot(q.b[0]-q.a[0],q.b[1]-q.a[1]);let ux=(q.b[0]-q.a[0])/n,uy=(q.b[1]-q.a[1])/n;const nx=uy,ny=-ux;
     B[k]={k:+k,q,n,ux,uy,nx,ny,ax:q.a[0]+nx*q.th/2,ay:q.a[1]+ny*q.th/2,ang:Math.atan2(uy,ux),seg:q.seg,th:q.th,cd:0,fr:0,tip:q.tip||0,cone:q.cone||0,col:q.col||'#d9c39a'}}}
-const ptIn=(b,t)=>t>=-7/b.n&&t<=1+7/b.n,ptSh=(b,t)=>{if(!b.tip)return 0;const s=(b.tip>0?1-t:t)*b.n;return s<b.cone?b.th*.46*(1-Math.max(0,s)/b.cone):0},ptAt=(b,t)=>{const h=ptSh(b,t);return[b.ax+b.ux*b.n*t-b.nx*h,b.ay+b.uy*b.n*t-b.ny*h]};
+const ptIn=(b,t)=>t>=-PIED/b.n&&t<=1+PIED/b.n,ptSh=(b,t)=>{if(!b.tip)return 0;const s=(b.tip>0?1-t:t)*b.n;return s<b.cone?b.th*.46*(1-Math.max(0,s)/b.cone):0},ptAt=(b,t)=>{const h=ptSh(b,t);return[b.ax+b.ux*b.n*t-b.nx*h,b.ay+b.uy*b.n*t-b.ny*h]};
 const ptT=(b,x,y)=>((x-b.ax)*b.ux+(y-b.ay)*b.uy)/b.n,ptD=(b,x,y)=>(x-b.ax)*b.nx+(y-b.ay)*b.ny+ptSh(b,clamp(ptT(b,x,y),0,1));
 function ptPlace(b){const[x,y]=ptAt(b,P.bt);P.x=x-P.w/2;P.y=y-P.h}
 function ptOff(b,cd){b.cd=cd;P.bm=0;P.ground=false;P.coy=0}
@@ -6316,7 +6320,7 @@ function ptPose(b,dt){P.ground=true;P.vy=0;P.ph+=Math.abs(P.bv)*dt*.055;const a=
 /* en l'air : les pieds se posent sur le dessus d'une poutre */
 function beamLand(ox,oy){if(!P.alive||P.bm)return;const B=L.beams,dx=P.x-ox,dy=P.y-oy;let best=null;
   /* trois points sous les pieds : milieu, talon, pointe ; monter ou descendre ne change rien */
-  for(const k in B){const b=B[k];if(b.cd>0)continue;for(const o of[0,-5,5]){const x1=P.x+9+o,y1=P.y+P.h,d0=ptD(b,x1-dx,y1-dy),d1=ptD(b,x1,y1);if(!(d0>=-6&&d1<=0&&d1<d0-.001))continue;const t=ptT(b,x1,y1);if(!ptIn(b,t))continue;
+  for(const k in B){const b=B[k];if(b.cd>0)continue;for(const o of[0,-PIED,PIED]){const x1=P.x+9+o,y1=P.y+P.h,d0=ptD(b,x1-dx,y1-dy),d1=ptD(b,x1,y1);if(!(d0>=-6&&d1<=0&&d1<d0-.001))continue;const t=ptT(b,x1,y1);if(!ptIn(b,t))continue;
       const pr=(L.ord.indexOf(b.k)==L.bi+1?2:0)+(o?0:1);if(!best||pr>best.pr)best={b,t:clamp(t,0,1),pr,imp:-(P.vx*b.nx+P.vy*b.ny)};break}}
   if(best)ptGrab(best.b,best.t,best.imp)}
 function ptTick(dt){const B=L.beams;ptPre();if(coTwo()&&P.alive&&!CO.hold&&flags.ptPart!=2&&ptMate())ptPass();

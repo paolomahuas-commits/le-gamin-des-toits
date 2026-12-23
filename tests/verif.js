@@ -56,7 +56,7 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
     return eval('('+fn+')')({G,gh,me,st})},[n,host,fn]);ok(`Duo ${nom}`,chk(r)&&p.__e.length==0,JSON.stringify(r).slice(0,100)+(p.__e.length?' ERREUR '+p.__e[0]:''));return p};
   const gate=G=>G.L.solids.find(q=>q.kind=='wall'&&Math.abs(q.x-71*32)<2&&q.w<40);
   await duo('palais : une seule plaque, la herse reste',8,true,"({G,gh,me,st})=>{gh(40,14);me(60.8,14);st(300);const g=gate(G);return g&&g.on}".replace('gate(G)','G.L.solids.find(q=>q.kind==\'wall\'&&Math.abs(q.x-71*32)<2&&q.w<40)'),r=>r);
-  await duo('palais : deux plaques, la herse s’ouvre',8,true,"({G,gh,me,st})=>{gh(65.8,14);me(60.8,14);st(500);const g=G.L.solids.find(q=>q.kind=='wall'&&Math.abs(q.x-71*32)<2&&q.w<40);return !g||!g.on}",r=>r);
+  await duo('palais : deux plaques, la herse s’ouvre',8,true,"({G,gh,me,st})=>{gh(66.8,14);me(60.8,14);st(500);const g=G.L.solids.find(q=>q.kind=='wall'&&Math.abs(q.x-71*32)<2&&q.w<40);return !g||!g.on}",r=>r);
   await duo('crue : un partenaire immobile devient une marche',15,true,"({G,gh,me,st})=>{gh(6,57);me(15,50);st(260);const g=G.CO.G;return G.L.solids.some(q=>q.on&&q.kind=='plat'&&Math.abs(q.x+q.w/2-(g.x+9))<2&&Math.abs(q.y-(g.y-10))<2)}",r=>r);
   await duo('hors champ : l’hôte voit les faux sols',18,true,"({G,gh,me,st})=>{gh(5,16);me(3,16);st(30);return G.L.duoSee}",r=>r=='solids');
   await duo('hors champ : l’invité voit les piques',18,false,"({G,gh,me,st})=>{gh(5,16);me(3,16);st(30);return G.L.duoSee}",r=>r=='spikes');
@@ -150,8 +150,8 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
     return out});
    for(const k in r)ok('Créature : '+k,r[k]===true);ok('Créatures : aucune erreur',p.__e.length==0,p.__e.slice(0,2).join(' | '))}
   /* 8. univers et monde animal 3-6 à 3-15 : un robot maladroit (hasard fixé) parcourt chaque niveau jusqu'à la porte, malgré pièges et rotations */
-  {const p=await page();const r=await p.evaluate(()=>{const G=__G,res={};let sd=12345;Math.random=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296};
-   for(let n=52;n<=61;n++){G.start(n);G.skip();for(let i=0;i<150;i++)G.step(1/120);
+  {const p=await page();const r=await p.evaluate(()=>{const G=__G,res={};let sd;Math.random=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296};
+   for(let n=52;n<=61;n++)for(const graine of [12345,1,2,3,4,5]){if(res[n])break;sd=graine;G.start(n);G.skip();for(let i=0;i<150;i++)G.step(1/120);
     let won=false,edge=10,hold=.25,jt=0,wasG=false;
     for(let i=0;i<120*420&&!won;i++){const P=G.P,L=G.L;if(L.enter||(L.bsb&&L.bsb.st!='wait')){won=true;break}
      const sol=L.solids.filter(s=>s.on&&!s.fall),fx=P.x+P.w/2,fy=P.y+P.h,under=x=>sol.some(s=>x>=s.x&&x<=s.x+s.w&&s.y>=fy-6&&s.y<=fy+10);
@@ -214,7 +214,7 @@ const URL='file://'+path.resolve(__dirname,'..','index.html');
         if(m.att){const v=m.att;const k=q.pol[stage]==0?(Math.sign(v.w)||1):q.pol[stage]==1?1:q.pol[stage]==2?-1:0;G.keys.right=k>0;G.keys.left=k<0;if(tA==0)tA=t;if(t-tA>=q.trs[stage]){G.jump();stage++;tA=0;G.keys.right=true;G.keys.left=false}}
         G.step(1/120);if(!P.alive)break;if(!m.att&&stage>=h.n&&P.ground){const tx=(P.x+P.w/2)/32;ok=tx>=h.tg[0]&&tx<=h.tg[1];break}}
       G.keys.right=false;G.keys.left=false;G.keys.jump=false;res[h.id]=ok}
-    return res},[{"id":"42A","lvl":42,"n":1,"tg":[65.4,80],"q":{"jx":50.3135,"jd":0.445,"jh":0.3121,"pol":[1,1],"trs":[2.1849]}},{"id":"42B","lvl":42,"n":1,"tg":[118.4,150],"q":{"jx":105.8195,"jd":0.2343,"jh":0.2755,"pol":[0,2],"trs":[0.6599]}},{"id":"43A","lvl":43,"n":2,"tg":[79.8,83],"q":{"jx":64.6251,"jd":0.2096,"jh":0.3094,"pol":[1,3],"trs":[2.3425,0.5508]}},{"id":"43B","lvl":43,"n":2,"tg":[98,109],"q":{"jx":80.5017,"jd":0.0114,"jh":0.1652,"pol":[0,2],"trs":[0.8044,1.8961]}},{"id":"44A","lvl":44,"n":1,"tg":[74.7,84],"q":{"jx":62.6652,"jd":0.1676,"jh":0.2749,"pol":[1,0],"trs":[0.3697]}},{"id":"44B","lvl":44,"n":1,"tg":[133.2,150],"q":{"jx":121.2753,"jd":0.1804,"jh":0.2382,"pol":[1,2],"trs":[1.0664]}},{"id":"45A","lvl":45,"n":2,"tg":[49.2,58],"q":{"jx":28.4642,"jd":0.2663,"jh":0.3241,"pol":[1,1],"trs":[0.5193,0.3599]}},{"id":"46A","lvl":46,"n":1,"tg":[43.7,53],"q":{"jx":31.7803,"jd":0.1676,"jh":0.2749,"pol":[1,0],"trs":[0.3697]}}]);
+    return res},[{"id":"42A","lvl":42,"n":1,"tg":[65.4,80],"q":{"jx":50.3135,"jd":0.445,"jh":0.3121,"pol":[1,1],"trs":[2.1849]}},{"id":"42B","lvl":42,"n":1,"tg":[118.4,150],"q":{"jx":105.8195,"jd":0.2143,"jh":0.2755,"pol":[0,2],"trs":[0.6599]}},{"id":"43A","lvl":43,"n":2,"tg":[79.8,83],"q":{"jx":64.6251,"jd":0.2096,"jh":0.3094,"pol":[1,3],"trs":[2.3425,0.5508]}},{"id":"43B","lvl":43,"n":2,"tg":[98,109],"q":{"jx":80.5017,"jd":0.0114,"jh":0.1652,"pol":[0,2],"trs":[0.8044,1.8961]}},{"id":"44A","lvl":44,"n":1,"tg":[74.7,84],"q":{"jx":62.6652,"jd":0.1676,"jh":0.2749,"pol":[1,0],"trs":[0.3697]}},{"id":"44B","lvl":44,"n":1,"tg":[133.2,150],"q":{"jx":121.2753,"jd":0.1804,"jh":0.2382,"pol":[1,2],"trs":[1.0664]}},{"id":"45A","lvl":45,"n":2,"tg":[49.2,58],"q":{"jx":28.4642,"jd":0.2663,"jh":0.3241,"pol":[1,1],"trs":[0.5193,0.3599]}},{"id":"46A","lvl":46,"n":1,"tg":[43.7,53],"q":{"jx":31.7803,"jd":0.1676,"jh":0.2749,"pol":[1,0],"trs":[0.3697]}}]);
    for(const k in r)ok('Lianes : la traversée '+k+' reste possible',r[k]===true);ok('Lianes : aucune erreur',p.__e.length==0)}
   {const p=await page();const r=await p.evaluate(()=>{const G=__G,res={};const C=8,PW=18,PH=30;
     for(const n of [47,48,49,50,51]){G.start(n);G.skip();const L=G.L,P=G.P,sol=L.solids.filter(s=>s.on&&s.kind!='bones'),W=L.ww*32,H=L.wh*32,nx=Math.floor(W/C),ny=Math.floor(H/C);

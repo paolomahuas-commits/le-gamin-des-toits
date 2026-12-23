@@ -29,7 +29,7 @@ const V=process.argv.slice(2),veut=V.length?V:['seul','deux','trois'],SHOT=proce
     if(SHOT)await B.screenshot({path:SHOT+'/c_deux.png'});
     await meurt(B);await dors(1500);ok('Deux : après une chute, les deux restent dans le monde gourmand',await tous(l,()=>__G.P.alive&&!__G.CO.hold&&__G.flags.ptPart==2,null,9000),await Promise.all(l.map(etat)));
     await poutres(A,2);await jusque(A,()=>__G.mode!='play',null,4000);await poutres(B,2);ok('Deux : fin commune',await tous(l,()=>__G.mode=='end'||__G.mode=='coEnd'||!document.getElementById('coEnd').hidden,null,12000),await Promise.all(l.map(etat)))},
-  trois:async()=>{const t=await trio(b,errs,60),{A,B,C,l,va}=t,es=()=>Promise.all(l.map(etat));ok('Trois : départ de « La faux »',await va(67));await tous(l,()=>__G.flags.drGo,null,8000);await dors(300);
+  trois:async()=>{const t=await trio(b,errs,60),{A,B,C,l,va}=t,es=()=>Promise.all(l.map(etat));ok('Trois : départ de « La faux »',await va(67));await tous(l,()=>__G.flags.drGo,null,8000);await dors(2000);/* passé les 4 premières secondes, un point reçu ne déplace plus personne */
     if(SHOT){await pose(B,5,16);await pose(C,7,16);await dors(500);await A.screenshot({path:SHOT+'/c_faux.png'})}
     await pose(A,82.5,16);await dors(700);await meurt(B);await jusque(B,()=>__G.P.alive&&__G.CO.rs>0,null,5000);await dors(300);const e1=await es();ok('Trois : après une chute, retour au point atteint par la bande, pour ce joueur seulement',e1[1].x>70&&e1[2].x<20,e1);
     await depasse(C);await dors(500);const e2=await es();ok('Trois : objectif dépassé par un joueur, il repart seul au début',e2[2].fail>0&&e2[2].x<12&&!e2[0].fail&&!e2[1].fail&&e2[0].x>70,e2);

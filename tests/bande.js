@@ -100,7 +100,7 @@ const dors=ms=>new Promise(r=>setTimeout(r,ms));
   for(const n of [46,61]){const r=await choisit(n);await dors(500);const m=await Promise.all([A,B,D].map(p=>p.evaluate(()=>__G.coLead())));ok('Boss du niveau '+n+' : un seul meneur pour les trois',r&&m.filter(Boolean).length==1&&errs.length==0,JSON.stringify(m)+errs.join('|'))}
   /* Le palais : la herse */
   const pal=await A.evaluate(()=>__G.LEVELS.findIndex(l=>l.name=='Le palais'));await choisit(pal);
-  await pose(A,60.6*32,14*32-30);await pose(B,65.6*32,14*32-30);await dors(1500);const hs=await Promise.all([A,B,D].map(p=>p.evaluate(()=>!!__G.flags.herse)));ok('Le palais : deux joueurs sur les plaques ouvrent la herse pour les trois',hs.every(Boolean),JSON.stringify(hs));
+  await pose(A,60.6*32,14*32-30);await pose(B,66.6*32,14*32-30);await dors(1500);const hs=await Promise.all([A,B,D].map(p=>p.evaluate(()=>!!__G.flags.herse)));ok('Le palais : deux joueurs sur les plaques ouvrent la herse pour les trois',hs.every(Boolean),JSON.stringify(hs));
   await D.evaluate(()=>{__G.god=false;__G.die({t:'spike'})});await dors(1700);ok('Le palais : la herse reste ouverte après une mort',await D.evaluate(()=>!__G.L.solids.some(s=>s.kind=='wall'&&s.on&&Math.abs(s.x-71*32)<2&&s.y<13*32)));
   /* fin */
   await A.evaluate(()=>{__G.CO.ph=1});await choisit(35);await Promise.all([A,B,D].map(p=>p.evaluate(()=>__G.fw())));const fin=await tous([A,B,D],()=>__G.mode=='coend',null,15000);const tb=await A.evaluate(()=>document.getElementById('ceG').textContent);ok('Fin : tableau des trois joueurs',fin&&/Vous/.test(tb)&&/Bob/.test(tb)&&/Dan/.test(tb)&&!/corde/i.test(tb),tb);if(SHOT)await A.screenshot({path:SHOT+'/fin.png'});
