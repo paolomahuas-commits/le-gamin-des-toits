@@ -356,3 +356,6 @@ Moteur actuel : `uvScare(x,kind)` (univ.js), `uvScareSnd()` couches grave/medium
 
 ## Boucle de jeu et erreurs (blocage du 23/12)
 - « Les poutres » figeait quand le gamin vacillait (variable hors portée dans ptDraw). loop() demande désormais l'image suivante en premier : une erreur ne fige plus tout le jeu. Contrôle dans tests/verif.js (les poutres). Vérifier les variables non définies avec eslint (règle no-undef) après un gros changement.
+
+## Accès direct d'essai aux poutres
+- Ajouter #poutres (première partie) ou #poutres2 (monde gourmand) à l'adresse ouvre le niveau 3-23 directement (copie GitHub Pages).
