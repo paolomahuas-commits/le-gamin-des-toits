@@ -367,3 +367,9 @@ Moteur actuel : `uvScare(x,kind)` (univ.js), `uvScareSnd()` couches grave/medium
 ## Écran Commandes : navigation et nouvelles actions (24/12)
 - Deux colonnes (hpNav) : gauche/droite changent de colonne ; les boutons du bas sont sélectionnables (Réinitialiser ; Ajouter une case puis Vibration). Gauche depuis la colonne clavier : page Aide.
 - Actions ajoutées aux cases : Comment jouer, Collection. La croix « haut » ne valide plus hors jeu. Non testé avec une vraie manette.
+
+## Manette dans les écrans (24/12)
+- Les touches simulées sont envoyées à document.body, pas à window : sinon la règle générale passe avant les écrans qui capturent (A fermait « Comment jouer »).
+- Hors jeu : A/B = valider, X/Y = Entrée, stick haut actif. HP.hold : attendre le relâchement après une capture de bouton.
+- UIF (uiSet) : boutons du bas et onglet des volumes au curseur ; collection : collMove/collOk (onglets, objets, Retour). Vraie manette non testée.
+- Raccourci « trois Espace en 2 s = menu » (SPX) : coupé sur la page Commandes et quand un bouton du bas est visé.
