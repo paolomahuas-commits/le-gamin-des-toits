@@ -363,3 +363,7 @@ Moteur actuel : `uvScare(x,kind)` (univ.js), `uvScareSnd()` couches grave/medium
 ## Les poutres : porte ouverte dès le départ (23/12)
 - Aucune poutre obligatoire : la difficulté est de trouver la porte (toujours visible seulement de près). Remplace « à demi visible et fermée » et « Il manque n poutres ». L'indice de poussière suit toujours PT_ORD.
 - Au bout d'une poutre, on la quitte 0,3 s (cd) : sinon le talon se raccrochait et le gamin tremblait sur place.
+
+## Écran Commandes : navigation et nouvelles actions (24/12)
+- Deux colonnes (hpNav) : gauche/droite changent de colonne ; les boutons du bas sont sélectionnables (Réinitialiser ; Ajouter une case puis Vibration). Gauche depuis la colonne clavier : page Aide.
+- Actions ajoutées aux cases : Comment jouer, Collection. La croix « haut » ne valide plus hors jeu. Non testé avec une vraie manette.

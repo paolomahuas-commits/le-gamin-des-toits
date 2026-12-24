@@ -366,4 +366,10 @@ const zones=()=>{const z=[];for(const s of G.L.spikes){if(s.dir!=='up'||s.fake)c
       r.push(await p.evaluate(()=>{const G=__G,L=G.L,P=G.P,K=G.keys,bad=[];for(const k in L.beams)for(const end of[0,1]){const b=L.beams[k],dir=Math.abs(b.ux)<.05?1:(end?1:-1)*Math.sign(b.ux);for(const x in L.beams)L.beams[x].cd=0;K.left=K.right=false;P.bm=b.k;P.bt=end?.9:.1;P.bv=0;P.bw=0;P.vx=P.vy=0;P.ground=true;K[dir>0?'right':'left']=true;
           let re=0,prev=b.k,left=false;for(let i=0;i<240;i++){G.step(1/120);if(P.bm!=b.k)left=true;else if(left&&prev!=b.k)re++;prev=P.bm}K.left=K.right=false;if(re>1)bad.push(k+':'+end+':'+re)}return bad}))}
     ok('Les poutres : aucun tremblement au bout des poutres',!r[0].length&&!r[1].length&&p.__e.length==0,JSON.stringify(r))}
+  /* commandes : navigation en deux colonnes jusqu'aux boutons, actions Comment jouer et Collection */
+  {const p=await page();await p.evaluate(()=>{__G.setMode('help')});await p.waitForTimeout(800);await p.keyboard.press('ArrowRight');await p.waitForTimeout(400);await p.evaluate(()=>{__G.HP.sel=0});const s=[];
+    for(const k of ['ArrowRight','ArrowDown','ArrowDown','ArrowDown','ArrowDown','ArrowRight','ArrowLeft','ArrowLeft','ArrowUp','ArrowRight','ArrowLeft','ArrowLeft']){await p.keyboard.press(k);await p.waitForTimeout(60);s.push(await p.evaluate(()=>__G.HP.pg?__G.HP.sel:'aide'))}
+    ok('Commandes : flèches entre les colonnes, Ajouter une case et Vibration',s.join()=='5,6,7,8,10,11,10,9,4,8,3,aide',s.join());
+    const r=await p.evaluate(async()=>{const G=__G,o=[],w=()=>new Promise(r=>setTimeout(r,80)),go=async a=>{const x={a};G.cAct(x,true);G.cAct(x,false);await w();o.push(G.mode)};G.setMode('title');await w();await go('help');await go('help');await go('coll');await go('coll');G.start(1);G.skip();G.setMode('play');await w();await go('coll');await go('coll');await go('help');return o});
+    ok('Commandes : actions Comment jouer et Collection',r.join()=='help,title,coll,title,coll,play,pause'&&p.__e.length==0,r.join()+' '+p.__e.slice(0,2).join('|'))}
   await b.close();console.log(fails.length?'\n'+fails.length+' échec(s)':'\nTout est bon');process.exit(fails.length?1:0)})();
