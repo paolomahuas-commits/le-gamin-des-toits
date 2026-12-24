@@ -6278,7 +6278,7 @@ function ptImg(k,n=flags.ptPart||1){const A=window.PTIMG&&PTIMG[n],id=n+'_'+k;if
 UVB.poutres=function(){cx.fillStyle='#07080c';cx.fillRect(0,0,W,H);const m=ptImg('bg');if(m)cx.drawImage(m,-cam.x*Z,-cam.y*Z,L.ww*T*Z,L.wh*T*Z)};
 /* images de l'autre univers chargées pendant la partie 1, une par image affichée : aucun blanc au passage */
 function ptPre(){if(flags.ptPart==2)return;if(!(window.PTIMG&&PTIMG[1]))return;ptLoad(2);const A=PTIMG[2];if(!A)return;if(!A.q)A.q=['bg','door',...Object.keys(A.beams)];if(A.q.length)ptImg(A.q.shift(),2)}
-/* ordre secret : chaque poutre une fois ; la porte est au bout PT_END de la dernière (0 = début, 1 = fin) */
+/* ordre secret : chaque poutre une fois ; la porte, ouverte dès le départ, est au bout PT_END de la dernière (0 = début, 1 = fin) */
 const PT_ORD=[1,2,3,10,8,5,17,13,6,7,12,16,4,14,11,9,15],PT_END=.06,PT_SEE=96; /* PT_SEE : porte visible à moins de trois tailles du gamin (30 px) */
 /* chaque poutre : axe a->b, normale (nx,ny) vers le haut ; le joueur marche debout sur la face du dessus */
 function ptInit(){const n2=flags.ptPart==2,A=ptSet(n2?2:1),B=L.beams={};L.bi=0;L.ord=n2&&A?A.ord:PT_ORD;L.end=n2&&A?A.end:PT_END;if(!A)return;if(n2){L.ww=A.W/T;L.wh=A.H/T}
@@ -6309,13 +6309,13 @@ function beamStep(dt,dir){if(L.tr2){const r=L.tr2;r.t+=dt;P.vx=0;P.vy=0;P.ground
   /* équilibre très indulgent : environ 6 s de course sans pause avant de tomber */
   const fast=Math.abs(P.bv)>130;P.bw=clamp((P.bw||0)+(fast?.17:-1.6)*dt,0,1);
   if(P.bw>=1){const f=P.face||1;ptOff(b,.5);P.bw=.3;P.vx=f*70;P.vy=-140;sfx('troll');if(!flags.ptB){flags.ptB=1;say('Trop couru : vous avez perdu l’équilibre.',2.2)}return false}
-  P.bt+=P.bv*dt/b.n;if(!ptIn(b,P.bt)){ptOff(b,.05);L.pc=.16;P.vx=P.bv*b.ux;P.vy=Math.max(0,P.bv*b.uy);return false}
+  P.bt+=P.bv*dt/b.n;if(!ptIn(b,P.bt)){ptOff(b,.3);/* au bout : on tombe vraiment ; un délai plus court le raccrochait aussitôt et le gamin tremblait */L.pc=.16;P.vx=P.bv*b.ux;P.vy=Math.max(0,P.bv*b.uy);return false}
   ptPlace(b);P.vx=Math.abs(P.bv)<30?0:P.bv*b.ux;return ptPose(b,dt)}
 function ptPose(b,dt){P.ground=true;P.vy=0;P.ph+=Math.abs(P.bv)*dt*.055;const a=b.ang*.62+Math.sin(L.t*8.5)*P.bw*P.bw*.42;P.bma=(P.bma||0)+(a-(P.bma||0))*Math.min(1,dt*16)||.0001;
   P.sx+=(1-P.sx)*Math.min(1,dt*14);P.sy+=(1-P.sy)*Math.min(1,dt*14);P.blink-=dt;if(P.blink<-.12)P.blink=2+Math.random()*3;
   L.stp=(L.stp||0)+Math.abs(P.bv)*dt;if(L.stp>46){L.stp=0;sfx('step')}
   const c=camT(),k=Math.min(1,dt*5);cam.x+=(c.x-cam.x)*k;cam.y+=(c.y-cam.y)*k;
-  const d=L.door;if(d&&L.dOk&&d.alpha>.6&&b.k==L.dk&&Math.hypot(P.x+9-L.dx,P.y+P.h-L.dy)<15){if((flags.ptPart||1)==1)ptPass();else{P.bma=0;win()}}
+  const d=L.door;if(d&&d.alpha>.6&&b.k==L.dk&&Math.hypot(P.x+9-L.dx,P.y+P.h-L.dy)<15){if((flags.ptPart||1)==1)ptPass();else{P.bma=0;win()}}
   return true}
 /* en l'air : les pieds se posent sur le dessus d'une poutre */
 function beamLand(ox,oy){if(!P.alive||P.bm)return;const B=L.beams,dx=P.x-ox,dy=P.y-oy;let best=null;
@@ -6329,9 +6329,9 @@ function ptTick(dt){const B=L.beams;ptPre();if(coTwo()&&P.alive&&!CO.hold&&flags
     let bt=clamp(t0+(Math.random()-.5)*300/nx.n,.03,.97),bs=1e9;for(let i=0;i<=40;i++){const t=.03+.94*i/40,[x,y]=ptAt(nx,t),X=(x-cam.x)*Z,Y=(y-cam.y)*Z;if(X<30||X>W-30||Y<70||Y>H-110)continue;const q=Math.abs(t-t0)*nx.n+Math.random()*150;if(q<bs){bs=q;bt=t}}L.dsP={b:nx,t:bt,n:16}}
   if(L.dsP&&L.dsP.n>0){L.dsA=(L.dsA||0)+dt;if(L.dsA>.035){L.dsA=0;L.dsP.n--;const b=L.dsP.b,[x,y]=ptAt(b,L.dsP.t);const n2=flags.ptPart==2,g={x:x-b.nx*b.th+(Math.random()-.5)*9,y:y-b.ny*b.th+4,vx:(Math.random()-.5)*12,vy:10,s:(n2?2.4:1)+Math.random()*1.8,life:1.1,l:1.1,g:260,c:Math.random()<(n2?.15:.3)?'#fff6e6':b.col};if(n2)parts.push({...g,s:g.s+1.8,c:'#5a1a2c'});parts.push(g)}}
   /* porte cachée à une extrémité : visible seulement de tout près ; fermée tant que l'ordre n'est pas fini */
-  const e=B[L.ord[L.ord.length-1]],d=L.door;if(d&&e){const[x,y]=ptAt(e,L.end);L.dx=x;L.dy=y;L.dk=e.k;d.x=x-d.w/2;d.y=y-d.h+6;L.dOk=L.bi==L.ord.length-1;
-    const q=Math.hypot(P.x+9-x,P.y+15-y),see=P.alive&&q<PT_SEE?clamp((PT_SEE-q)/30,0,1)*(L.dOk?1:.5):0;d.alpha=(d.alpha||0)+(see-(d.alpha||0))*Math.min(1,dt*9);
-    if(see&&!L.dSeen){L.dSeen=1;if(L.dOk){sfx('sparkle');L.flash=.04}else{const m=L.ord.length-1-L.bi;say('Fermée. Il manque '+m+' '+((flags.ptPart||1)==2?'friandise':'poutre')+(m>1?'s':'')+'.',2.4)}}if(!see)L.dSeen=0}}
+  const e=B[L.ord[L.ord.length-1]],d=L.door;if(d&&e){const[x,y]=ptAt(e,L.end);L.dx=x;L.dy=y;L.dk=e.k;d.x=x-d.w/2;d.y=y-d.h+6;
+    const q=Math.hypot(P.x+9-x,P.y+15-y),see=P.alive&&q<PT_SEE?clamp((PT_SEE-q)/30,0,1):0;d.alpha=(d.alpha||0)+(see-(d.alpha||0))*Math.min(1,dt*9);
+    if(see&&!L.dSeen){L.dSeen=1;sfx('sparkle');L.flash=.04}if(!see)L.dSeen=0}}
 /* poutre de secours, tant que son image n'est pas arrivée */
 function ptRaw(b){cx.fillStyle=flags.ptPart==2?b.col:'#5a4630';cx.beginPath();const p=[ptAt(b,0),ptAt(b,.5),ptAt(b,1)];p.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));cx.lineTo(p[2][0]-b.nx*b.th,p[2][1]-b.ny*b.th);cx.lineTo(p[0][0]-b.nx*b.th,p[0][1]-b.ny*b.th);cx.closePath();cx.fill();cx.strokeStyle='rgba(255,235,200,.45)';cx.lineWidth=2;cx.beginPath();cx.moveTo(...p[0]);cx.lineTo(...p[1]);cx.lineTo(...p[2]);cx.stroke()}
 function ptDraw(){

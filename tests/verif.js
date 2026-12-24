@@ -356,4 +356,14 @@ const zones=()=>{const z=[];for(const s of G.L.spikes){if(s.dir!=='up'||s.fake)c
   {const p=await page();for(const part of [1,2]){await p.evaluate(part=>{const G=__G;G.start(69);G.skip();G.god=true;if(part==2){G.flags.ptPart=2;G.respawn()}},part);await p.waitForTimeout(1200);
       await p.evaluate(async()=>{const G=__G;for(let i=0;i<30;i++){const L=G.L,b=L.beams[L.ord[0]];G.P.bm=b.k;G.P.bt=.5;G.P.bw=.8;await new Promise(r=>setTimeout(r,30))}})}
     ok('Les poutres : le gamin vacille sans planter le jeu',p.__e.length==0,p.__e.slice(0,2).join(' | '))}
+  /* les poutres : la porte s'ouvre sans avoir parcouru les poutres, dans les deux parties */
+  {const p=await page();const r=[];for(const part of [1,2]){await p.evaluate(part=>{const G=__G;G.start(69);G.skip();G.god=true;if(part==2){G.flags.ptPart=2;G.respawn()}},part);await p.waitForTimeout(1500);
+      await p.evaluate(()=>{const G=__G,L=G.L,b=L.beams[L.ord[L.ord.length-1]],x=b.ax+b.ux*b.n*L.end,y=b.ay+b.uy*b.n*L.end;G.P.bm=0;G.P.x=x-9+b.nx*3;G.P.y=y-33+b.ny*3;G.P.vx=0;G.P.vy=60;for(let i=0;i<360;i++)G.step(1/120)});
+      r.push(await p.evaluate(()=>[__G.flags.ptPart||1,__G.mode]))}
+    ok('Les poutres : porte ouverte dès le départ, dans les deux parties',r[0][0]==2&&r[1][1]!='play'&&p.__e.length==0,JSON.stringify(r)+' '+p.__e.slice(0,2).join(' | '))}
+  /* les poutres : avancer au bout d'une poutre fait tomber ou passer ailleurs, sans trembler sur place */
+  {const p=await page();const r=[];for(const part of [1,2]){await p.evaluate(part=>{const G=__G;G.start(69);G.skip();G.god=true;if(part==2){G.flags.ptPart=2;G.respawn()}},part);await p.waitForTimeout(1200);
+      r.push(await p.evaluate(()=>{const G=__G,L=G.L,P=G.P,K=G.keys,bad=[];for(const k in L.beams)for(const end of[0,1]){const b=L.beams[k],dir=Math.abs(b.ux)<.05?1:(end?1:-1)*Math.sign(b.ux);for(const x in L.beams)L.beams[x].cd=0;K.left=K.right=false;P.bm=b.k;P.bt=end?.9:.1;P.bv=0;P.bw=0;P.vx=P.vy=0;P.ground=true;K[dir>0?'right':'left']=true;
+          let re=0,prev=b.k,left=false;for(let i=0;i<240;i++){G.step(1/120);if(P.bm!=b.k)left=true;else if(left&&prev!=b.k)re++;prev=P.bm}K.left=K.right=false;if(re>1)bad.push(k+':'+end+':'+re)}return bad}))}
+    ok('Les poutres : aucun tremblement au bout des poutres',!r[0].length&&!r[1].length&&p.__e.length==0,JSON.stringify(r))}
   await b.close();console.log(fails.length?'\n'+fails.length+' échec(s)':'\nTout est bon');process.exit(fails.length?1:0)})();

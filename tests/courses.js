@@ -9,7 +9,7 @@ const V=process.argv.slice(2),veut=V.length?V:['seul','deux','trois'],SHOT=proce
   const depasse=async(p,n=11)=>{for(let i=0;i<n;i++){await jusque(p,()=>__G.P.alive&&__G.mode=='play'&&!__G.CO.hold,null,9000);if((await etat(p)).fail)break;await meurt(p);await dors(120)}await jusque(p,()=>(__G.flags.drFail|0)>0&&__G.P.alive,null,6000)};
   /* parcourt les poutres dans l'ordre en se posant sur chacune, puis va à la porte */
   const poutres=(p,part)=>p.evaluate(async part=>{const G=__G;for(let i=0;i<600;i++){const L=G.L;if((G.flags.ptPart||1)!=part||L.enter||L.tr2&&L.tr2.out)return true;if(G.mode!='play'||!L.beams||L.tr2){await new Promise(r=>setTimeout(r,30));continue}
-    const fin=L.bi>=L.ord.length-1,b=L.beams[L.ord[fin?L.bi:L.bi+1]],t=fin?L.end:.5;G.P.bm=0;for(const k in L.beams)L.beams[k].cd=.4;b.cd=0;const x=b.ax+b.ux*b.n*t,y=b.ay+b.uy*b.n*t;G.P.x=x-9+b.nx*8;G.P.y=y-30+b.ny*8;G.P.vx=-b.nx*120;G.P.vy=Math.max(40,-b.ny*120);await new Promise(r=>setTimeout(r,fin?160:45))}return false},part);
+    const fin=L.bi>=L.ord.length-1,b=L.beams[L.ord[fin?L.bi:L.bi+1]],t=fin?L.end:.5;G.P.bm=0;for(const k in L.beams)L.beams[k].cd=.4;b.cd=0;const x=b.ax+b.ux*b.n*t,y=b.ay+b.uy*b.n*t;G.P.x=x-9+b.nx*8;G.P.y=y-30+b.ny*8;G.P.vx=-b.nx*120;G.P.vy=Math.max(40,-b.ny*120);/* attendre d'être posé, pas une durée fixe */for(let k=0;k<30&&G.P.bm!=b.k&&!L.tr2;k++)await new Promise(r=>setTimeout(r,15));await new Promise(r=>setTimeout(r,fin?160:15))}return false},part);
   const porte=p=>p.evaluate(()=>{const d=__G.L.door;__G.P.x=d.x+d.w/2-9;__G.P.y=d.y+d.h-30;__G.P.vx=0;__G.P.vy=0});
   const errs=[];const T={
   seul:async()=>{const p=await b.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(URL);await dors(300);

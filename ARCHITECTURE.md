@@ -359,3 +359,7 @@ Moteur actuel : `uvScare(x,kind)` (univ.js), `uvScareSnd()` couches grave/medium
 
 ## Accès direct d'essai aux poutres
 - Ajouter #poutres (première partie) ou #poutres2 (monde gourmand) à l'adresse ouvre le niveau 3-23 directement (copie GitHub Pages).
+
+## Les poutres : porte ouverte dès le départ (23/12)
+- Aucune poutre obligatoire : la difficulté est de trouver la porte (toujours visible seulement de près). Remplace « à demi visible et fermée » et « Il manque n poutres ». L'indice de poussière suit toujours PT_ORD.
+- Au bout d'une poutre, on la quitte 0,3 s (cd) : sinon le talon se raccrochait et le gamin tremblait sur place.
