@@ -373,3 +373,5 @@ Moteur actuel : `uvScare(x,kind)` (univ.js), `uvScareSnd()` couches grave/medium
 - Hors jeu : A/B = valider, X/Y = Entrée, stick haut actif. HP.hold : attendre le relâchement après une capture de bouton.
 - UIF (uiSet) : boutons du bas et onglet des volumes au curseur ; collection : collMove/collOk (onglets, objets, Retour). Vraie manette non testée.
 - Raccourci « trois Espace en 2 s = menu » (SPX) : coupé sur la page Commandes et quand un bouton du bas est visé.
+- Accueil : dernière ligne de niveaux, puis « Jouer à deux ou à trois » (UIF='duo'), puis barre du bas ; fenêtre duo pilotable à la manette (flèches, A, Start). Sur ordinateur ce bouton est en bas à gauche pour ne plus recouvrir les niveaux.
+- Parité clavier / manette : Y = recommencer en jeu (si libre) et supprimer la case visée (page Commandes) ; vote X/Y/B = 1/2/3 ; fenêtres coEnd/coMenu/duo et saisie lettre par lettre (PSAI) ; bouton Cordée dans la barre. Restent hors manette : coller un code ou un lien (mode sans compte), outil caché F2.

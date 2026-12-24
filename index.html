@@ -53,6 +53,8 @@ body.touch[data-mode=play] #helpB,body.touch[data-mode=pause] #helpB{display:non
 #duoCta:focus-visible,#duo button:focus-visible,#duo input:focus-visible,#duo select:focus-visible,#coMenu button:focus-visible,#coEnd button:focus-visible,#coMenuB:focus-visible{outline:3px solid #ffc57a;outline-offset:2px}
 body[data-mode=splash] #duoCta,body[data-mode=title] #duoCta{display:flex}
 body.touch #duoCta{bottom:70px}
+@media (min-width:780px){body:not(.touch)[data-mode=title] #duoCta{left:12px;bottom:12px;transform:none;min-height:40px}}
+#duoCta.uf,#duo .uf,#coMenu .uf,#coEnd .uf,#coMenuB.uf{outline:3px solid #ffc57a;outline-offset:2px}
 @keyframes duoPulse{0%{box-shadow:0 8px 28px rgba(0,0,0,.5),0 0 0 0 rgba(95,224,200,.42)}70%,100%{box-shadow:0 8px 28px rgba(0,0,0,.5),0 0 0 16px rgba(95,224,200,0)}}
 body[data-mode=duo] #ui,body[data-mode=duo] #touch,body[data-mode=coend] #ui,body[data-mode=coend] #touch,body.co #pauseB,body.co #duoCta{display:none !important}
 #coMenuB{position:fixed;bottom:12px;left:12px;z-index:3;display:none;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:18px;border:1px solid rgba(95,224,200,.4);background:rgba(10,16,28,.82);color:#cfeee6;font:500 13px Inter,system-ui,sans-serif;cursor:pointer}
@@ -454,8 +456,8 @@ addEventListener('pointerup',e=>{if(md){md=0;if(ms){ms=false;keys.left=keys.righ
 function mouseStep(){if(!md||mode!='play'||!L||L.fx||!P||!P.alive){if(ms&&md){md=0}if(ms&&(mode!='play'||!P||!P.alive)){ms=false;keys.left=keys.right=keys.jump=false}return}
  const wx=mx/Z+cam.x,wy=my/Z+cam.y,dx=wx-(P.x+P.w/2),up=wy<P.y-T*1.2,near=Math.abs(dx)<T*1.2,fresh=performance.now()-mt0<260;
  keys.right=dx>T*.45;keys.left=dx<-T*.45;const j=md==2||up||(near&&fresh);if(j&&!keys.jump)jumpPressed=true;keys.jump=j}
-const KM={left:['ArrowLeft','ArrowLeft'],right:['ArrowRight','ArrowRight'],up:['ArrowUp','ArrowUp'],down:['ArrowDown','ArrowDown'],a:[' ','Space'],b:['Escape','Escape'],x:['Enter','Enter'],start:['Escape','Escape'],r:['r','KeyR']};
-const on={};function fire(n,d){if(!!on[n]===d)return;on[n]=d;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))return;let [key,code]=KM[n];if(n=='r'&&BIND.restart){code=BIND.restart.c;key=BIND.restart.l.toLowerCase()}/* envoyé au corps de page, pas à window : les écrans qui interceptent la touche (capture) passent ainsi avant la règle générale, comme au clavier */const ev=new KeyboardEvent(d?'keydown':'keyup',{key,code,bubbles:true,cancelable:true});ev.fromPad=true;document.body.dispatchEvent(ev)}
+const KM={left:['ArrowLeft','ArrowLeft'],right:['ArrowRight','ArrowRight'],up:['ArrowUp','ArrowUp'],down:['ArrowDown','ArrowDown'],a:[' ','Space'],b:['Escape','Escape'],x:['Enter','Enter'],start:['Escape','Escape'],r:['r','KeyR'],del:['Delete','Delete']};
+const on={};function fire(n,d){if(!!on[n]===d)return;on[n]=d;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)){if(!d||!['coEnd','coMenu','duo'].some(i=>{const x=document.getElementById(i);return x&&!x.hidden}))return;a.blur()/* la manette ne reste pas coincée dans un champ de saisie */}let [key,code]=KM[n];if(n=='r'&&BIND.restart){code=BIND.restart.c;key=BIND.restart.l.toLowerCase()}/* envoyé au corps de page, pas à window : les écrans qui interceptent la touche (capture) passent ainsi avant la règle générale, comme au clavier */const ev=new KeyboardEvent(d?'keydown':'keyup',{key,code,bubbles:true,cancelable:true});ev.fromPad=true;document.body.dispatchEvent(ev)}
 function poll(){mouseStep();if(AUTO.jh&&performance.now()>AUTO.jh){AUTO.jh=0;if(!(BIND.xs||[]).some(r=>r._h&&(r.a=='jump'||r.a=='jr'||r.a=='jl'))&&!keys.jumpKb)keys.jump=false}const gp=(navigator.getGamepads?navigator.getGamepads():[]);let g=null;for(const p of gp)if(p&&p.connected){g=p;break}
  GPAD=g;
  if(g){const b=i=>!!(g.buttons[i]&&g.buttons[i].pressed),ax=g.axes[0]||0,ay=g.axes[1]||0,PB=BIND.pad||{};
@@ -465,7 +467,11 @@ function poll(){mouseStep();if(AUTO.jh&&performance.now()>AUTO.jh){AUTO.jh=0;if(
   const ecran=mode!='play'&&mode!='tuto';
   if(!(HP.pg==1&&(mode=='help'||mode=='pause')))for(const r of (BIND.xs||[]))if(r.s=='p'&&r.b!=null&&r.a){const d=b(r.b);if(!!r._d!==d){r._d=d;cAct(r,d)}}
   fire('left',b(14)||ax<-.5);fire('right',b(15)||ax>.5);fire('up',b(12)||(ecran&&ay<-.6));fire('down',b(13)||ay>.6);
-  fire('a',ecran?(b(0)||b(1)):((PB.jump!=null?b(PB.jump):(b(0)||b(1)))||b(12)));/* dans les écrans, la croix haut ne fait que monter */fire('x',b(2)||b(3));fire('start',(PB.pause!=null?b(PB.pause):(b(9)||b(8))));fire('r',(PB.restart!=null&&b(PB.restart)))}
+  fire('a',ecran?(b(0)||b(1)):((PB.jump!=null?b(PB.jump):(b(0)||(b(1)&&!(DUOVT&&!DUOVT.mine&&L&&L.duoVote))))||b(12)));/* dans les écrans, la croix haut ne fait que monter *//* vote à plusieurs : X = 1, Y = 2, B = 3 */
+  const vote=mode=='play'&&DUOVT&&!DUOVT.mine&&DUOVT.t>=1.2&&L&&L.duoVote;[2,3,1].forEach((n,i)=>{const d=vote&&b(n);if(d&&!HP['v'+n])duoVoteSend(i+1);HP['v'+n]=d});
+  /* Y : recommencer en jeu (si ce bouton n'a pas reçu une autre fonction) ; sur la page Commandes, supprimer la case visée */
+  const libre=!(BIND.xs||[]).some(r=>r.s=='p'&&r.b==3)&&!Object.values(BIND.pad||{}).includes(3),pageCmd=HP.pg==1&&(mode=='help'||mode=='pause');
+  fire('del',pageCmd&&b(3));fire('x',!vote&&(b(2)||(ecran&&!pageCmd&&b(3))));fire('start',(PB.pause!=null?b(PB.pause):(b(9)||b(8))));fire('r',PB.restart!=null?b(PB.restart):(mode=='play'&&!vote&&libre&&b(3)))}
  else for(const n in on)if(on[n])fire(n,false);
  requestAnimationFrame(poll)}
 requestAnimationFrame(poll)})();
@@ -7021,21 +7027,36 @@ function cAct(r,d){const a=r.a;if(!a)return;const pl=mode=='play',up=d&&!r._h;r.
   else if(a=='coll'){if(mode=='coll')closeColl();else if(mode=='play'||mode=='pause'||mode=='title'||mode=='help')openColl()}
   else if(a=='grim'||a=='wave'){if(pl&&P&&P.alive&&!(L&&L.enter)&&!P.em)P.em={k:a,t:0}}}
 /* -1 : rien ; 'vol' : onglet des volumes ; 0.. : boutons du bas */
-let UIF=-1;const uiBar=()=>['helpB','snd','collB','menuB'].map(i=>document.getElementById(i)).filter(e=>e&&getComputedStyle(e).display!='none');
-function uiSet(v){UIF=v;const B=uiBar();document.querySelectorAll('#ui button').forEach(e=>e.classList.toggle('uf',e===B[v]))}
+let UIF=-1;const uiBar=()=>['helpB','snd','collB','menuB','coMenuB'].map(i=>document.getElementById(i)).filter(e=>e&&getComputedStyle(e).display!='none');
+const duoB=()=>{const e=document.getElementById('duoCta');return e&&getComputedStyle(e).display!='none'?e:null};
+function uiSet(v){UIF=v;const B=uiBar();const dc=document.getElementById('duoCta');if(dc)dc.classList.toggle('uf',v=='duo');document.querySelectorAll('#ui button,#coMenuB').forEach(e=>e.classList.toggle('uf',e===B[v]))}
 addEventListener('pointerdown',()=>uiSet(-1),true);
 addEventListener('keydown',e=>{if(TOUCH||!(mode=='title'||((mode=='help'||mode=='pause')&&HP.pg==0)))return;const k=e.key,go=k=='Enter'||e.code=='Space',eat=()=>{e.preventDefault();e.stopImmediatePropagation()};
-  if(typeof UIF=='number'&&UIF>=0){const B=uiBar(),n=B.length;if(k.startsWith('Arrow')){eat();if(k=='ArrowLeft')uiSet((UIF+n-1)%n);else if(k=='ArrowRight')uiSet((UIF+1)%n);else if(k=='ArrowUp')uiSet(-1);else return;sfx('blip')}
+  if(typeof UIF=='number'&&UIF>=0){const B=uiBar(),n=B.length;if(k.startsWith('Arrow')){eat();if(k=='ArrowLeft')uiSet((UIF+n-1)%n);else if(k=='ArrowRight')uiSet((UIF+1)%n);else if(k=='ArrowUp')uiSet(duoB()?'duo':-1);else return;sfx('blip')}
     else if(go){eat();if(!e.repeat&&B[UIF]){const el=B[UIF];if(el.id!='snd')uiSet(-1);el.click()}}else if(k=='Escape'){eat();uiSet(-1)}return}
   if(UIF=='vol'){if(k.startsWith('Arrow')){eat();if(k=='ArrowDown'){uiSet(-1);sfx('blip')}}else if(go){eat();if(!e.repeat)togglePage()}else if(k=='Escape'){eat();uiSet(-1)}return}
+  if(UIF=='duo'){if(k.startsWith('Arrow')){eat();if(k=='ArrowDown')uiSet(0);else if(k=='ArrowUp')uiSet(-1);else return;sfx('blip')}else if(go){eat();const el=duoB();uiSet(-1);if(!e.repeat&&el)el.click()}else if(k=='Escape'){eat();uiSet(-1)}return}
   if(mode!='title'){if(k=='ArrowDown'){eat();uiSet(0);sfx('blip')}return}
   const lo=PAGE?V2A:0,mx=PAGE?Math.min(unlocked,LEVELS.length-1):Math.min(unlocked,V2A-1),s=Math.min(mx,Math.max(lo,sel)),row=i=>(i-lo)/6|0,dern=LEVELS[mx].bonus?mx-1:mx;
-  if(k=='ArrowDown'&&(LEVELS[s].bonus||row(s)>=row(dern))){eat();uiSet(0);sfx('blip')}else if(k=='ArrowUp'&&(LEVELS[s].bonus||row(s)==0)){eat();uiSet('vol');sfx('blip')}},true);
+  if(k=='ArrowDown'&&(LEVELS[s].bonus||row(s)>=row(dern))){eat();uiSet(duoB()?'duo':0);sfx('blip')}else if(k=='ArrowUp'&&(LEVELS[s].bonus||row(s)==0)){eat();uiSet('vol');sfx('blip')}},true);
+/* manette dans les fenêtres du jeu à plusieurs : flèches = changer de bouton, A = valider, Start = fermer (le clavier garde son comportement).
+   Saisie : A sur un champ, puis haut/bas change la lettre, droite en ajoute une, gauche efface, A termine. */
+let PSAI=null;const PLET='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+addEventListener('keydown',e=>{if(!e.fromPad)return;const d=['coEnd','coMenu','duo'].map(i=>document.getElementById(i)).find(x=>x&&!x.hidden);if(!d){PSAI=null;return}const k=e.key,go=k=='Enter'||e.code=='Space';
+  if(k=='Escape'&&d.id=='coMenu'){PSAI=null;return}e.preventDefault();e.stopImmediatePropagation();
+  const E=[...d.querySelectorAll('button,select,input:not([readonly])')].filter(x=>x.offsetParent&&!x.disabled);let i=E.findIndex(x=>x.classList.contains('uf'));const c=E[i];
+  const vise=x=>{d.querySelectorAll('.uf').forEach(y=>y.classList.remove('uf'));if(x){x.classList.add('uf');x.scrollIntoView({block:'nearest'})}};
+  if(PSAI&&PSAI===c){let v=c.value;const max=c.maxLength>0?c.maxLength:14,n=PLET.length,der=v.slice(-1).toUpperCase(),tour=s=>v.slice(0,-1)+PLET[(PLET.indexOf(der)+s+n)%n];
+    if(k=='ArrowUp')v=v?tour(1):'A';else if(k=='ArrowDown')v=v?tour(-1):'A';else if(k=='ArrowRight'){if(v.length<max)v+='A'}else if(k=='ArrowLeft')v=v.slice(0,-1);else{if(!e.repeat&&(go||k=='Escape')){PSAI=null;c.style.borderStyle='';sfx('click')}return}
+    c.value=v;c.dispatchEvent(new Event('input'));sfx('blip');return}
+  PSAI=null;if(k=='Escape'){vise();if(d.id=='duo')document.getElementById('duoX').click();return}
+  if(k.startsWith('Arrow')){if(c&&c.tagName=='SELECT'&&(k=='ArrowLeft'||k=='ArrowRight')){c.selectedIndex=clamp(c.selectedIndex+(k=='ArrowRight'?1:-1),0,c.options.length-1);c.dispatchEvent(new Event('change'))}else{const s=k=='ArrowDown'||k=='ArrowRight'?1:-1;vise(E[i<0?0:(i+s+E.length)%E.length])}sfx('blip');return}
+  if(go&&!e.repeat){if(!c)vise(E[0]);else if(c.tagName=='INPUT'){PSAI=c;c.style.borderStyle='dashed';gpToast('Haut et bas : lettre. Droite : ajouter. Gauche : effacer. A : terminer.')}else if(c.tagName!='SELECT')c.click()}},true);
 const hpOpen=()=>HP.pg==1&&(mode=='help'||mode=='pause');
 addEventListener('keydown',e=>{if(TOUCH||!BIND.xs||hpOpen()||!['play','pause','title','help','coll'].includes(mode))return;const rs=BIND.xs.filter(r=>r.s=='k'&&r.c==e.code&&r.a&&(mode=='play'||mode=='pause'||r.a=='help'||r.a=='coll'));if(!rs.length)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;rs.forEach(r=>cAct(r,true))},true);
 addEventListener('keyup',e=>{if(!BIND.xs)return;for(const r of BIND.xs)if(r.s=='k'&&r.c==e.code&&r._h)cAct(r,false)},true);
 const HPDEF={left:'Q ou ←',right:'D ou →',jump:'Espace, Z ou ↑',down:'S ou ↓',restart:'R'};
-const HPPD={move:'Stick gauche ou croix',jump:'A / B (Croix / Rond)',restart:'aucun',pause:'Menu / Vue'};
+const HPPD={move:'Stick gauche ou croix',jump:'A / B (Croix / Rond)',restart:'Y (Triangle)',pause:'Menu / Vue'};
 function hpRows(){const kb=[['k','left','Gauche'],['k','right','Droite'],['k','jump','Sauter'],['k','down','Pointe des pieds'],['k','restart','Recommencer']],pd=[['p','move','Bouger'],['p','jump','Sauter'],['p','restart','Recommencer'],['p','pause','Pause']];
   const xk=[],xp=[];xsl().forEach((d,i)=>(d.s=='k'?xk:xp).push(['x',i]));return[...kb,...xk,...pd,...xp]}
 function hpLabel(r){const [t,a]=r;if(t=='k'){const b=BIND[a];return b?b.l+(FIXK[a]?'  (flèches et Espace aussi)':''):HPDEF[a]}const g=GPAD,v=(BIND.pad||{})[a];return v!=null?btnName(g,v):HPPD[a]}
@@ -7073,7 +7094,7 @@ function helpCmd(foot){
   const by=y0+Math.max(ki,pi)*pt+6,bh=26;
   const btn=(x,y,w,lab,k)=>{const cur=HP.sel==ROWS.length+['reset','add','vib'].indexOf(k);cx.fillStyle='rgba(20,27,45,.95)';cx.beginPath();cx.roundRect(x,y,w,bh,8);cx.fill();cx.strokeStyle=cur?'#ffc978':'rgba(255,201,120,.5)';cx.lineWidth=cur?2.2:1;cx.stroke();text(lab,x+w/2,y+bh/2+.5,`500 13px ${FONT}`,PALE);HP.rects.push({x,y,w,h:bh,k})};
   btn(colx[0],by,210,'Réinitialiser les commandes','reset');btn(colx[1],by,150,'Ajouter une case','add');btn(colx[1]+160,by,170,'Vibration : '+(VIB?'oui':'non'),'vib');
-  text('Cliquez sur une ligne, puis appuyez sur la touche ou le bouton voulu. Échap : annuler.',72,H-74,`400 12px ${FONT}`,SOFT,'left');text('Sur une case ajoutée, cliquez sur le nom pour choisir l’action. Tout est enregistré automatiquement.',72,H-58,`400 12px ${FONT}`,SOFT,'left');
+  text('Cliquez sur une ligne, puis appuyez sur la touche ou le bouton voulu. Échap : annuler.',72,H-74,`400 12px ${FONT}`,SOFT,'left');text('Sur une case ajoutée, cliquez sur le nom pour choisir l’action. Manette : Y supprime la case visée. Tout est enregistré.',72,H-58,`400 12px ${FONT}`,SOFT,'left');
   if(Math.sin(time*5)>-.3)text(foot,W/2,H-30,`500 16px ${FONT}`,'#ffc978');
   cx.fillStyle='rgba(20,27,45,.9)';cx.beginPath();cx.arc(32,H/2,20,0,7);cx.fill();cx.strokeStyle='rgba(255,201,120,.6)';cx.stroke();text('‹',32,H/2-2,`600 28px ${FONT}`,'#ffc978');text('Aide',32,H/2+32,`400 11px ${FONT}`,SOFT);HP.rects.push({x:10,y:H/2-50,w:62,h:100,k:'prev'});
   if(HP.addm){cx.fillStyle='rgba(5,7,12,.7)';cx.fillRect(0,0,W,H);const px=W/2-170,py=H/2-70;cx.fillStyle='#0d1322';cx.beginPath();cx.roundRect(px,py,340,140,12);cx.fill();cx.strokeStyle='#ffc978';cx.lineWidth=1.2;cx.stroke();

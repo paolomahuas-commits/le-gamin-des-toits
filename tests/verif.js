@@ -379,5 +379,16 @@ const zones=()=>{const z=[];for(const s of G.L.spikes){if(s.dir!=='up'||s.fake)c
     for(let i=0;i<8;i++)await bas();await v();await droite();await droite();await v();await A();await v();await haut();await haut();await droite();await A();await bas();await A();await v();
     for(let i=0;i<8;i++)await bas();await A();await v();await droite();await p.evaluate(()=>{__G.HP.sel=0});await droite();for(let i=0;i<4;i++)await bas();await A();await droite();await A();await bas();await A();await btn(5);await v();
     const g=await p.evaluate(()=>localStorage.getItem('gamin.touches'));
+    await p.evaluate(()=>__G.setMode('title'));await p.waitForTimeout(400);const q=[],w=async()=>q.push(await p.evaluate(()=>__G.mode+':'+(document.querySelector('#duoCta.uf,#ui button.uf,#duo .uf')?.id||'')));
+    for(let i=0;i<9&&!q.length;i++){await bas();const x=await p.evaluate(()=>document.querySelector('#duoCta.uf,#ui button.uf')?.id||'');if(x)q.push('title:'+x)}await bas();await w();await haut();await w();await A();await w();await bas();await w();await btn(9);await w();
+    ok('Manette : « Jouer à deux ou à trois » avant la barre du bas, fenêtre pilotable',q.join()=='title:duoCta,title:helpB,title:duoCta,duo:,duo:duoX,title:',q.join());
+    /* Y recommence en jeu ; prénom saisi à la manette ; Y supprime une case ajoutée */
+    await p.evaluate(()=>{__G.start(1);__G.skip();__G.setMode('play')});await p.waitForTimeout(600);await p.evaluate(()=>{__G.P.x+=60});const x0=await p.evaluate(()=>__G.deaths);await btn(3);await p.waitForTimeout(200);const x1=await p.evaluate(()=>__G.deaths);
+    await p.evaluate(()=>__G.setMode('title'));await p.waitForTimeout(400);await p.evaluate(()=>document.getElementById('duoCta').click());await p.waitForTimeout(300);
+    for(let i=0;i<12;i++){await bas();if(await p.evaluate(()=>document.querySelector('#duo .uf')?.id=='dName'))break}
+    const v0=await p.evaluate(()=>document.getElementById('dName').value);await A();await droite();await haut();await A();const v1=await p.evaluate(()=>document.getElementById('dName').value);await btn(9);
+    await p.evaluate(()=>{__G.setMode('help')});await p.waitForTimeout(400);await droite();const n0=await p.evaluate(()=>(__G.BIND.xs||[]).length);
+    await p.evaluate(()=>{__G.HP.sel=9});await btn(3);const n1=await p.evaluate(()=>(__G.BIND.xs||[]).length);
+    ok('Manette : recommencer, écrire son prénom, supprimer une case',x1==x0+1&&v1==v0+'B'&&n0==1&&n1==0&&p.__e.length==0,[x0,x1,v0,v1,n0,n1].join()+' '+p.__e.slice(0,2).join('|'));
     ok('Manette : boutons du bas, collection et ajout d’une case au bouton A',o.join()=='title:helpB,title:collB,coll:,title:,help:,help:'&&g&&g.includes('"b":5')&&p.__e.length==0,o.join()+' '+g+' '+p.__e.slice(0,2).join('|'))}
   await b.close();console.log(fails.length?'\n'+fails.length+' échec(s)':'\nTout est bon');process.exit(fails.length?1:0)})();
