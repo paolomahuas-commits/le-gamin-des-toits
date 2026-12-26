@@ -375,3 +375,4 @@ Moteur actuel : `uvScare(x,kind)` (univ.js), `uvScareSnd()` couches grave/medium
 - Raccourci « trois Espace en 2 s = menu » (SPX) : coupé sur la page Commandes et quand un bouton du bas est visé.
 - Accueil : dernière ligne de niveaux, puis « Jouer à deux ou à trois » (UIF='duo'), puis barre du bas ; fenêtre duo pilotable à la manette (flèches, A, Start). Sur ordinateur ce bouton est en bas à gauche pour ne plus recouvrir les niveaux.
 - Parité clavier / manette : Y = recommencer en jeu (si libre) et supprimer la case visée (page Commandes) ; vote X/Y/B = 1/2/3 ; fenêtres coEnd/coMenu/duo et saisie lettre par lettre (PSAI) ; bouton Cordée dans la barre. Restent hors manette : coller un code ou un lien (mode sans compte), outil caché F2.
+- Bêtisier : le commentaire sous les trois notes reste 3,2 s (phase 'dead' jusqu'à t=3,9).
